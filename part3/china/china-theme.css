@@ -1,0 +1,34 @@
+/* Region identity from the world map: accent #178b85, strong #0c625e, light #e3f3ef.
+   Chart metric colors, anomaly scales, legends and data marks retain their original meanings. */
+:root {
+  --region-accent: #178b85;
+  --region-strong: #0c625e;
+  --region-light: #e3f3ef;
+  --region-border: #acd0cb;
+  --paper: #f4faf8;
+  --ink: #193f3d;
+  --muted: #527571;
+  --rust: var(--region-strong);
+}
+header { border-bottom-color: var(--region-border); }
+h1, h2 { color: var(--region-strong); }
+.lead { color: #365e5b; }
+.panel { background: #fffefb; border-color: #bfd9d3; }
+button { background: var(--region-light); border-color: var(--region-border); }
+button:hover { border-color: var(--region-accent); }
+.lab-layout button[aria-pressed="true"] {
+  background: var(--region-strong); border-color: var(--region-strong); color: #fff;
+}
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--region-accent); outline-offset: 3px;
+}
+input[type="range"] { accent-color: var(--region-accent); }
+.news-grid article { border-top-color: var(--region-accent); }
+footer, .basin-trends { border-top-color: var(--region-border); }
+.back {
+  display: inline-flex; align-items: center; padding: 7px 11px;
+  border: 1px solid var(--region-border); border-radius: 6px;
+  background: var(--region-light); color: var(--region-strong);
+  font-size: 13px; letter-spacing: normal; text-decoration: none;
+}
+.back:hover { border-color: var(--region-accent); background: #d6ece7; }
