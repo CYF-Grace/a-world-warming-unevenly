@@ -1,0 +1,271 @@
+{
+  "source": "Natural Earth 1:10m Populated Places, v5.1.2 (POP_MAX)",
+  "sourceUrl": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/",
+  "cityPopulation": "Approximate metropolitan population estimates from the source dataset, not year-specific projections.",
+  "cities": [
+    {
+      "id": "san-diego",
+      "name": "San Diego",
+      "country": "United States of America",
+      "lon": -117.1509,
+      "lat": 32.7189,
+      "population": 2916000
+    },
+    {
+      "id": "los-angeles",
+      "name": "Los Angeles",
+      "country": "United States of America",
+      "lon": -118.232,
+      "lat": 34.0492,
+      "population": 12500000
+    },
+    {
+      "id": "new-york",
+      "name": "New York",
+      "country": "United States of America",
+      "lon": -73.9957,
+      "lat": 40.7216,
+      "population": 19040000
+    },
+    {
+      "id": "vancouver",
+      "name": "Vancouver",
+      "country": "Canada",
+      "lon": -123.1236,
+      "lat": 49.2754,
+      "population": 2313328
+    },
+    {
+      "id": "mexico-city",
+      "name": "Mexico City",
+      "country": "Mexico",
+      "lon": -99.1329,
+      "lat": 19.4444,
+      "population": 19028000
+    },
+    {
+      "id": "bogota",
+      "name": "Bogota",
+      "country": "Colombia",
+      "lon": -74.0853,
+      "lat": 4.5984,
+      "population": 7772000
+    },
+    {
+      "id": "lima",
+      "name": "Lima",
+      "country": "Peru",
+      "lon": -77.052,
+      "lat": -12.0461,
+      "population": 8012000
+    },
+    {
+      "id": "sao-paulo",
+      "name": "São Paulo",
+      "country": "Brazil",
+      "lon": -46.627,
+      "lat": -23.5567,
+      "population": 18845000
+    },
+    {
+      "id": "buenos-aires",
+      "name": "Buenos Aires",
+      "country": "Argentina",
+      "lon": -58.4325,
+      "lat": -34.6107,
+      "population": 12795000
+    },
+    {
+      "id": "london",
+      "name": "London",
+      "country": "United Kingdom",
+      "lon": -0.1187,
+      "lat": 51.5019,
+      "population": 8567000
+    },
+    {
+      "id": "paris",
+      "name": "Paris",
+      "country": "France",
+      "lon": 2.353,
+      "lat": 48.8581,
+      "population": 9904000
+    },
+    {
+      "id": "madrid",
+      "name": "Madrid",
+      "country": "Spain",
+      "lon": -3.6853,
+      "lat": 40.402,
+      "population": 5567000
+    },
+    {
+      "id": "stockholm",
+      "name": "Stockholm",
+      "country": "Sweden",
+      "lon": 18.0663,
+      "lat": 59.3241,
+      "population": 1264000
+    },
+    {
+      "id": "istanbul",
+      "name": "Istanbul",
+      "country": "Turkey",
+      "lon": 28.9743,
+      "lat": 41.0176,
+      "population": 10061000
+    },
+    {
+      "id": "cairo",
+      "name": "Cairo",
+      "country": "Egypt",
+      "lon": 31.248,
+      "lat": 30.0519,
+      "population": 11893000
+    },
+    {
+      "id": "lagos",
+      "name": "Lagos",
+      "country": "Nigeria",
+      "lon": 3.3896,
+      "lat": 6.4452,
+      "population": 9466000
+    },
+    {
+      "id": "nairobi",
+      "name": "Nairobi",
+      "country": "Kenya",
+      "lon": 36.8147,
+      "lat": -1.2814,
+      "population": 3010000
+    },
+    {
+      "id": "johannesburg",
+      "name": "Johannesburg",
+      "country": "South Africa",
+      "lon": 28.0281,
+      "lat": -26.1681,
+      "population": 3435000
+    },
+    {
+      "id": "dubai",
+      "name": "Dubai",
+      "country": "United Arab Emirates",
+      "lon": 55.2869,
+      "lat": 25.2149,
+      "population": 1379000
+    },
+    {
+      "id": "karachi",
+      "name": "Karachi",
+      "country": "Pakistan",
+      "lon": 66.9881,
+      "lat": 24.8719,
+      "population": 12130000
+    },
+    {
+      "id": "delhi",
+      "name": "Delhi",
+      "country": "India",
+      "lon": 77.2281,
+      "lat": 28.6719,
+      "population": 15926000
+    },
+    {
+      "id": "dhaka",
+      "name": "Dhaka",
+      "country": "Bangladesh",
+      "lon": 90.4066,
+      "lat": 23.725,
+      "population": 12797394
+    },
+    {
+      "id": "bangkok",
+      "name": "Bangkok",
+      "country": "Thailand",
+      "lon": 100.5147,
+      "lat": 13.7519,
+      "population": 6704000
+    },
+    {
+      "id": "ho-chi-minh-city",
+      "name": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "lon": 106.703,
+      "lat": 10.7621,
+      "population": 5314000
+    },
+    {
+      "id": "jakarta",
+      "name": "Jakarta",
+      "country": "Indonesia",
+      "lon": 106.8275,
+      "lat": -6.1725,
+      "population": 9125000
+    },
+    {
+      "id": "manila",
+      "name": "Manila",
+      "country": "Philippines",
+      "lon": 120.9803,
+      "lat": 14.6061,
+      "population": 11100000
+    },
+    {
+      "id": "beijing",
+      "name": "Beijing",
+      "country": "China",
+      "lon": 116.3942,
+      "lat": 39.9017,
+      "population": 11106000
+    },
+    {
+      "id": "shanghai",
+      "name": "Shanghai",
+      "country": "China",
+      "lon": 121.4346,
+      "lat": 31.2184,
+      "population": 14987000
+    },
+    {
+      "id": "seoul",
+      "name": "Seoul",
+      "country": "South Korea",
+      "lon": 126.9978,
+      "lat": 37.5683,
+      "population": 9796000
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "country": "Japan",
+      "lon": 139.7495,
+      "lat": 35.687,
+      "population": 35676000
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney",
+      "country": "Australia",
+      "lon": 151.2125,
+      "lat": -33.8714,
+      "population": 4630000
+    },
+    {
+      "id": "auckland",
+      "name": "Auckland",
+      "country": "New Zealand",
+      "lon": 174.763,
+      "lat": -36.8481,
+      "population": 1377200
+    },
+    {
+      "id": "singapore",
+      "name": "Singapore",
+      "country": "Singapore",
+      "lon": 103.8539,
+      "lat": 1.295,
+      "population": 5183700
+    }
+  ]
+}

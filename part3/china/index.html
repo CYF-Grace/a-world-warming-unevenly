@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Heat, Water, and Carbon in the Yangtze Basin</title>
+  <link rel="stylesheet" href="yangtze.css">
+  <script src="d3.min.js" defer></script>
+  <script src="yangtze-map.js" defer></script>
+  <script src="yangtze-mechanism.js" defer></script>
+  <script src="yangtze-trends.js" defer></script>
+  <script src="yangtze.js" defer></script>
+</head>
+<body>
+<header><a href="../../index.html#part3" target="_top">← Part 3 · Regional stories</a><span>LAND &amp; CARBON · YANGTZE RIVER BASIN</span></header>
+<main>
+  <section class="intro">
+    <h1>When the Yangtze<br>runs hot and dry</h1>
+    <p class="lead">A hot summer is harder on the Yangtze basin when the rains fall short. As the soil dries, plants can lose some of their ability to cool the air and take up carbon. Follow a summer through the basin to see how those processes connect.</p>
+    <p class="small">CESM2 historical land simulation · June–August · 1850–2015</p>
+  </section>
+  <section class="history-lab" aria-labelledby="history-title">
+    <h2 id="history-title">A summer in the basin</h2>
+    <div id="status" role="status">Loading the Yangtze climate record…</div>
+    <div class="timeline" id="controls" hidden>
+      <button id="play" type="button">Play</button>
+      <label for="year">Summer <output id="year-label" for="year"></output></label>
+      <input id="year" type="range" aria-label="Select a historical summer">
+      <span class="small">1850–2015 · June–August</span>
+    </div>
+    <div id="lab-viz" class="lab-layout" hidden>
+      <div class="lab-left">
+        <section class="panel lab-scene" aria-labelledby="scene-title">
+          <h3 id="scene-title">Explore the water, heat, and carbon</h3>
+          <div id="metric-buttons" class="metric-buttons" role="group" aria-label="Select a climate indicator"></div>
+          <svg id="water" viewBox="0 0 520 290" role="group" aria-label="Summer air temperature, rainfall, soil moisture, transpiration, and photosynthetic carbon uptake"></svg>
+          <ul id="scene-legend" class="scene-legend" aria-label="Scene legend"></ul>
+          <p class="small">The scene shows area-weighted means for the same basin grid cells. Tree height represents transpiration and the dark green canopy fill represents gross photosynthetic carbon uptake (GPP).</p>
+        </section>
+        <section class="panel feedback-explainer" aria-labelledby="feedback-title">
+          <h3 id="feedback-title">How heat and dry soil can reinforce each other</h3>
+          <ol class="feedback-steps">
+            <li><strong>Rainfall falls short and heat raises demand for water.</strong> Less rain replenishes the soil. Hotter, drier air can draw moisture out faster while water is still available.</li>
+            <li><strong>Plants respond by conserving water.</strong> As their roots have less water to draw on, plants can close the pores in their leaves. This slows both water loss and the flow of CO₂ into leaves for photosynthesis.</li>
+            <li><strong>Less evaporation leaves more energy to heat the air.</strong> When the soil and plants are too dry to sustain evaporation and transpiration, their cooling effect weakens. The extra heat can further stress plants, and the soil can stay dry until rain returns.</li>
+          </ol>
+          <p><strong>There is a slower carbon feedback, too.</strong> If heat and drought reduce the <em>net</em> carbon retained by ecosystems, more CO₂ can remain in the atmosphere and contribute to warming over time. The map shows gross photosynthesis. Net uptake also depends on carbon released through respiration, fire, and other losses.</p>
+          <p class="caption">Temperature and soil moisture can influence how much carbon land takes up. Carbon in the atmosphere can in turn affect temperature and the water cycle.</p>
+          <p class="small"><a href="https://www.ipcc.ch/srccl/chapter/chapter-2/">IPCC · Land–climate interactions</a> · <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-11/">IPCC · Weather and climate extremes</a></p>
+        </section>
+      </div>
+      <div class="lab-right">
+        <section class="panel metric-detail" aria-labelledby="metric-title">
+          <div class="metric-detail-head">
+            <div><h3 id="metric-title"></h3><p class="caption" id="metric-source"></p></div>
+            <p id="metric-value" aria-live="polite"></p>
+          </div>
+          <div class="evidence-grid">
+            <figure><figcaption>Each summer across the basin</figcaption>
+              <svg id="metric-history" viewBox="0 0 345 180" role="img"></svg>
+            </figure>
+            <figure><figcaption id="mini-map-title">Summer distribution</figcaption>
+              <svg id="metric-map" viewBox="0 0 248 180" role="img"></svg>
+            </figure>
+          </div>
+          <p class="small">The miniature map and the basin average use the same land cells with complete records for all five indicators. Temperature and soil moisture map colors show departures from each cell’s 1981–2010 summer average.</p>
+        </section>
+        <section class="panel mechanism-card" aria-label="Explore the mechanisms">
+          <div class="card-nav">
+            <span id="card-count"></span>
+            <div id="card-dots" role="group" aria-label="Choose a mechanism"></div>
+            <button id="card-prev" type="button" aria-label="Previous mechanism">←</button>
+            <button id="card-next" type="button" aria-label="Next mechanism">→</button>
+          </div>
+          <h3 id="card-title"></h3>
+          <p id="card-copy"></p>
+          <svg id="trajectory" viewBox="0 0 510 225" role="img" aria-labelledby="card-title"></svg>
+          <p id="trajectory-year" class="caption" aria-live="polite"></p>
+          <p class="caption">Each dot is a summer. The horizontal axis shows a possible driver and the vertical axis shows a possible response. Arrows trace the last ten years leading up to the selected summer. <strong>Correlation alone cannot establish causation.</strong> The model is driven by prescribed weather, so this run can show how the land responds to weather but cannot test how changes in the land feed back on regional air temperature.</p>
+          <p class="small"><a href="https://doi.org/10.1111/nph.16485">Grossiord et al. · Plant responses to dry air</a> · <a href="https://gmd.copernicus.org/articles/9/2809/2016/">LS3MIP experiment design</a></p>
+        </section>
+      </div>
+    </div>
+  </section>
+  <section class="panel map-panel" aria-labelledby="grid-map-title">
+    <h2 id="grid-map-title">Where heat, soil moisture, and carbon uptake differ</h2>
+    <p class="lead">Map colors show how far each grid cell departs from its own typical summer. Larger circles show where plants took up more carbon through photosynthesis.</p>
+    <div id="map-controls" class="options" hidden>
+      <fieldset><legend>Map colors</legend><label><input type="radio" name="layer" value="temperature" checked> Air temperature</label><label><input type="radio" name="layer" value="soil"> Soil moisture</label></fieldset>
+      <label class="mask"><input id="leaf-mask" type="checkbox"> Show only sites with baseline leaf area index ≥ 3</label>
+    </div>
+    <svg id="map" viewBox="0 0 760 342" role="img" aria-label="Yangtze basin summer temperature, soil moisture, and photosynthetic carbon uptake"></svg>
+    <div id="legend"></div>
+    <div id="detail" aria-live="polite">Point to or select a grid cell to see its summer values and differences from 1981–2010.</div>
+    <p class="caption">Gray land and coastline locate the basin. Blank cells inside the outline may be outside the grid-center selection, missing from the model, or hidden by the leaf area filter.</p>
+    <p class="small">Basin outline extracted and simplified from the <a href="https://datacatalog.worldbank.org/search/dataset/0041426/major-river-basins-of-the-world">World Bank’s Major River Basins of the World</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <section id="basin-trends" class="basin-trends" aria-labelledby="trend-title" hidden>
+      <h3 id="trend-title">How the basin’s summers changed</h3>
+      <p class="caption">Each figure shows the basin-wide average. The thin line tracks individual summers, and the bold line shows a centered 15-year average. Shading marks the two 30-year periods used to calculate the change above each chart. Click a chart to select a year on both maps.</p>
+      <div class="trend-grid" id="trend-charts"></div>
+      <p id="trend-reading" class="trend-reading"></p>
+    </section>
+  </section>
+  <section class="consequences" aria-labelledby="consequences-title">
+    <p class="eyebrow">The 2022 Yangtze drought</p>
+    <h2 id="consequences-title">What happens when a hot summer runs short of water?</h2>
+    <p class="lead">In 2022, prolonged heat and scarce rain hit the Yangtze together. The European Commission’s Global Drought Observatory estimated that river flow in August and September was about half the average of the preceding five years. These accounts describe an event after the simulation ends in 2015.</p>
+    <div class="news-grid">
+      <article>
+        <h3>Less water for crops and households</h3>
+        <p>Water was scarce just as rice and other crops needed it. Authorities released water from upstream reservoirs to help keep irrigation and drinking-water supplies running in the middle and lower basin.</p>
+        <a href="https://english.www.gov.cn/statecouncil/ministries/202208/18/content_WS62fd7de2c6d02e533532f56f.html">China Daily · August 18, 2022 ↗</a>
+      </article>
+      <article>
+        <h3>Less hydropower when cooling demand rose</h3>
+        <p>Low water cut hydropower output in Sichuan while extreme heat increased the need for air conditioning. Factories curtailed operations as electricity was diverted to households.</p>
+        <a href="https://www.agriculture.com/markets/newswire/wrapup-1-china-races-to-alleviate-drought-power-cuts-amid-record-heatwave">Reuters · August 17, 2022 ↗</a>
+      </article>
+      <article>
+        <h3>Fires forced people from their homes</h3>
+        <p>Weeks of heat and drought were followed by brush fires in southwest China. The Associated Press reported that more than 1,500 people had to evacuate.</p>
+        <a href="https://www.voanews.com/a/china-fights-brush-fires-extends-power-rationing-in-drought-/6711262.html">Associated Press · August 22, 2022 ↗</a>
+      </article>
+    </div>
+    <p class="small"><a href="https://publications.jrc.ec.europa.eu/repository/bitstream/JRC130850/JRC130850_01.pdf">Copernicus Global Drought Observatory · September 2022 assessment</a></p>
+  </section>
+</main>
+</body>
+</html>
