@@ -1,4 +1,5 @@
 import { setupCityClimate } from './city-climate.js';
+import { readLifetimeYear } from './lifetime-year.js';
 
 const d3=window.d3;
 const regional=d3.select('body').attr('data-page')==='regions';
@@ -37,8 +38,8 @@ let dataset = null;
 let cityClimate;
 let current = 'ssp585';
 let selected = 'california';
-let birth = 2004;
-let year = 2070;
+const lifetime = regional ? null : readLifetimeYear(window.location.search);
+let year = lifetime?.year ?? 2070;
 let indicator = 'temperature';
 let activeGrid = null;
 let cellNodes = null;
@@ -190,16 +191,6 @@ function hideTooltip() {
   d3.select('#tooltip').style('display', 'none');
 }
 
-function setBirth(value) {
-  birth = Math.max(1920, Math.min(2026, Math.round(Number(value) || 2004)));
-  d3.selectAll('#birth,#birth-top').property('value', birth);
-  const min = Math.max(0, 2015 - birth);
-  const max = 2100 - birth;
-  year = Math.max(birth + min, Math.min(2100, year));
-  d3.select('#age').attr('min', min).attr('max', max).property('value', year - birth);
-  render();
-}
-
 function selectRegion(id) {
   selected = id;
   markers.selectAll('.marker').classed('active', d => d.id === id);
@@ -207,16 +198,10 @@ function selectRegion(id) {
   renderStory();
 }
 
-d3.selectAll('#birth,#birth-top').on('change', event => setBirth(event.target.value));
-d3.select('#age').on('input', event => { year = birth + Number(event.target.value); render(); });
 d3.select('#region-year').on('input', event => { year = Number(event.target.value); render(); });
 d3.select('#scenario-select').on('change', event => { current = event.target.value; render(); });
 d3.select('#indicator').on('change', event => { indicator = event.target.value; render(); });
 d3.select('#mode').on('change', render);
-d3.select('#begin').on('click', () => d3.select('#experience').node().scrollIntoView({
-  behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-}));
-
 d3.select('#region-buttons').selectAll('button').data(stories).join('button')
   .text(d => d.name).on('click', (_, d) => selectRegion(d.id));
 const pins = (regional ? stories : []).flatMap(story => story.points.map((point, i) => ({
@@ -303,7 +288,6 @@ function render() {
   if (dataset) useGrid(gridId);
   hideTooltip();
   d3.select('#year').text(year);
-  d3.select('#age-label').text(year - birth);
   d3.select('#scenario-code').text(scenario.code);
   d3.select('#scenario-title').text(scenario.label);
   const englishMetric = indicator === 'temperature'
@@ -344,44 +328,50 @@ function render() {
   renderStory();
   cityClimate?.update(scenario, year);
   if (!regional) {
-    d3.selectAll('[data-pathway-controls] button').attr('aria-pressed', d => d.id === current);
+    d3.selectAll('.pathway-progress li')
+      .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });
     d3.selectAll('.step').classed('is-active', function () { return this.dataset.scenario === current; })
       .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });
   }
 }
 
 if (!regional) {
-  const desktopStory = matchMedia('(min-width: 900px) and (min-height: 680px)');
-  const story = d3.select('.pathway-rail').node();
-  const sections = [...story.children];
+  d3.select('#age-label').text(lifetime.age);
+  d3.select('#year').text(lifetime.year);
+  const query = new URLSearchParams({ birth: lifetime.birth, age: lifetime.age });
+  d3.select('#edit-age').attr('href', `index.html?${query}`);
+
+  const sections = d3.selectAll('.pathway-rail [data-scenario]').nodes();
+  const compact = matchMedia('(max-width: 850px), (max-height: 719px)');
+  const city = d3.select('#cities').node();
+  const stage = d3.select('.pathway-layout').node();
+  const belowStage = d3.select('#city-after-pathways').node();
+  function placeCity() {
+    (compact.matches ? belowStage : stage).append(city);
+  }
+
   let queued = false;
-
-  d3.selectAll('[data-pathway-controls]').selectAll('button').data(scenarios).join('button')
-    .attr('type', 'button').text(d => d.code).attr('aria-label', d => d.code + ', ' + d.label)
-    .on('click', (_, scenario) => {
-      current = scenario.id;
-      render();
-      if (desktopStory.matches) {
-        document.getElementById('path-' + scenario.id).scrollIntoView({ behavior: 'instant', block: 'start' });
-      }
-    });
-
   function chooseStep() {
     queued = false;
-    if (!desktopStory.matches) return;
-    const guide = 92;
-    const bounds = story.getBoundingClientRect();
-    if (bounds.top > guide || bounds.bottom < guide) return;
-    const active = d3.bisectRight(sections.map(node => node.getBoundingClientRect().top), guide) - 1;
-    const next = sections[Math.max(0, active)].dataset.scenario;
-    if (next !== current) { current = next; render(); }
+    const tops = sections.map(node => node.getBoundingClientRect().top);
+    const active = Math.max(0, d3.bisectRight(tops, 12) - 1);
+    const next = sections[active].dataset.scenario;
+    if (next !== current) {
+      current = next;
+      render();
+    }
   }
-  d3.select(window).on('scroll.scenario resize.scenario', () => {
+
+  function queueStep() {
     if (queued) return;
     queued = true;
-    d3.timeout(chooseStep, 16);
-  });
+    window.requestAnimationFrame(chooseStep);
+  }
 
+  placeCity();
+  compact.addEventListener('change', placeCity);
+  d3.select(window).on('scroll.scenario resize.scenario pageshow.scenario', queueStep);
+  queueStep();
 }
 
 function loadData(data) {
@@ -411,7 +401,7 @@ function loadData(data) {
     return key !== 'temperature' && !Object.values(data.scenarios)
       .some(run => run.frames.some(record => record.indicators?.[key]));
   });
-  d3.select('#status').text(t(`已载入 ${data.source || 'CESM2'}。`, data.source || 'CESM2 ScenarioMIP'));
+  d3.select('#status').text(regional ? `已载入 ${data.source || 'CESM2'}。` : '');
 }
 
 const climateRequest = d3.json('climate.json').catch(error => ({ loadError: error }));
@@ -464,5 +454,5 @@ if (regional) {
         }
       });
   }
-  setBirth(birth);
+  render();
 }
