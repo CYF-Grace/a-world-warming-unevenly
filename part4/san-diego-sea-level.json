@@ -1,0 +1,241 @@
+{
+  "source": "Garner et al. (2021), IPCC AR6 Sea Level Projections, v20210809",
+  "url": "https://zenodo.org/records/6382554",
+  "license": "CC BY 4.0",
+  "location": {
+    "name": "San Diego (Quarantine Station)",
+    "psmslId": 158,
+    "lat": 32.71,
+    "lon": -117.17
+  },
+  "baseline": "1995–2014",
+  "confidenceSet": "medium_confidence",
+  "unit": "cm",
+  "notes": "Total relative sea-level change including vertical land motion. Values are subsets of total_{pathway}_medium_confidence_values.nc from ar6-regional-confidence.zip, converted from mm to cm. Each row contains the 17th, 50th and 83rd percentiles.",
+  "pathways": {
+    "ssp126": [
+      {
+        "year": 2020,
+        "low": 3.2,
+        "median": 5.5,
+        "high": 8.2
+      },
+      {
+        "year": 2030,
+        "low": 7.4,
+        "median": 10.0,
+        "high": 13.5
+      },
+      {
+        "year": 2040,
+        "low": 11.2,
+        "median": 14.6,
+        "high": 19.5
+      },
+      {
+        "year": 2050,
+        "low": 15.6,
+        "median": 19.7,
+        "high": 26.6
+      },
+      {
+        "year": 2060,
+        "low": 18.9,
+        "median": 24.1,
+        "high": 33.2
+      },
+      {
+        "year": 2070,
+        "low": 23.1,
+        "median": 29.6,
+        "high": 41.2
+      },
+      {
+        "year": 2080,
+        "low": 26.0,
+        "median": 34.5,
+        "high": 49.2
+      },
+      {
+        "year": 2090,
+        "low": 29.3,
+        "median": 39.8,
+        "high": 57.6
+      },
+      {
+        "year": 2100,
+        "low": 31.8,
+        "median": 44.9,
+        "high": 65.5
+      }
+    ],
+    "ssp245": [
+      {
+        "year": 2020,
+        "low": 3.2,
+        "median": 5.4,
+        "high": 7.9
+      },
+      {
+        "year": 2030,
+        "low": 7.3,
+        "median": 9.8,
+        "high": 13.3
+      },
+      {
+        "year": 2040,
+        "low": 11.5,
+        "median": 14.6,
+        "high": 19.4
+      },
+      {
+        "year": 2050,
+        "low": 16.6,
+        "median": 20.6,
+        "high": 27.6
+      },
+      {
+        "year": 2060,
+        "low": 21.0,
+        "median": 26.2,
+        "high": 35.6
+      },
+      {
+        "year": 2070,
+        "low": 25.9,
+        "median": 32.6,
+        "high": 45.0
+      },
+      {
+        "year": 2080,
+        "low": 31.1,
+        "median": 39.8,
+        "high": 55.5
+      },
+      {
+        "year": 2090,
+        "low": 36.5,
+        "median": 47.4,
+        "high": 67.1
+      },
+      {
+        "year": 2100,
+        "low": 40.6,
+        "median": 54.6,
+        "high": 78.6
+      }
+    ],
+    "ssp370": [
+      {
+        "year": 2020,
+        "low": 3.4,
+        "median": 5.5,
+        "high": 7.9
+      },
+      {
+        "year": 2030,
+        "low": 7.6,
+        "median": 10.0,
+        "high": 13.4
+      },
+      {
+        "year": 2040,
+        "low": 12.2,
+        "median": 15.0,
+        "high": 19.7
+      },
+      {
+        "year": 2050,
+        "low": 17.5,
+        "median": 21.2,
+        "high": 28.1
+      },
+      {
+        "year": 2060,
+        "low": 22.5,
+        "median": 27.8,
+        "high": 37.3
+      },
+      {
+        "year": 2070,
+        "low": 28.7,
+        "median": 35.4,
+        "high": 47.9
+      },
+      {
+        "year": 2080,
+        "low": 35.1,
+        "median": 44.0,
+        "high": 60.4
+      },
+      {
+        "year": 2090,
+        "low": 42.4,
+        "median": 53.8,
+        "high": 74.6
+      },
+      {
+        "year": 2100,
+        "low": 49.8,
+        "median": 65.4,
+        "high": 91.2
+      }
+    ],
+    "ssp585": [
+      {
+        "year": 2020,
+        "low": 3.7,
+        "median": 5.7,
+        "high": 8.0
+      },
+      {
+        "year": 2030,
+        "low": 8.2,
+        "median": 10.4,
+        "high": 13.7
+      },
+      {
+        "year": 2040,
+        "low": 13.1,
+        "median": 16.4,
+        "high": 21.4
+      },
+      {
+        "year": 2050,
+        "low": 19.2,
+        "median": 23.6,
+        "high": 30.9
+      },
+      {
+        "year": 2060,
+        "low": 25.0,
+        "median": 30.8,
+        "high": 41.1
+      },
+      {
+        "year": 2070,
+        "low": 32.4,
+        "median": 39.8,
+        "high": 53.7
+      },
+      {
+        "year": 2080,
+        "low": 40.0,
+        "median": 49.9,
+        "high": 68.3
+      },
+      {
+        "year": 2090,
+        "low": 49.5,
+        "median": 62.0,
+        "high": 85.3
+      },
+      {
+        "year": 2100,
+        "low": 57.9,
+        "median": 74.8,
+        "high": 104.5
+      }
+    ]
+  }
+}
