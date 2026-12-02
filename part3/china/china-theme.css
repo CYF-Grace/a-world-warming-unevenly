@@ -1,34 +1,118 @@
-/* Region identity from the world map: accent #178b85, strong #0c625e, light #e3f3ef.
-   Chart metric colors, anomaly scales, legends and data marks retain their original meanings. */
+/* China / Yangtze: the same Part 3 visual language as Brazil, California and India.
+   This stylesheet changes presentation only. Chart encodings and data colors stay intact. */
 :root {
   --region-accent: #178b85;
   --region-strong: #0c625e;
   --region-light: #e3f3ef;
   --region-border: #acd0cb;
-  --paper: #f4faf8;
+  --paper: #faf7ef;
   --ink: #193f3d;
   --muted: #527571;
   --rust: var(--region-strong);
 }
-header { border-bottom-color: var(--region-border); }
-h1, h2 { color: var(--region-strong); }
-.lead { color: #365e5b; }
-.panel { background: #fffefb; border-color: #bfd9d3; }
-button { background: var(--region-light); border-color: var(--region-border); }
-button:hover { border-color: var(--region-accent); }
-.lab-layout button[aria-pressed="true"] {
-  background: var(--region-strong); border-color: var(--region-strong); color: #fff;
+html body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-button:focus-visible, a:focus-visible, input:focus-visible {
-  outline: 2px solid var(--region-accent); outline-offset: 3px;
+html body[data-reading-region="china"] > header,
+html body > header {
+  width: 100%; max-width: none; margin: 0;
+  min-height: 34px;
+  padding: .3rem max(1.4rem, calc((100vw - 1535px) / 2));
+  background: var(--region-strong); color: #faf7ef;
+  border: 0; border-bottom: 3px solid var(--region-accent);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  font-size: 12px; line-height: 1.6; letter-spacing: normal;
 }
-input[type="range"] { accent-color: var(--region-accent); }
-.news-grid article { border-top-color: var(--region-accent); }
-footer, .basin-trends { border-top-color: var(--region-border); }
-.back {
-  display: inline-flex; align-items: center; padding: 7px 11px;
+html body > header span { color: #ddf0eb; font-size: 12px; }
+html body > header .back {
+  display: inline-flex; align-items: center; min-height: 25px;
+  color: #faf7ef; background: transparent; border: 0; border-radius: 0;
+  padding: 0; font-size: 13px; text-decoration: none; letter-spacing: normal;
+}
+html body > header .back:hover { background: transparent; text-decoration: underline; }
+html body > header .back:focus-visible { outline: 2px solid #fffdf4; outline-offset: 3px; }
+html body > main { max-width: 1580px; margin: auto; padding: .5rem 1.4rem 2rem; }
+html body[data-reading-region="china"] .intro,
+html body > main > .intro {
+  max-width: none; padding: .7rem 0 .8rem; margin: 0;
+}
+html body h1, html body h2, html body h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--region-strong);
+}
+html body h1 {
+  font-size: clamp(32px, 3.6vw, 53px); line-height: 1.13;
+  font-weight: 700; letter-spacing: -.025em; margin: .3rem 0 .6rem;
+}
+html body h2 {
+  font-size: clamp(25px, 2.25vw, 34px); line-height: 1.16;
+  font-weight: 700; letter-spacing: -.02em; margin: .25rem 0 .65rem;
+}
+html body h3 { font-size: 22px; line-height: 1.25; margin: .15rem 0 .45rem; }
+html body p { line-height: 1.7; }
+html body .lead { max-width: 1100px; font-size: 18px; color: #365e5b; margin: .3rem 0; }
+html body .small, html body .caption { color: var(--muted); font-size: 12px; line-height: 1.7; }
+html body .intro > .small { margin: .3rem 0 .5rem; }
+html body .history-lab { margin-top: .4rem; }
+html body[data-reading-region="china"] .timeline,
+html body .history-lab .timeline {
+  min-height: 40px; padding: .3rem 0 .45rem; margin-bottom: .45rem;
+  gap: .35rem .75rem; background: transparent;
+  border: 0; border-bottom: 1px solid var(--region-border);
+  color: var(--ink); font-size: 13px;
+}
+html body .history-lab .timeline label { gap: .4rem; font-size: 13px; font-weight: 700; }
+html body .history-lab .timeline output { font-size: 13px; font-weight: 700; }
+html body button {
+  font-family: inherit; font-size: 12px; line-height: 1.4;
+  min-height: 28px; padding: .25rem .55rem;
+  color: var(--region-strong); background: #fffdf6;
   border: 1px solid var(--region-border); border-radius: 6px;
-  background: var(--region-light); color: var(--region-strong);
-  font-size: 13px; letter-spacing: normal; text-decoration: none;
 }
-.back:hover { border-color: var(--region-accent); background: #d6ece7; }
+html body button:hover { background: var(--region-light); border-color: var(--region-accent); }
+html body .lab-layout button[aria-pressed="true"] {
+  background: var(--region-strong); color: #fffdf4; border-color: var(--region-strong);
+}
+html body .metric-buttons { gap: .3rem; }
+html body .metric-buttons button { padding: .25rem .5rem; font-size: 12px; }
+html body button:focus-visible, html body a:focus-visible, html body input:focus-visible {
+  outline: 3px solid var(--region-accent); outline-offset: 3px;
+}
+html body input[type="range"] { accent-color: var(--region-accent); }
+html body[data-reading-region="china"] .lab-layout .panel,
+html body .panel {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  padding: .6rem 0; margin-bottom: .7rem;
+}
+html body .lab-layout { gap: 1rem; }
+html body .lab-layout h3 { font-size: 22px; }
+html body #water { max-width: 600px; margin: .25rem auto; }
+html body #detail { background: transparent; padding: .55rem 0; }
+html body .trend-chart,
+html body[data-reading-region="china"] .trend-chart {
+  border: 0; background: transparent; box-shadow: none; padding: .4rem 0;
+}
+html body .basin-trends, html body footer { border-top-color: var(--region-border); }
+html body .consequences { padding: 1.1rem 0 .7rem; }
+html body .news-grid { gap: 1rem; margin: 1rem 0; }
+html body .news-grid article { border-top: 1px solid var(--region-border); padding-top: .7rem; }
+html body .news-grid h3 { font-size: 23px; }
+html body .news-grid p { font-size: 14px; }
+html body footer { padding: 1rem 0 1.5rem; font-size: 14px; line-height: 1.7; }
+@media(max-width:860px) {
+  html body .lab-layout { gap: .6rem; }
+  html body .intro .lead { font-size: 17px; }
+}
+@media(max-width:620px) {
+  html body > main { padding: .5rem .65rem 1.5rem; }
+  html body[data-reading-region="china"] > header,
+  html body > header { padding: .3rem .65rem; }
+  html body > header span { display: none; }
+  html body h1 { font-size: 33px; }
+  html body h2 { font-size: 28px; }
+  html body .intro .lead { font-size: 16px; }
+  html body .history-lab .timeline { gap: .35rem .5rem; }
+  html body .history-lab .timeline .small { font-size: 11px; }
+}

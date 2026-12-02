@@ -1,0 +1,31 @@
+/* Part 3 reading layout: compact navigation and open, unboxed figures.
+   No data colors, legends, scales, map cell outlines or SVG label backgrounds are changed. */
+body>nav{padding-top:.3rem;padding-bottom:.3rem;min-height:34px}.brand{font-size:20px}
+main{padding-top:.5rem}main>header,header.hero{padding-top:.3rem;padding-bottom:.5rem}
+h1{margin:.25rem 0 .4rem}.intro{margin:.2rem 0}.scope{margin:.25rem 0 .5rem}
+.controls{padding:.3rem .45rem;margin:.3rem 0 .65rem;border:0;border-bottom:1px solid var(--region-border,#bdcbb1);border-radius:0;background:var(--paper,#faf7ef);box-shadow:none;top:0}
+.controls .toolbar{gap:.25rem .5rem}.controls .toolbar>strong{font-size:13px;white-space:nowrap}.controls .shortcuts{gap:.2rem}
+.controls button,.controls select{font-size:12px;padding:.2rem .4rem;min-height:28px;border-radius:4px}.controls .primary{min-width:112px}
+.controls input[type=range]{height:7px;margin:6px 0 0}.controls input[type=range]::-webkit-slider-thumb{width:18px;height:18px;border-width:2px}.controls input[type=range]::-moz-range-thumb{width:14px;height:14px;border-width:2px}
+.controls .range-labels{font-size:10px;line-height:1.2}.controls .range-wrap{min-width:160px}.controls .speed{gap:.25rem}
+#playback-note{margin:.15rem 0 0;font-size:11px;line-height:1.35}
+main .panel,main .flow-card,main .map-card,main .comparison,main .selected-card,main .distribution,main .process-card,main .month-comparison,main .transition-card,main .takeaway,main .selection-status,main .map-legend,main .map-change-readout,main .temperature-legend,main .process-explanation,main .pair-explainer,main .pair-questions span,main .map-status,main .tracking{
+ border:0;border-radius:0;box-shadow:none;background:transparent;
+}
+main .panel{overflow:visible}.panel-head{padding:.65rem 0 .45rem;background:none!important;border:0}.panel-body{padding:.4rem 0 .8rem}
+.flow-card,.map-card{padding:.4rem .5rem}.pathway-step{background:none;border:0;border-radius:0;box-shadow:none}.pathway-step[aria-pressed=true]{border:0;background:var(--region-light,#edf3dd);box-shadow:none}
+.process-explanation{padding:.3rem 0;margin:.4rem 0}.pair-questions span{padding:.3rem 0}.selected-card,.transition-card,.distribution,.comparison{padding:.4rem 0}
+body[data-reading-region=china]>header{padding:12px 24px;min-height:42px}body[data-reading-region=china] .intro{padding-top:32px;padding-bottom:22px}
+body[data-reading-region=china] .lab-layout .panel{padding:10px 0;margin-bottom:12px}body[data-reading-region=china] .timeline{padding:5px 0 10px;gap:7px 12px}
+body[data-reading-region=china] .timeline button{padding:4px 10px;min-height:28px}body[data-reading-region=china] .trend-chart{border:0;background:none;padding:8px 0}
+body[data-reading-region=preview] .preview,body[data-reading-region=preview] .available a{border:0;background:none;border-radius:0;padding:14px 0}
+/* Keep Brazil's first chart complete at laptop height; text remains at least its original apparent size. */
+body[data-reading-region=brazil] #butterfly-chart{width:100%;max-width:800px;min-width:680px;margin-inline:auto}
+body[data-reading-region=brazil] .pathway{gap:.35rem;margin-bottom:.4rem}body[data-reading-region=brazil] .process-chart-toolbar{margin:.2rem 0}
+body[data-reading-region=brazil] .process-explanation{font-size:13px;line-height:1.55}
+@media(min-width:1051px){.controls{position:sticky;top:0;box-shadow:none}.controls .shortcuts button{max-width:110px;line-height:1.15}}
+@media(max-width:1050px){.controls .range-wrap{flex-basis:25%}.panel{max-width:none!important}.panels{gap:.8rem}}
+@media(max-width:570px){.controls{padding:.3rem 0}.controls .range-wrap{order:5;flex-basis:100%}.controls .shortcuts{width:auto;order:0}.controls .toolbar{gap:.25rem .4rem}.controls .primary{min-width:100px}body[data-reading-region=china]>header{padding:10px 16px}.panel-head{padding:.5rem 0 .3rem}}
+
+/* Decorative SVG panels are unboxed too; country cells and data labels remain intact. */
+.reading-frame{fill:none!important;stroke:none!important}

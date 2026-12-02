@@ -55,7 +55,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .process-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.4rem .8rem;flex-wrap:wrap;margin:.4rem 0}
 .month-hover-target:focus{outline:none;stroke:#277f99;stroke-width:1.5;stroke-dasharray:3 3}
 </style>
-</head><body>
+<link rel="stylesheet" href="reading-layout.css"><style id="brazil-compact-chart-type">#butterfly-chart text{font-size:14px}#butterfly-chart .axis text{font-size:13px}#butterfly-chart .axis-title{font-size:14px}#butterfly-chart .month-label{font-size:14px}</style></head><body data-reading-region="brazil">
 <nav><a class="brand" href="../index.html">A World Warming Unevenly</a><small>Brazil · Water &amp; carbon</small></nav><main><a class="back" href="./index.html">← Back to world map</a><header><h1>Trace the water. Follow the changing land.</h1><p class="intro">Explore a process, track changing combinations, then find those places on the map.</p><p class="scope">CESM2 · SSP5-8.5 · Brazil-wide model data, not an Amazon-only mask · Early reference: 2015–2034</p></header>
 <p id="status" class="status" role="status">Loading brazil-data.json…</p><details class="file-picker" id="local-data"><summary>Choose a downloaded Brazil JSON instead</summary><label>Open brazil-data.json<input id="file-input" type="file" accept=".json,application/json"></label></details>
 <div id="explorer" hidden>
@@ -185,8 +185,8 @@ function mount(data){
  const chartGrid=butterfly.append('g');
  const rainAxis=butterfly.append('g').attr('class','axis').attr('transform','translate(65 0)'),releaseAxis=butterfly.append('g').attr('class','axis').attr('transform','translate(65 0)');
  butterfly.append('line').attr('x1',70).attr('x2',923).attr('y1',cy).attr('y2',cy).attr('stroke','#607557').attr('stroke-width',1.2);
- butterfly.append('text').attr('transform','translate(16 101) rotate(-90)').attr('font-size',12).attr('text-anchor','middle').attr('font-weight',700).text('Rainfall · mm/day');
- butterfly.append('text').attr('transform','translate(16 224) rotate(-90)').attr('font-size',12).attr('text-anchor','middle').attr('font-weight',700).text('Leaf release · mm/day');
+ butterfly.append('text').attr('transform','translate(16 95) rotate(-90)').attr('font-size',12).attr('text-anchor','middle').attr('font-weight',700).text('Rainfall · mm/day');
+ butterfly.append('text').attr('transform','translate(16 242) rotate(-90)').attr('font-size',12).attr('text-anchor','middle').attr('font-weight',700).text('Leaf release · mm/day');
  const processScope=butterfly.append('text').attr('x',76).attr('y',22).attr('font-size',12).attr('font-weight',650);
  const processPeriod=butterfly.append('text').attr('x',918).attr('y',22).attr('font-size',11).attr('text-anchor','end');
  const monthG=butterfly.append('g').selectAll('.month-column').data(d3.range(12)).join('g').attr('class','month-column').attr('data-month',m=>m);
@@ -210,7 +210,7 @@ function mount(data){
  let lens={x:310,y:260,r:115};
  const defs=map.append('defs'),clip=defs.append('clipPath').attr('id','future-lens-clip'),clipCircle=clip.append('circle');
  const hatch=defs.append('pattern').attr('id','no-complete-data').attr('width',5).attr('height',5).attr('patternUnits','userSpaceOnUse');hatch.append('rect').attr('width',5).attr('height',5).attr('fill','#f0f1eb');hatch.append('path').attr('d','M0,5L5,0').attr('stroke','#bac3b3').attr('stroke-width',.6);
- map.append('rect').attr('width',620).attr('height',535).attr('rx',10).attr('fill','#eff1ec');
+ map.append('rect').attr('class','reading-frame').attr('width',620).attr('height',535).attr('rx',10).attr('fill','#eff1ec');
  map.append('path').attr('d',path(boundary)).attr('fill','url(#no-complete-data)').attr('stroke','#94a28d').attr('stroke-width',.6);
  const earlyMarks=map.append('g').attr('class','early-map').selectAll('.map-cell').data(cells,c=>c.id).join('path').attr('class','map-cell').attr('data-cell',c=>c.id).attr('d',c=>path(geo[c.id])).attr('role','button').attr('stroke','none').attr('stroke-width',0);
  const futureG=map.append('g').attr('class','future-map').attr('clip-path','url(#future-lens-clip)');

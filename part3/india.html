@@ -44,7 +44,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .metric-tabs button:hover{background:#f4f3ed}
 .metric-tabs button[aria-pressed=true]{background:var(--metric-color,#688875);border-color:var(--metric-color,#688875);color:white}
 </style>
-</head><body>
+<link rel="stylesheet" href="reading-layout.css"></head><body data-reading-region="india">
 <nav><a class="brand" href="../index.html">A World Warming Unevenly</a><small>Part 3 · India</small></nav>
 <main><a class="back" href="./index.html">← Back to world map</a><header><h1>India: a year of rain, a future of change</h1><p class="intro">Follow the seasonal rhythm. Then track how the same place changes over decades.</p><p class="scope">CESM2 · SSP5-8.5, a higher-emissions scenario · Twenty-year model averages, compared with 2015–2034</p></header>
 <p class="status" id="status" role="status">Loading india-data.json…</p><details class="file-picker" id="local-data"><summary>Choose a downloaded India JSON instead</summary><label>Open india-data.json<input type="file" id="file-input" accept=".json,application/json"></label></details>
@@ -185,7 +185,7 @@ function mount(data){
  missingPattern.append('rect').attr('width',5).attr('height',5).attr('fill','#f0f1ed');missingPattern.append('path').attr('d','M0,5L5,0').attr('stroke','#bac2b9').attr('stroke-width',.6);
  const mapViews=[{sign:-1,title:'LESS MONSOON RAIN',x:0},{sign:1,title:'MORE MONSOON RAIN',x:364}].map(def=>{
   const g=maps.append('g').attr('class','rain-map').attr('data-map',def.sign).attr('transform','translate('+def.x+',0)');
-  g.append('rect').attr('x',0).attr('y',4).attr('width',336).attr('height',548).attr('rx',15).attr('fill','#eff1ee').attr('stroke','#c2c9bf');
+  g.append('rect').attr('class','reading-frame').attr('x',0).attr('y',4).attr('width',336).attr('height',548).attr('rx',15).attr('fill','#eff1ee').attr('stroke','#c2c9bf');
   g.append('text').attr('x',168).attr('y',32).attr('font-size',13).attr('font-weight',800).attr('text-anchor','middle').text(def.title);
   g.append('text').attr('class','share-number').attr('x',168).attr('y',72).attr('font-size',33).attr('font-weight',800).attr('text-anchor','middle');
   g.append('text').attr('x',168).attr('y',91).attr('font-size',11).attr('text-anchor','middle').text('of mapped land area');
