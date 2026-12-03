@@ -41,8 +41,8 @@ svg.append("defs")
 svg.append("path")
   .datum({ type: "Sphere" })
   .attr("d", geoPath)
-  .attr("fill", "#deedf7")
-  .attr("stroke", "#9eb5ca");
+  .attr("fill", "#fff3d4")
+  .attr("stroke", "#cbbb94");
 
 const countryLayer = svg.append("g");
 
@@ -123,7 +123,7 @@ const radiusScale = d3.scaleSqrt()
   .range([2, 6]);
 
 const colorScale = d3.scaleSequentialLog(
-  d3.interpolateYlOrRd
+  t => d3.interpolateRgb("#e4a348", "#8b2437")(t)
 );
 
 // ==========================================
@@ -190,124 +190,207 @@ function escapeHTML(value) {
 
 // Reset, create and animate particles
 
-function resetParticle(d) {
-  // Restart at the emitting facility
-  d.longitude = d.originLongitude;
-  d.latitude = d.originLatitude;
 
-  d.age = 0;
-  d.lifetime = 5000 + Math.random() * 5000;
+// ==========================================
+// GLOBAL CO2 PARTICLE ANIMATION
+// ==========================================
 
-  // Choose a new random direction and speed
-  const angle = Math.random() * Math.PI * 2;
-  const speed = 2 + Math.random() * 6;
+// Visual density settings
+const DOTS_PER_SECOND = 24;
+const MAX_DOTS = 1250;
 
-  d.vx = Math.cos(angle) * speed;
-  d.vy = Math.sin(angle) * speed * 0.7;
+// Active source sampling
+let emittingSources = [];
+let cumulativeEmissions = [];
+let activeEmissionTotal = 0;
+let allEmissionTotal = 1;
+let emissionRemainder = 0;
+
+// Generate a random point on the globe
+function randomGlobePoint() {
+  const longitude = Math.random() * 360 - 180;
+
+  // Uniformly sample the sphere, not latitude
+  const z = Math.random() * 2 - 1;
+  const latitude = Math.asin(z) * 180 / Math.PI;
+
+  return [longitude, latitude];
 }
 
+// Give a particle a new destination.
+// The route is illustrative, not based on winds.
+function setNewRoute(particle, start) {
+  const destination = randomGlobePoint();
+
+  particle.destination = destination;
+
+  // Great-circle interpolation across the globe
+  particle.interpolate = d3.geoInterpolate(
+    start,
+    destination
+  );
+
+  particle.progress = 0;
+
+  // Time to reach the next destination
+  particle.travelSeconds =
+    18 + Math.random() * 20;
+}
+
+// Reset particles when the sector filter changes
 function createParticles(sources) {
+  particles.forEach(p => p.node.remove());
   particles = [];
 
-  const majorSources = sources
-    .slice()
-    .sort((a, b) => b.emissions - a.emissions)
-    .slice(0, 75);
+  emittingSources = sources.filter(d =>
+    Number.isFinite(d.emissions) &&
+    d.emissions > 0
+  );
 
-  majorSources.forEach(source => {
-    const count = Math.max(
-      2,
-      Math.min(5, Math.round(radiusScale(source.emissions) / 3))
-    );
+  cumulativeEmissions = [];
+  activeEmissionTotal = 0;
+  emissionRemainder = 0;
 
-    for (let i = 0; i < count; i++) {
-      const particle = {
-        originLongitude: source.longitude,
-        originLatitude: source.latitude
-      };
+  // Construct an emissions-weighted distribution
+  for (const source of emittingSources) {
+    activeEmissionTotal += source.emissions;
+    cumulativeEmissions.push(activeEmissionTotal);
+  }
 
-      resetParticle(particle);
-
-      // Stagger particles so they don't all start together
-      particle.age = Math.random() * particle.lifetime;
-
-      particle.longitude +=
-        particle.vx * particle.age / 2000;
-
-      particle.latitude +=
-        particle.vy * particle.age / 2000;
-
-      particles.push(particle);
-    }
-  });
-
-  particleLayer
-    .selectAll(".particle")
-    .data(particles)
-    .join("circle")
-    .attr("class", "particle")
-    .attr("r", 1.6)
-    .attr("fill", "#2379b8")
-    .attr("pointer-events", "none");
+  // Baseline for comparing emission rates
+  // across the available sector filters
+  allEmissionTotal = Math.max(
+    1,
+    d3.sum(allSources, d => d.emissions)
+  );
 }
 
+// Choose a facility with probability proportional
+// to its annual estimated CO2 emissions
+function chooseSource() {
+  if (!emittingSources.length) return null;
+
+  const randomValue =
+    Math.random() * activeEmissionTotal;
+
+  const index = Math.min(
+    emittingSources.length - 1,
+    d3.bisectRight(
+      cumulativeEmissions,
+      randomValue
+    )
+  );
+
+  return emittingSources[index];
+}
+
+// Emit one particle from a selected facility
+function emitParticle() {
+  const source = chooseSource();
+  if (!source) return;
+
+  const particle = {
+    originLongitude: source.longitude,
+    originLatitude: source.latitude
+  };
+
+  const start = [
+    source.longitude,
+    source.latitude
+  ];
+
+  setNewRoute(particle, start);
+
+  particle.node = particleLayer
+    .append("circle")
+    .attr("class", "particle")
+    .attr("r", 1.6)
+    .attr("fill", "#263b35")
+    .attr("opacity", 0.82)
+    .attr("pointer-events", "none")
+    .node();
+
+  particles.push(particle);
+
+  // Keep performance bounded
+  if (particles.length > MAX_DOTS) {
+    const oldest = particles.shift();
+    oldest.node.remove();
+  }
+}
+
+// Animate particle movement and emission
 function animateParticles() {
   d3.timer(elapsed => {
     const dt = Math.max(
       0,
-      Math.min(0.05, (elapsed - lastElapsed) / 1000)
+      Math.min(
+        0.06,
+        (elapsed - lastElapsed) / 1000
+      )
     );
 
     lastElapsed = elapsed;
 
-    if (!isPlaying) return;
+    if (!isPlaying || !emittingSources.length) {
+      return;
+    }
 
-    particleLayer.selectAll(".particle")
-      .each(function(d) {
-        d.age += dt * 1000;
+    // Rate reflects the share of emissions
+    // represented by the active sector(s)
+    const emissionRate =
+      DOTS_PER_SECOND *
+      activeEmissionTotal / allEmissionTotal;
 
-        // Give each particle a new path after its lifetime
-        if (d.age >= d.lifetime) {
-          resetParticle(d);
-        }
+    emissionRemainder += emissionRate * dt;
 
-        // Random wandering while moving
-        const noise = 3 * Math.sqrt(dt);
+    const numberToEmit = Math.floor(
+      emissionRemainder
+    );
 
-        d.longitude += d.vx * dt +
-          (Math.random() - 0.5) * noise;
+    emissionRemainder -= numberToEmit;
 
-        d.latitude += d.vy * dt +
-          (Math.random() - 0.5) * noise;
+    for (let i = 0; i < numberToEmit; i++) {
+      emitParticle();
+    }
 
-        // Wrap around the longitude range
-        d.longitude = (
-          ((d.longitude + 180) % 360 + 360) % 360
-        ) - 180;
+    // Update existing particles
+    for (const particle of particles) {
+      particle.progress = Math.min(
+        1,
+        particle.progress +
+          dt / particle.travelSeconds
+      );
 
-        d.latitude = Math.max(
-          -85,
-          Math.min(85, d.latitude)
+      const location = particle.interpolate(
+        particle.progress
+      );
+
+      const point = projection(location);
+
+      if (point) {
+        particle.node.setAttribute(
+          "cx",
+          point[0]
         );
 
-        const point = projection([
-          d.longitude,
-          d.latitude
-        ]);
+        particle.node.setAttribute(
+          "cy",
+          point[1]
+        );
+      }
 
-        if (!point) return;
-
-        const progress = d.age / d.lifetime;
-
-        d3.select(this)
-          .attr("cx", point[0])
-          .attr("cy", point[1])
-          .attr("opacity", 0.7 * (1 - progress))
-          .attr("r", 1 + progress * 1.5);
-      });
+      // Once a particle reaches its destination,
+      // let it continue mixing elsewhere
+      if (particle.progress >= 1) {
+        setNewRoute(
+          particle,
+          particle.destination
+        );
+      }
+    }
   });
 }
-
 
 // ==========================================
 // UPDATE THE MAP

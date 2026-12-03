@@ -1,8 +1,3 @@
-
-// =======================================
-// DATA CONFIGURATION
-// =======================================
-
 const CO2_URL =
   "https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv?v=1&csvType=full&useColumnShortNames=false";
 
@@ -10,17 +5,18 @@ const TEMP_URL =
   "https://ourworldindata.org/grapher/annual-temperature-anomalies.csv?v=1&csvType=full&useColumnShortNames=false";
 
 const COUNTRY_CODES = [
-  "USA", "CHN", "IND", "DEU", "BRA",
-  "JPN", "GBR", "AUS", "NGA", "ZAF"
+  "USA", "CHN", "DEU", "JPN",
+  "GBR", "AUS", "NGA", "ZAF",
+  "TJK", "KAZ", "NOR", "BTN"
 ];
 
 const width = 1000;
-const height = 590;
+const height = 520;
 
 const margin = {
-  top: 25,
-  right: 120,
-  bottom: 75,
+  top: 20,
+  right: 130,
+  bottom: 60,
   left: 180
 };
 
@@ -29,10 +25,6 @@ const formatNumber = d3.format(",.0f");
 function formatTemp(value) {
   return `${value >= 0 ? "+" : ""}${value.toFixed(2)}°C`;
 }
-
-// =======================================
-// DATA PARSING
-// =======================================
 
 function parseDataset(rawData) {
   const valueColumn = rawData.columns.find(
@@ -57,10 +49,6 @@ function parseDataset(rawData) {
     .filter(d => Number.isFinite(d.value));
 }
 
-// =======================================
-// INITIALIZATION
-// =======================================
-
 async function init() {
   const status = d3.select("#status");
 
@@ -74,18 +62,14 @@ async function init() {
     const tempData = parseDataset(tempRaw);
 
     const co2Lookup = new Map(
-      co2Data.map(d => [
-        `${d.code}-${d.year}`, d
-      ])
+      co2Data.map(d => [`${d.code}-${d.year}`, d])
     );
 
     const tempLookup = new Map(
-      tempData.map(d => [
-        `${d.code}-${d.year}`, d
-      ])
+      tempData.map(d => [`${d.code}-${d.year}`, d])
     );
 
-    // Latest year with complete data for every country
+    // Use latest year available for all countries
     const years = [...new Set(
       co2Data.map(d => d.year)
     )].sort((a, b) => b - a);
@@ -113,7 +97,7 @@ async function init() {
       };
     });
 
-    // Keep the ranking consistent in both views
+    // Keep country order fixed in both views
     data.sort((a, b) => b.emissions - a.emissions);
 
     d3.select("#year-label").text(year);
@@ -122,63 +106,48 @@ async function init() {
       `Showing ${year} data for ${data.length} countries.`
     );
 
-    // =======================================
-    // CREATE CHART
-    // =======================================
+    // =====================================
+    // CHART SETUP
+    // =====================================
 
     const chart = d3.select("#chart");
 
-    const svg = chart
-      .append("svg")
+    const svg = chart.append("svg")
       .attr("viewBox", `0 0 ${width} ${height}`);
 
     const tooltip = chart.select(".tooltip");
 
     const y = d3.scaleBand()
       .domain(data.map(d => d.code))
-      .range([
-        margin.top,
-        height - margin.bottom
-      ])
+      .range([margin.top, height - margin.bottom])
       .padding(0.22);
 
-    // Scale for CO2 emissions
     const xCO2 = d3.scaleLinear()
       .domain([
         0,
         d3.max(data, d => d.emissions) * 1.1
       ])
       .nice()
-      .range([
-        margin.left,
-        width - margin.right
-      ]);
+      .range([margin.left, width - margin.right]);
 
-    // Scale for temperature anomalies
-    const minTemp = d3.min(
-      data, d => d.temperature
+    // Keep a stable temperature scale for guessing.
+    // Negative anomalies are allowed.
+    const minTemp = d3.min(data, d => d.temperature);
+    const maxTemp = d3.max(data, d => d.temperature);
+
+    const tempMin = Math.min(
+      -1,
+      Math.floor((minTemp - 0.2) * 2) / 2
     );
 
-    const maxTemp = d3.max(
-      data, d => d.temperature
+    const tempMax = Math.max(
+      3.5,
+      Math.ceil((maxTemp + 0.2) * 2) / 2
     );
-
-    const tempPadding = 0.2;
 
     const xTemp = d3.scaleLinear()
-      .domain([
-        Math.min(0, minTemp) - tempPadding,
-        Math.max(0, maxTemp) + tempPadding
-      ])
-      .nice()
-      .range([
-        margin.left,
-        width - margin.right
-      ]);
-
-    // =======================================
-    // AXES
-    // =======================================
+      .domain([tempMin, tempMax])
+      .range([margin.left, width - margin.right]);
 
     const xAxis = svg.append("g")
       .attr("class", "axis")
@@ -187,19 +156,14 @@ async function init() {
         `translate(0, ${height - margin.bottom})`
       );
 
-    const yAxis = svg.append("g")
+    svg.append("g")
       .attr("class", "axis")
-      .attr(
-        "transform",
-        `translate(${margin.left}, 0)`
-      )
+      .attr("transform", `translate(${margin.left}, 0)`)
       .call(
         d3.axisLeft(y)
-          .tickFormat(code => {
-            return data.find(
-              d => d.code === code
-            )?.country;
-          })
+          .tickFormat(code =>
+            data.find(d => d.code === code)?.country
+          )
       );
 
     const zeroLine = svg.append("line")
@@ -210,6 +174,7 @@ async function init() {
       .attr("opacity", 0);
 
     const barsGroup = svg.append("g");
+    const guessGroup = svg.append("g");
     const labelsGroup = svg.append("g");
 
     const axisTitle = svg.append("text")
@@ -218,10 +183,6 @@ async function init() {
       .attr("text-anchor", "middle")
       .attr("fill", "#334155")
       .attr("font-size", 14);
-
-    // =======================================
-    // CREATE BARS AND LABELS
-    // =======================================
 
     const bars = barsGroup
       .selectAll(".bar")
@@ -232,67 +193,39 @@ async function init() {
       .attr("y", d => y(d.code))
       .attr("width", 0)
       .attr("height", y.bandwidth())
-      .attr("rx", 3)
-      .attr("fill", "#519bd0");
+      .attr("rx", 3);
 
     const labels = labelsGroup
       .selectAll(".value-label")
       .data(data, d => d.code)
       .join("text")
       .attr("class", "value-label")
-      .attr("x", xCO2(0) + 8)
-      .attr(
-        "y",
-        d => y(d.code) + y.bandwidth() / 2
-      )
       .attr("dominant-baseline", "middle")
-      .attr("opacity", 0);
-    
-    
-    const nigeriaNote = svg.append("g")
-    .attr("class", "nigeria-annotation")
-    .attr("pointer-events", "none");
+      .attr("y", d => y(d.code) + y.bandwidth() / 2);
 
-    nigeriaNote.append("line")
-    .attr("x1", 0)
-    .attr("x2", 20)
-    .attr("y1", 0)
-    .attr("y2", 0);
-
-    const nigeriaNoteText = nigeriaNote.append("text")
-    .attr("x", 27)
-    .attr("y", 4);
-
-
-    // =======================================
-    // TOOLTIP
-    // =======================================
+    // =====================================
+    // PREDICTION STATE
+    // =====================================
 
     let currentMode = "emissions";
     let replayTimer = null;
+    let activeDrag = null;
 
-    bars
-      .on("mouseenter", (event, d) => {
-        tooltip
-          .style("display", "block")
-          .text(
-            `${d.country}\n` +
-            `Year: ${year}\n` +
-            `CO₂ emissions: ${formatNumber(d.emissions)} million tonnes\n` +
-            `Temperature anomaly: ${formatTemp(d.temperature)}`
-          );
+    // Map from country code to predicted anomaly
+    const predictions = new Map();
 
-        moveTooltip(event);
-      })
-      .on("mousemove", moveTooltip)
-      .on("mouseleave", () => {
-        tooltip.style("display", "none");
-      });
+    const toggleButton = d3.select("#toggle-button");
+    const replayButton = d3.select("#replay-button");
+    const predictButton = d3.select("#predict-button");
+    const revealButton = d3.select("#reveal-button");
+    const predictionStatus = d3.select("#prediction-status");
+
+    // =====================================
+    // TOOLTIPS
+    // =====================================
 
     function moveTooltip(event) {
-      const bounds = chart.node()
-        .getBoundingClientRect();
-
+      const bounds = chart.node().getBoundingClientRect();
       const tip = tooltip.node();
 
       let left = event.clientX - bounds.left + 12;
@@ -313,37 +246,295 @@ async function init() {
         .style("top", `${Math.max(8, top)}px`);
     }
 
-    // =======================================
-    // BAR COLOR
-    // =======================================
+    function showTooltip(event, d) {
+      let description = `${d.country}\nYear: ${year}\n`;
+
+      if (currentMode === "emissions") {
+        description +=
+          `CO₂ emissions: ${formatNumber(d.emissions)} million tonnes`;
+
+      } else if (currentMode === "predict") {
+        description += predictions.has(d.code)
+          ? `Your estimate: ${formatTemp(predictions.get(d.code))}`
+          : "Drag across this row to make a prediction";
+
+      } else {
+        description +=
+          `Observed anomaly: ${formatTemp(d.temperature)}`;
+
+        if (predictions.has(d.code)) {
+          const guess = predictions.get(d.code);
+          const error = Math.abs(guess - d.temperature);
+
+          description +=
+            `\nYour prediction: ${formatTemp(guess)}` +
+            `\nDifference: ${error.toFixed(2)}°C`;
+        }
+      }
+
+      tooltip
+        .style("display", "block")
+        .text(description);
+
+      moveTooltip(event);
+    }
+
+    bars
+      .on("mouseenter", showTooltip)
+      .on("mousemove", moveTooltip)
+      .on("mouseleave", () => {
+        tooltip.style("display", "none");
+      });
+
+    // =====================================
+    // PREDICTION BARS
+    // =====================================
+
+    function drawPredictions() {
+      const guessData = data.filter(d =>
+        predictions.has(d.code)
+      );
+
+      const predicting = currentMode === "predict";
+      const visible = currentMode !== "emissions";
+
+      guessGroup
+        .style("display", visible ? null : "none")
+        .selectAll(".guess-bar")
+        .data(guessData, d => d.code)
+        .join("rect")
+        .attr("class", "guess-bar")
+        .attr("x", d => {
+          const guess = predictions.get(d.code);
+          return Math.min(xTemp(0), xTemp(guess));
+        })
+        .attr("y", d => y(d.code))
+        .attr("width", d => {
+          const guess = predictions.get(d.code);
+          return Math.abs(xTemp(guess) - xTemp(0));
+        })
+        .attr("height", y.bandwidth())
+        .attr("rx", 3)
+        .attr("fill", "#8057be")
+        .attr("fill-opacity", predicting ? 0.4 : 0.08)
+        .attr("stroke", "#8057be")
+        .attr("stroke-width", 2)
+        .attr(
+          "stroke-dasharray",
+          predicting ? null : "6,4"
+        );
+    }
+
+    function updatePredictionStatus() {
+      if (currentMode === "predict") {
+        predictionStatus.text(
+          `${predictions.size} of ${data.length} countries predicted`
+        );
+
+        revealButton.property(
+          "disabled",
+          predictions.size === 0
+        );
+      } else if (
+        currentMode === "temperature" &&
+        predictions.size > 0
+      ) {
+        predictionStatus.text(
+          "Purple outlines = your predictions"
+        );
+      } else {
+        predictionStatus.text("");
+      }
+    }
+
+    function setPrediction(d, value) {
+      const rounded = Math.round(
+        Math.max(tempMin, Math.min(tempMax, value)) * 10
+      ) / 10;
+
+      predictions.set(d.code, rounded);
+
+      drawPredictions();
+      updatePredictionStatus();
+
+      hitRows.attr("aria-valuenow", row =>
+        predictions.get(row.code) ?? 0
+      );
+    }
+
+    function drawFromPointer(event, d) {
+      const [mouseX] = d3.pointer(event, svg.node());
+
+      const boundedX = Math.max(
+        margin.left,
+        Math.min(width - margin.right, mouseX)
+      );
+
+      setPrediction(d, xTemp.invert(boundedX));
+      showTooltip(event, d);
+    }
+
+    // Transparent interaction area for each row
+    const hitRows = svg.append("g")
+      .selectAll(".prediction-hit-row")
+      .data(data, d => d.code)
+      .join("rect")
+      .attr("class", "prediction-hit-row")
+      .attr("x", margin.left)
+      .attr("y", d => y(d.code))
+      .attr("width", width - margin.left - margin.right)
+      .attr("height", y.bandwidth())
+      .attr("fill", "transparent")
+      .style("pointer-events", "none")
+      .style("cursor", "crosshair")
+
+      .on("pointerdown", function(event, d) {
+        if (currentMode !== "predict") return;
+
+        event.preventDefault();
+        activeDrag = d.code;
+
+        this.setPointerCapture(event.pointerId);
+        drawFromPointer(event, d);
+      })
+
+      .on("pointermove", function(event, d) {
+        if (currentMode !== "predict") return;
+
+        if (activeDrag === d.code) {
+          drawFromPointer(event, d);
+        } else {
+          showTooltip(event, d);
+        }
+      })
+
+      .on("pointerup", function(event, d) {
+        if (activeDrag === d.code) {
+          drawFromPointer(event, d);
+        }
+
+        activeDrag = null;
+
+        if (this.hasPointerCapture(event.pointerId)) {
+          this.releasePointerCapture(event.pointerId);
+        }
+      })
+
+      .on("pointercancel", () => {
+        activeDrag = null;
+      })
+
+      .on("pointerleave", () => {
+        if (activeDrag === null) {
+          tooltip.style("display", "none");
+        }
+      })
+
+      // Keyboard support: arrows adjust predictions
+      .on("keydown", function(event, d) {
+        if (currentMode !== "predict") return;
+
+        if (!["ArrowLeft", "ArrowRight"].includes(event.key)) {
+          return;
+        }
+
+        event.preventDefault();
+
+        const current = predictions.get(d.code) ?? 0;
+        const step = event.key === "ArrowRight" ? 0.1 : -0.1;
+
+        setPrediction(d, current + step);
+      });
+
+    // =====================================
+    // COLORS AND INSIGHTS
+    // =====================================
 
     
     function getColor(d, mode) {
-    // Keep Nigeria highlighted in both views
-    if (d.code === "NGA") {
-        return "#8057be";
-    }
+      // All countries use the same color for emissions
+      if (mode === "emissions") {
+        return "#519bd0";
+      }
 
-    if (mode === "emissions") {
-        return d.code === data[0].code
-        ? "#df8546"
-        : "#519bd0";
-    }
-
-    return d.temperature >= 0
+      // Temperature anomalies use warm/cool colors
+      return d.temperature >= 0
         ? "#e5684a"
         : "#4ca6db";
     }
 
+    function updateInsight(mode) {
+      const insight = d3.select("#insight");
 
-    // =======================================
-    // MAIN TRANSITION
-    // =======================================
+      if (mode === "emissions") {
+        const highest = data[0];
+        const lowest = data[data.length - 1];
 
-    function render(mode, duration = 1200) {
+        const ratio = highest.emissions /
+          lowest.emissions;
+
+        insight.text(
+          `In ${year}, among these ${data.length} countries, ` +
+          `${highest.country} emitted ${ratio.toFixed(1)} ` +
+          `times as much CO₂ as ${lowest.country} ` +
+          `in total annual emissions.`
+        );
+
+      } else if (mode === "predict") {
+        insight.text(
+          "Your turn: draw how much warmer or cooler " +
+          `each country was in ${year} relative to its ` +
+          "1991–2020 average. Click or drag across the " +
+          "rows, then reveal the observed values."
+        );
+
+      } else {
+        const highest = d3.greatest(
+          data,
+          d => d.temperature
+        );
+
+        let message =
+          `In ${year}, ${highest.country} had the ` +
+          `highest temperature anomaly among these countries: ` +
+          `${formatTemp(highest.temperature)}. `;
+
+        if (predictions.size > 0) {
+          const attempted = data.filter(d =>
+            predictions.has(d.code)
+          );
+
+          const meanError = d3.mean(attempted, d =>
+            Math.abs(
+              predictions.get(d.code) - d.temperature
+            )
+          );
+
+          message +=
+            `You predicted ${attempted.length} countries. ` +
+            `Your average absolute difference was ` +
+            `${meanError.toFixed(2)}°C. `;
+        }
+
+        message +=
+          "Annual local temperature anomalies are " +
+          "influenced by the global climate system " +
+          "and regional variability, not simply a " +
+          "country's own annual emissions.";
+
+        insight.text(message);
+      }
+    }
+
+    // =====================================
+    // MAIN RENDERING FUNCTION
+    // =====================================
+
+    function render(mode, duration = 1000) {
       currentMode = mode;
 
       const emissionsMode = mode === "emissions";
+      const predicting = mode === "predict";
 
       const x = emissionsMode ? xCO2 : xTemp;
 
@@ -353,23 +544,58 @@ async function init() {
 
       tooltip.style("display", "none");
 
-      // Update interface
-      d3.select("#toggle-button").text(
-        emissionsMode
-          ? "Show Temperature"
-          : "Show CO₂ Emissions"
+      // Interface state
+      toggleButton
+        .property("disabled", predicting)
+        .text(
+          emissionsMode
+            ? "Show Temperature"
+            : "Show CO₂ Emissions"
+        );
+
+      replayButton.property("disabled", predicting);
+
+      revealButton
+        .property("hidden", !predicting)
+        .property(
+          "disabled",
+          predictions.size === 0
+        );
+
+      predictButton.text(
+        predicting ? "Start Over" : "Predict Warming"
       );
+
+      hitRows
+        .style(
+          "pointer-events",
+          predicting ? "all" : "none"
+        )
+        .attr("tabindex", predicting ? 0 : null)
+        .attr("role", predicting ? "slider" : null)
+        .attr("aria-label", d =>
+          `Predicted temperature anomaly for ${d.country}`
+        )
+        .attr("aria-valuemin", tempMin)
+        .attr("aria-valuemax", tempMax)
+        .attr("aria-valuenow", d =>
+          predictions.get(d.code) ?? 0
+        );
 
       d3.select("#metric-title").text(
         emissionsMode
           ? `Annual CO₂ Emissions — ${year}`
-          : `Temperature Anomalies — ${year}`
+          : predicting
+            ? `Predict Temperature Anomalies — ${year}`
+            : `Observed Temperature Anomalies — ${year}`
       );
 
       d3.select("#metric-description").text(
         emissionsMode
           ? "Annual territorial CO₂ emissions (million tonnes)"
-          : "Annual temperature relative to the 1991–2020 average (°C)"
+          : predicting
+            ? "Drag each row to draw your estimated temperature anomaly (°C)."
+            : "Annual temperature relative to the 1991–2020 average (°C)"
       );
 
       axisTitle.text(
@@ -381,34 +607,8 @@ async function init() {
       const t = svg.transition()
         .duration(duration)
         .ease(d3.easeCubicInOut);
-    
 
-      
-    // Nigeria annotation follows its bar
-    const nigeria = data.find(d => d.code === "NGA");
-
-    if (nigeria) {
-    nigeriaNoteText.text(
-        emissionsMode
-        ? "Low total emissions"
-        : `Yet ${formatTemp(nigeria.temperature)} anomaly`
-    );
-
-    nigeriaNote
-        .transition(t)
-        .attr(
-        "transform",
-        `translate(
-            ${x(value(nigeria)) + 44},
-            ${y(nigeria.code) + y.bandwidth() / 2}
-        )`
-        );
-    }
-
-
-      // Change horizontal axis
-      xAxis
-        .transition(t)
+      xAxis.transition(t)
         .call(
           d3.axisBottom(x)
             .ticks(7)
@@ -419,107 +619,101 @@ async function init() {
             )
         );
 
-      // Move zero line for temperature
-      zeroLine
-        .transition(t)
+      zeroLine.transition(t)
         .attr("x1", x(0))
         .attr("x2", x(0))
         .attr("opacity", emissionsMode ? 0 : 1);
 
-      // Animate bars to their new positions
-      bars
-        .transition(t)
+      // Hide observed temperature bars while guessing
+      bars.transition(t)
         .attr("x", d =>
-          Math.min(x(0), x(value(d)))
+          predicting
+            ? xTemp(0)
+            : Math.min(x(0), x(value(d)))
         )
         .attr("width", d =>
-          Math.abs(x(value(d)) - x(0))
+          predicting
+            ? 0
+            : Math.abs(x(value(d)) - x(0))
         )
         .attr("fill", d => getColor(d, mode));
 
-      // Animate values
       labels
         .text(d =>
-          emissionsMode
-            ? formatNumber(d.emissions)
-            : formatTemp(d.temperature)
+          predicting
+            ? ""
+            : emissionsMode
+              ? formatNumber(d.emissions)
+              : formatTemp(d.temperature)
         )
         .transition(t)
         .attr("x", d =>
-          x(value(d)) + (value(d) < 0 ? -8 : 8)
+          predicting
+            ? xTemp(0)
+            : x(value(d)) + (value(d) < 0 ? -8 : 8)
+        )
+        .attr("y", d =>
+          y(d.code) + y.bandwidth() / 2
         )
         .attr("text-anchor", d =>
           value(d) < 0 ? "end" : "start"
         )
-        .attr("opacity", 1);
+        .attr("opacity", predicting ? 0 : 1);
 
-      // =======================================
-      // INSIGHT TEXT
-      // =======================================
-
-      if (emissionsMode) {
-        const highest = data[0];
-        const lowest = data[data.length - 1];
-
-        const ratio =
-          highest.emissions / lowest.emissions;
-
-        d3.select("#insight").text(
-          `In ${year}, among these ${data.length} countries, ` +
-          `${highest.country} emitted ${ratio.toFixed(1)} ` +
-          `times as much CO₂ as ${lowest.country} ` +
-          `in total annual emissions.`
-        );
-      } else {
-        const sorted = [...data].sort(
-          (a, b) => b.temperature - a.temperature
-        );
-
-        const highest = sorted[0];
-        const lowest = sorted[sorted.length - 1];
-
-        d3.select("#insight").text(
-          `In ${year}, all ${data.length} selected countries ` +
-          `are shown on the same temperature-anomaly scale. ` +
-          `The highest anomaly was ${formatTemp(highest.temperature)} ` +
-          `in ${highest.country}, compared with ` +
-          `${formatTemp(lowest.temperature)} in ` +
-          `${lowest.country}. Unlike emissions, local ` +
-          `temperature anomalies are influenced by the ` +
-          `global climate system and regional variability.`
-        );
-      }
+      drawPredictions();
+      updatePredictionStatus();
+      updateInsight(mode);
     }
 
-    // =======================================
-    // CONTROLS
-    // =======================================
+    // =====================================
+    // BUTTON CONTROLS
+    // =====================================
 
-    d3.select("#toggle-button")
-      .on("click", () => {
-        clearTimeout(replayTimer);
+    toggleButton.on("click", () => {
+      clearTimeout(replayTimer);
 
-        const nextMode = currentMode === "emissions"
+      render(
+        currentMode === "emissions"
           ? "temperature"
-          : "emissions";
+          : "emissions",
+        1200
+      );
+    });
 
-        render(nextMode, 1300);
-      });
+    predictButton.on("click", () => {
+      clearTimeout(replayTimer);
 
-    d3.select("#replay-button")
-      .on("click", () => {
-        clearTimeout(replayTimer);
+      // Start a fresh prediction activity
+      predictions.clear();
+      activeDrag = null;
 
-        // Show emissions first
-        render("emissions", 550);
+      render("predict", 500);
+    });
 
-        // Then dramatically transform to warming
-        replayTimer = setTimeout(() => {
-          render("temperature", 1450);
-        }, 850);
-      });
+    revealButton.on("click", () => {
+      if (predictions.size === 0) return;
 
-    // Start with emissions
+      clearTimeout(replayTimer);
+
+      // Reveal actual bars, keeping guesses
+      // visible as purple dashed outlines.
+      render("temperature", 1400);
+    });
+
+    replayButton.on("click", () => {
+      clearTimeout(replayTimer);
+
+      predictions.clear();
+      activeDrag = null;
+
+      render("emissions", 500);
+
+      replayTimer = setTimeout(() => {
+        render("temperature", 1450);
+      }, 850);
+    });
+
+    // Initial display
     render("emissions", 1100);
 
   } catch (error) {
