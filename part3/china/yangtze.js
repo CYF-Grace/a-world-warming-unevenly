@@ -1,164 +1,250 @@
-(async function loadYangtze() {
-  const $ = selector => document.querySelector(selector);
-  let data, basin, world;
-  try {
-    [data, basin, world] = await Promise.all(
-      ['yangtze.json', 'yangtze-basin.geojson', 'world.geojson'].map(file => d3.json(file))
-    );
-    if (!data.frames?.length || !data.regionalMask?.some(Boolean) ||
-        data.basinId !== basin.properties.basinId || data.basinMask?.length !== data.lat.length * data.lon.length) {
-      throw Error('The basin grid needs to be regenerated.');
-    }
-    if (!data.frames.every(frame => frame.anomalies?.temperature && frame.anomalies?.soil &&
-        ['temperature', 'precipitation', 'soil', 'transpiration', 'gpp'].every(key => Number.isFinite(frame.regional?.[key])))) {
-      throw Error('The file is missing historical climate data.');
-    }
-  } catch (error) {
-    $('#status').className = 'error';
-    $('#status').textContent = 'Could not load the Yangtze data. Run python part4/build_json.py --only yangtze from the repository root.';
-    console.info(error);
-    return;
-  }
-  $('#status').textContent = '';
-  for (const id of ['#controls', '#lab-viz', '#map-controls', '#basin-trends']) $(id).hidden = false;
+import { setupYangtzeMap } from './yangtze-map.js';
+import { drawTrend } from './yangtze-trends.js';
+import { setupCrossSection } from './yangtze-mechanism.js';
+import { createStressModel, setupStressMap } from './yangtze-stress.js';
 
-  const frames = data.frames;
-  const slider = $('#year');
-  const leafMask = $('#leaf-mask');
-  const yearLabel = $('#year-label');
-  slider.min = 0;
-  slider.max = frames.length - 1;
-  slider.step = 1;
-  slider.value = frames.length - 1;
-  leafMask.disabled = !data.availability.lai;
-  const setYear = index => { slider.value = index; draw(); };
-  const geography = { basin, world };
-  const updateLab = setupYangtzeMechanism(data, geography, setYear);
-  const updateTrends = setupYangtzeTrends(frames, setYear);
+const d3 = window.d3;
+const fixed = d3.format('.1f');
+const percentChange = d3.format('+.0%');
+const metrics = {
+  runoff: {
+    label: 'Total runoff', unit: 'mm/JJA', color: '#297185', palette: d3.interpolateBlues,
+    copy: 'This is the water that leaves each land grid cell, including drainage through the soil. Rain replenishes the basin. Drier summers or higher evaporative losses can leave less water to run off, though storms, storage, and water management also shape downstream flows.',
+  },
+  surfaceTemperature: {
+    label: 'Land-surface temperature', unit: '°C', color: '#aa492d', palette: d3.interpolateOranges,
+    copy: 'The soil color shows the temperature of the land surface. When water is scarce, less energy can go into evaporation and more can heat the ground and nearby air.',
+  },
+  soil: {
+    label: 'Surface soil moisture', unit: 'kg/m²', color: '#197882', palette: d3.interpolateGnBu,
+    copy: 'The filled circles show water stored in the upper 10 cm of soil. When that layer dries, shallow-rooted plants have less water available. Access to deeper water varies by plant and soil.',
+  },
+  transpiration: {
+    label: 'Plant transpiration', unit: 'mm/JJA', color: '#40765b', palette: d3.interpolateGreens,
+    copy: 'Water leaving leaves can cool the surface. When soil dries or the air is very dry, plants can close their stomata, reducing both water loss and the CO₂ entering leaves for photosynthesis.',
+  },
+  temperature: {
+    label: 'Near-surface air temperature', unit: '°C', color: '#a24127', palette: d3.interpolateOrRd,
+    copy: 'Warmer air can increase demand for evaporation. Land that cannot supply enough moisture loses part of its evaporative cooling. This experiment prescribes the weather, so it cannot isolate the size of that feedback.',
+  },
+};
 
-  const svg = d3.select('#map');
-  const bounds = { left: 40, right: 744, top: 10, bottom: 315 };
-  const { x, y, layer: mapData, tiles, cells, cellWidth, cellHeight } = setupYangtzeMap(svg, data, geography, bounds);
-  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${bounds.bottom})`)
-    .call(d3.axisBottom(x).ticks(6).tickFormat(v => `${v}°E`));
-  svg.append('g').attr('class', 'axis').attr('transform', `translate(${bounds.left},0)`)
-    .call(d3.axisLeft(y).ticks(5).tickFormat(v => `${v}°N`));
-
-  const maxGpp = Math.max(100, Math.ceil(data.domains.gpp[1] / 100) * 100);
-  const radius = d3.scalePow().exponent(1.3).domain([0, maxGpp])
-    .range([0, Math.min(cellWidth, cellHeight) * .64]).clamp(true);
-  const dots = mapData.append('g').selectAll('circle').data(cells).join('circle')
-    .attr('class', 'dot').attr('cx', d => x(d.lon)).attr('cy', d => y(d.lat));
-
-  const number = d3.format(',.1f');
-  const signed = d3.format('+.1f');
-  const formatTick = value => value === 0 ? '0' : d3.format('+~g')(value);
-  let layer = 'temperature';
-  let current, activeCell, timer;
-  let color = basinAnomalyColor(basinAnomalyLayers[layer]);
-
-  function visible(d) {
-    const lai = data.reference.lai?.[d.index];
-    return !leafMask.checked || (Number.isFinite(lai) && lai >= 3);
-  }
-
-  function describeCell(d) {
-    activeCell = d;
-    if (!visible(d)) {
-      $('#detail').textContent = 'This cell is hidden by the leaf area filter.';
-      return;
-    }
-    const i = d.index;
-    const describe = (key, unit) => {
-      const value = current[key][i];
-      const change = current.anomalies[key]?.[i];
-      if (!Number.isFinite(value)) return 'missing';
-      return `${number(value)} ${unit}${Number.isFinite(change) ? ` (${signed(change)} vs. baseline)` : ''}`;
-    };
-    $('#detail').textContent = [
-      `Summer ${current.year} · ${d.lat.toFixed(2)}°N, ${d.lon.toFixed(2)}°E`,
-      `Air temperature ${describe('temperature', '°C')}`,
-      `Surface soil moisture ${describe('soil', 'kg/m²')}`,
-      `Gross carbon uptake ${describe('gpp', 'g C/m²')}`,
-    ].join(' | ');
-  }
-
-  tiles.attr('tabindex', 0).attr('role', 'button')
-    .attr('aria-label', d => `Grid cell at ${d.lat.toFixed(2)}°N, ${d.lon.toFixed(2)}°E`)
-    .on('pointerenter click focus', (_, d) => describeCell(d))
-    .on('keydown', (event, d) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        describeCell(d);
-      }
-    });
-
-  function drawLegend() {
-    const { limit, label, unit } = basinAnomalyLayers[layer];
-    const legend = d3.select('#legend');
-    legend.selectAll('*').remove();
-
-    const colors = legend.append('div').attr('class', 'map-key');
-    colors.append('strong').text(`${label} change (${unit})`);
-    const bar = colors.append('svg').attr('viewBox', '0 0 270 38').attr('role', 'img')
-      .attr('aria-label', `Color scale from minus ${limit} to plus ${limit} ${unit}`);
-    const scale = d3.scaleLinear([-limit, limit], [14, 254]);
-    bar.selectAll('rect').data(d3.range(100)).join('rect')
-      .attr('x', i => 14 + i * 2.4).attr('y', 2).attr('width', 2.44).attr('height', 10)
-      .attr('fill', i => color(-limit + 2 * limit * i / 99));
-    bar.append('g').attr('class', 'axis').attr('transform', 'translate(0,13)')
-      .call(d3.axisBottom(scale).tickValues([-limit, -limit / 2, 0, limit / 2, limit])
-        .tickFormat(formatTick).tickSizeOuter(0));
-    colors.append('p').text(`Compared with 1981–2010. Values beyond ±${limit} ${unit} use the end colors.`);
-
-    const circles = legend.append('div').attr('class', 'map-key carbon-key');
-    circles.append('strong').text('Gross carbon uptake (g C/m² per summer)');
-    const marks = circles.append('svg').attr('viewBox', '0 0 270 50').attr('role', 'img')
-      .attr('aria-label', 'Circle size examples for gross carbon uptake');
-    const examples = [maxGpp / 4, maxGpp / 2, maxGpp];
-    marks.selectAll('circle').data(examples).join('circle').attr('class', 'dot')
-      .attr('cx', (_, i) => 38 + i * 82).attr('cy', 17).attr('r', radius);
-    marks.selectAll('text').data(examples).join('text')
-      .attr('x', (_, i) => 38 + i * 82).attr('y', 46).attr('text-anchor', 'middle').text(d3.format('d'));
-    circles.append('p').text('Circle size exaggerates differences. Select a grid cell for its exact value.');
-  }
-
-  function draw() {
-    const index = +slider.value;
-    current = frames[index];
-    yearLabel.value = current.year;
-    slider.setAttribute('aria-valuetext', String(current.year));
-    updateLab(index);
-    updateTrends(index);
-    const anomalies = current.anomalies[layer];
-    tiles.attr('fill', d => visible(d) && Number.isFinite(anomalies[d.index]) ? color(anomalies[d.index]) : 'transparent');
-    dots.attr('r', d => visible(d) && Number.isFinite(current.gpp[d.index]) ? radius(current.gpp[d.index]) : 0);
-    if (activeCell) describeCell(activeCell);
-  }
-
-  slider.addEventListener('input', draw);
-  document.querySelectorAll('[name=layer]').forEach(input => input.addEventListener('change', () => {
-    layer = input.value;
-    color = basinAnomalyColor(basinAnomalyLayers[layer]);
-    drawLegend();
-    draw();
-  }));
-  leafMask.addEventListener('change', draw);
-  const play = $('#play');
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-    play.textContent = 'Play';
-  }
-  play.addEventListener('click', () => {
-    if (timer) {
-      stop();
-    } else {
-      play.textContent = 'Pause';
-      timer = setInterval(() => setYear((+slider.value + 1) % frames.length), 650);
+function bindPress(selection, handler) {
+  return selection.on('click', handler).on('keydown', (event, d) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handler(event, d);
     }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  drawLegend();
-  draw();
-})();
+}
+
+function areaMean(values, cells) {
+  const valid = cells.filter(d => Number.isFinite(values[d.index]));
+  const weight = d => Math.cos(d.lat * Math.PI / 180);
+  return d3.sum(valid, d => values[d.index] * weight(d)) / d3.sum(valid, weight);
+}
+
+function series(data, getValue) {
+  return data.map(frame => ({ year: frame.year, value: getValue(frame) }));
+}
+
+function drawGreening(data, geography) {
+  const svg = d3.select('#map');
+  const { cells, layer, tiles, x, y } = setupYangtzeMap(svg, data, geography, {
+    left: 12, right: 748, top: 12, bottom: 373,
+  });
+  const lai = d3.scaleSequential(d3.interpolateGreens).domain([0, 8]).clamp(true);
+  const maxGPP = Math.ceil(data.domains.gpp[1] / 100) * 100;
+  const bubble = d3.scaleSqrt([0, maxGPP], [0, 11]).clamp(true);
+  const rings = layer.append('g').attr('pointer-events', 'none').selectAll('circle').data(cells).join('circle')
+    .attr('class', 'carbon-dot').attr('cx', d => x(d.lon)).attr('cy', d => y(d.lat));
+  const gradient = svg.append('defs').append('linearGradient').attr('id', 'leaf-ramp');
+  d3.range(9).forEach(n => gradient.append('stop').attr('offset', `${n * 12.5}%`).attr('stop-color', lai(n)));
+  const key = svg.append('g').attr('transform', 'translate(571,24)').attr('class', 'chart-key')
+    .attr('pointer-events', 'none');
+  key.append('rect').attr('x', -10).attr('y', -10).attr('width', 174).attr('height', 119).attr('rx', 5);
+  key.append('text').attr('class', 'key-title').attr('y', 8).text('Leaf area index');
+  key.append('rect').attr('class', 'key-ramp').attr('y', 17).attr('width', 151).attr('height', 8).attr('fill', 'url(#leaf-ramp)');
+  key.append('text').attr('class', 'key-tick').attr('y', 40).text('0');
+  key.append('text').attr('class', 'key-tick').attr('x', 151).attr('y', 40).attr('text-anchor', 'end').text('8 m²/m²');
+  key.append('text').attr('class', 'key-title').attr('y', 60).text('Gross carbon uptake');
+  const symbols = key.selectAll('g').data([maxGPP / 4, maxGPP]).join('g')
+    .attr('transform', (_, i) => `translate(${20 + i * 69},79)`);
+  symbols.append('circle').attr('class', 'carbon-dot').attr('r', bubble);
+  symbols.append('text').attr('class', 'key-tick').attr('x', 0).attr('y', 25)
+    .attr('text-anchor', 'middle').text(d => d);
+  key.append('text').attr('class', 'key-tick').attr('x', 151).attr('y', 91).attr('text-anchor', 'end').text('g C/m²');
+
+  const frames = data.frames;
+  const early = frames.slice(0, 30), late = frames.slice(-30);
+  const byYear = new Map(frames.map(frame => [frame.year, frame]));
+  const timeSeries = {
+    lai: series(frames, frame => areaMean(frame.lai, cells)),
+    gpp: series(frames, frame => frame.regional.gpp),
+  };
+  const selector = d3.select('#green-year').attr('min', frames[0].year).attr('max', frames.at(-1).year);
+  const summary = d3.select('#green-detail');
+  for (const [name, values] of Object.entries(timeSeries)) {
+    const first = d3.mean(values.slice(0, 30), d => d.value);
+    const last = d3.mean(values.slice(-30), d => d.value);
+    d3.select(`#${name}-change`).text(percentChange(last / first - 1))
+      .attr('title', `${fixed(first)} to ${fixed(last)}`);
+  }
+  let values;
+  let currentPeriod;
+  let activeCell;
+  function readCell(cell) {
+    activeCell = cell;
+    summary.text(`${fixed(cell.lat)}°N, ${fixed(cell.lon)}°E · Leaf area ${fixed(values.lai[cell.index])} m²/m² · Gross uptake ${fixed(values.gpp[cell.index])} g C/m² per summer`);
+    tiles.classed('is-cell-selected', d => d.index === cell.index);
+  }
+  tiles.attr('role', 'button').attr('tabindex', 0).on('pointerenter focus', (_, cell) => readCell(cell));
+  bindPress(tiles, (_, cell) => readCell(cell));
+
+  function update(year, period = null) {
+    currentPeriod = period;
+    const batch = period === 'early' ? early : late;
+    values = period ? Object.fromEntries(['lai', 'gpp'].map(name => [
+      name, d3.range(data.lat.length * data.lon.length).map(index => d3.mean(batch, frame => frame[name][index])),
+    ])) : byYear.get(year);
+    const label = period ? `${batch[0].year}–${batch.at(-1).year} mean` : year;
+    selector.property('value', year);
+    d3.select('#green-year-label').text(label);
+    d3.selectAll('#green-periods button').attr('aria-pressed', function () {
+      return String(this.dataset.period === currentPeriod);
+    });
+    tiles.attr('fill', d => Number.isFinite(values.lai[d.index]) ? lai(values.lai[d.index]) : null)
+      .attr('aria-label', d => `See leaf area and uptake at ${fixed(d.lat)} north, ${fixed(d.lon)} east`);
+    rings.attr('r', d => Number.isFinite(values.gpp[d.index]) ? bubble(values.gpp[d.index]) : 0);
+    for (const [name, settings] of Object.entries({
+      lai: { color: '#39774b', unit: 'm²/m²' },
+      gpp: { color: '#30423a', unit: 'g C/m²' },
+    })) {
+      drawTrend(d3.select(`#${name}-trend`), timeSeries[name], {
+        ...settings, focus: period ? null : year, smooth: true, onYear: picked => update(picked),
+      });
+    }
+    if (activeCell) readCell(activeCell);
+  }
+  selector.on('input', event => update(Number(event.target.value)));
+  d3.selectAll('#green-periods button').on('click', function () {
+    const period = this.dataset.period;
+    update(period === 'early' ? early.at(-1).year : late.at(-1).year, period);
+  });
+  d3.select('#greening-controls').property('hidden', false);
+  update(late.at(-1).year, 'late');
+  return cells;
+}
+
+function regionalContext(data, extra, geography, cells) {
+  const first = data.frames[0].year;
+  const last = data.frames.at(-1).year;
+  const frames = new Map(data.frames.map(frame => [frame.year, frame]));
+  const newFrames = new Map(extra.frames.map(frame => [frame.year, frame]));
+  const mean = (year, key) => newFrames.get(year)?.[key]?.mean ?? frames.get(year).regional[key];
+  const grid = (year, key) => newFrames.get(year)?.[key]?.grid ?? frames.get(year)[key];
+  const times = Object.fromEntries(Object.keys(metrics).map(key => [
+    key, series(data.frames, frame => mean(frame.year, key)),
+  ]));
+  const ranges = Object.fromEntries(Object.entries(times).map(([key, values]) => [
+    key, d3.scaleLinear().domain(d3.extent(values, d => d.value)).nice(3).domain(),
+  ]));
+  const limits = new Map();
+  const co2 = extra.co2;
+  drawTrend(d3.select('#co2-trend'), series(co2, frame => frame.ppm), { unit: 'ppm', color: '#a34a32', focus: co2.at(-1).year });
+  d3.select('#co2-change').text(`${co2[0].ppm.toFixed(2)} → ${co2.at(-1).ppm.toFixed(2)} ppm`);
+
+  const stress = createStressModel(data, cells);
+  const field = d3.select('#cross-section');
+  const scene = setupCrossSection(field, ranges, selectMetric);
+  const mini = setupYangtzeMap(d3.select('#metric-map'), data, geography, {
+    left: 2, right: 363, top: 2, bottom: 153,
+  }, { mini: true });
+  const buttonTitles = { runoff: 'Runoff', surfaceTemperature: 'Ground heat', soil: 'Soil water',
+    transpiration: 'Transpiration', temperature: 'Air temperature' };
+  const buttons = d3.select('#metric-buttons').selectAll('button').data(Object.keys(metrics)).join('button')
+    .attr('type', 'button').attr('data-metric', key => key).text(key => buttonTitles[key])
+    .on('click', (_, key) => selectMetric(key));
+  let selected = 'runoff';
+  let year = stress.example;
+
+  const hot = d3.select('#hot-threshold');
+  const dry = d3.select('#dry-threshold');
+  const detail = d3.select('#stress-detail');
+  const drawBars = setupStressMap(d3.select('#stress-map'), geography, data, cells, stress, item => {
+    detail.text(`${fixed(item.lat)}°N, ${fixed(item.lon)}°E · Air ${fixed(item.air)} °C (cutoff ${fixed(item.hotCutoff)} °C) · Soil water ${fixed(item.soil)} kg/m² (cutoff ${fixed(item.dryCutoff)} kg/m²)`);
+  });
+
+  d3.selectAll('#field-year, #stress-year').attr('min', first).attr('max', last)
+    .on('input', event => selectYear(Number(event.target.value)));
+  hot.on('change', renderStress);
+  dry.on('change', renderStress);
+
+  function selectMetric(key) {
+    selected = key;
+    renderField();
+  }
+
+  function selectYear(next) {
+    year = next;
+    d3.selectAll('#field-year, #stress-year').property('value', year);
+    d3.selectAll('#field-year-label, #stress-year-label').text(year);
+    renderField();
+    renderStress();
+  }
+
+  function renderField() {
+    const metric = metrics[selected];
+    const values = Object.fromEntries(Object.keys(metrics).map(key => [key, mean(year, key)]));
+    scene(values, selected);
+    buttons.attr('aria-pressed', key => String(key === selected));
+    d3.select('#metric-title').text(metric.label);
+    d3.select('#metric-copy').text(metric.copy);
+    d3.select('#metric-value').text(`${fixed(values[selected])} ${metric.unit}`);
+    const history = d3.select('#metric-history').attr('aria-label', `${metric.label}, all modeled summers`);
+    const early = d3.mean(times[selected].slice(0, 30), point => point.value);
+    const late = d3.mean(times[selected].slice(-30), point => point.value);
+    d3.select('#metric-period').text(`1850–1879 mean: ${fixed(early)} · 1986–2015 mean: ${fixed(late)} ${metric.unit}`);
+    drawTrend(history, times[selected], { ...metric, focus: year, onYear: selectYear });
+    if (!limits.has(selected)) {
+      const values = Array.from(frames.keys()).flatMap(year => grid(year, selected)).filter(Number.isFinite);
+      limits.set(selected, [d3.quantile(values, 0.02), d3.quantile(values, 0.98)]);
+    }
+    const extent = limits.get(selected);
+    const scale = d3.scaleSequential(extent, metric.palette).clamp(true);
+    const currentGrid = grid(year, selected);
+    d3.select('#metric-map').attr('aria-label', `Distribution of ${metric.label} in summer ${year}`);
+    mini.tiles.attr('fill', d => Number.isFinite(currentGrid[d.index]) ? scale(currentGrid[d.index]) : null)
+      .selectAll('title').data(d => [d]).join('title')
+      .text(d => `${fixed(d.lat)}°N, ${fixed(d.lon)}°E · ${fixed(currentGrid[d.index])} ${metric.unit}`);
+    d3.select('#metric-map-note').text(`Map scale: ${fixed(extent[0])}–${fixed(extent[1])} ${metric.unit}. Darker cells indicate larger values.`);
+  }
+
+  function renderStress() {
+    const items = stress.extremes(frames.get(year), Number(hot.property('value')), Number(dry.property('value')));
+    drawBars(items);
+    d3.select('#stress-summary').text(`${d3.format('.1%')(stress.share(items))} of modeled basin area`);
+    detail.text(items.length
+      ? 'Select a column to read its temperature, soil moisture, and local thresholds.'
+      : 'No modeled grid cells crossed both cutoffs in this summer.');
+  }
+
+  selectYear(year);
+}
+
+try {
+  const [data, extra, basin, world] = await Promise.all([
+    d3.json('yangtze.json'), d3.json('yangtze-context.json'),
+    d3.json('yangtze-basin.geojson'), d3.json('world.geojson'),
+  ]);
+  if (data.frames.length !== extra.frames.length || data.frames.some((d, i) => d.year !== extra.frames[i].year)) {
+    throw new Error('Climate and hydrology years do not align.');
+  }
+  const geography = { basin, world };
+  const cells = drawGreening(data, geography);
+  regionalContext(data, extra, geography, cells);
+  d3.select('#status').text('Historical CESM2 land simulation · June–August · 1850–2015');
+} catch (error) {
+  d3.select('#status').text(`Unable to load the Yangtze data. ${error.message}`);
+  console.error(error);
+}

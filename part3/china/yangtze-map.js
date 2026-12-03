@@ -1,13 +1,6 @@
-const basinAnomalyLayers = {
-  temperature: { label: 'Air temperature', unit: '°C', limit: 1, colors: ['#3378ab', '#f8f5ea', '#bf4d26'] },
-  soil: { label: 'Surface soil moisture', unit: 'kg/m²', limit: 4, colors: ['#a9652a', '#f8f5ea', '#22786b'] },
-};
+const d3 = window.d3;
 
-function basinAnomalyColor({ limit, colors }) {
-  return d3.scaleLinear([-limit, 0, limit], colors).interpolate(d3.interpolateRgb).clamp(true);
-}
-
-window.setupYangtzeMap = function (svg, data, geography, bounds, { mini = false } = {}) {
+export function setupYangtzeMap(svg, data, geography, bounds, { mini = false } = {}) {
   const { basin, world } = geography;
   const { left, right, top, bottom } = bounds;
   const [west, south, east, north] = basin.bbox;
@@ -67,4 +60,4 @@ window.setupYangtzeMap = function (svg, data, geography, bounds, { mini = false 
     .attr('x', d => x(d.lon - dx / 2)).attr('y', d => y(d.lat + dy / 2))
     .attr('width', cellWidth).attr('height', cellHeight);
   return { x, y, layer, tiles, cells, cellWidth, cellHeight };
-};
+}
