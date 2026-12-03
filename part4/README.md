@@ -2,12 +2,12 @@
 
 把压缩包里的 `part3/` 和 `part4/` 合并到团队仓库根目录。Part 3 的世界地图和根目录总导航已有 `part3/china/index.html` 和 `part4/index.html` 两个入口。
 
-在仓库根目录运行以下命令，生成网页数据并启动本地服务器。已有最新版本的网页 JSON 也可以直接放到下表列出的路径。
+压缩包已包含网页所需的 JSON。在仓库根目录运行 `python -m http.server 8000` 即可预览。需要重建模型数据时再运行以下命令。
 
 ```sh
-python -m pip install numpy "xarray>=2025.3" gcsfs "zarr>=3,<4" cftime
+python -m pip install numpy "xarray>=2025.3" gcsfs "zarr>=3,<4" cftime numcodecs
 python part4/build_json.py --only climate yangtze
-python -m http.server 8000
+python part4/build_wet_months.py
 ```
 
 打开 http://localhost:8000/#part4 或 http://localhost:8000/#part3/china。也可直接打开 `/part4/` 或 `/part3/china/`。
@@ -15,6 +15,7 @@ python -m http.server 8000
 | JSON | 数据源 | 内容 |
 | --- | --- | --- |
 | `part4/climate.json` | ScenarioMIP 原始 Zarr | 四个 SSP 情景的气温、表层土壤水与动态海平面。气温和土壤水为 48×72 格点，动态海平面为 45×90 格点。每项保存逐格年值、十年平均变化、与 SSP5-8.5 的差值和区域统计。各指标的共同基准为 SSP5-8.5 的 2015–2034 年均值。 |
+| `part4/wet-months.json` | ScenarioMIP `Amon/pr` 原始 Zarr | 四个情景、2015–2100 年的最湿月降水强度、超出阈值的陆地面积占比和地图格点。 |
 | `part3/china/yangtze.json` | LS3MIP 原始 Zarr | 长江流域的逐格夏季气温、表层土壤水、GPP、降水、植物蒸腾（`Lmon__tran`）、LAI、可用的 NBP 和相对 1981–2010 基准的差值。 |
 | `part4/carbon.json` | C4MIP 原始 Zarr | 两个 1pctCO2 实验与 esm-ssp585 的原网格年统计。各实验按可用性保存气温、CO₂、近地表土壤水、GPP、植被碳、土壤碳和 NBP。土壤水统一取中心约 4 cm 的单层质量含量，`esm-ssp585` 缺少该变量。 |
 
@@ -28,10 +29,11 @@ python -m http.server 8000
 
 动态海平面来自 CMIP6 的 `Omon__zos`，换算成厘米。完整的沿海相对海平面预测还需加入全球热膨胀、陆地冰融化和陆地升降等分量。
 
-- `index.html` 是英文总体气候变化页。桌面滚动视图将世界地图、右侧情景说明、城市点群和城市趋势放在同一屏，年龄和年份保持一致。窄屏或较矮窗口可用四个 SSP 按钮切换。世界地图上的黑圈定位圣地亚哥。
-- `cities.json` 保存 33 个城市的坐标和 Natural Earth [Populated Places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) v5.1.2 的 `POP_MAX` 都会区人口估计。城市点的横坐标取当前情景、当前年份下最近的 CESM2 气温格点，面积对应固定人口估计。四条城市曲线读取同一个 `climate.json`，无需额外构建。
-- `manila-sea-level.json` 随包提供，供总体气候页下方的沿海淹水卡使用。数据为 [IPCC AR6 Sea Level Projections v20210809](https://zenodo.org/records/6382554) 的马尼拉南港潮位站（PSMSL 145）中等置信度总相对海平面预测，含 2020–2100 年每十年的第 17、50、83 百分位。数据以 1995–2014 年为基准，原单位毫米已换算为厘米。授权为 CC BY 4.0，网页内含数据和方法引用。
-- `los-angeles-wildfires.json` 保存 2018–2025 年 CAL FIRE 事件目录中涉及洛杉矶县且过火面积至少 500 英亩的 27 起记录，以及 [Copernicus ERA5-Land 经 Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) 提供的伯班克附近单格点逐日最高气温、日均相对湿度。日期以洛杉矶当地日历为准。地图圆面积对应整个事件报告的过火面积（包括跨县部分），县界来自美国人口普查局 2024 年 1:500,000 地图边界。页面随日期显示前后各 30 天的数据，遇档案边界则截短。
+- `index.html` 选择出生年份和年龄。`outlook.html` 用滚动切换四种情景，年份固定。城市点群与世界地图同屏更新，窄屏时城市走势可以点开。
+- `cities.json` 保存 33 个城市的坐标和 Natural Earth [Populated Places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) v5.1.2 的 `POP_MAX` 都会区人口估计。点的横坐标取最近的 CESM2 气温格点，面积对应固定人口估计。
+- `manila-sea-level.json` 和 `san-diego-sea-level.json` 为 [IPCC AR6 Sea Level Projections v20210809](https://zenodo.org/records/6382554) 的两处相对海平面预测。数据为 2020–2100 年每十年的第 17、50、83 百分位，以 1995–2014 年为基准，单位厘米，跨十年插值。黑色虚线在中值达到 +30 cm 时标记潮位站附近位置。这个基准用于对比，实际淹没范围需要单独的海岸模型。
+- `wet-months.json` 比较南亚、东亚、东南亚和美国东部。降水从月均通量转换为月累计量，网格以 2×2 原生格点按陆地面积聚合。保留陆地比例至少 50%、基期最湿月平均至少 60 mm 的格点。取每年最湿月，再取选中年份前四年和后五年共十年的平均，序列端点缩短。超过同一格点 SSP5-8.5 2015–2034 基准至少 15% 的地方以黑虚线描边。打开地图上的区域，可以对比四种情景的达标陆地占比和选中窗口的平均最湿月降水。统计的是月尺度降水，洪水和单日暴雨需要额外数据。
+- 原洛杉矶山火记录保留在数据包中。它只有历史观测，这版只在地图上展示具备四种情景预测的影响。
 - `regions.html` 提供独立地区、年份和情景选择。
 - 长江历史专题位于 `part3/china/`。
 

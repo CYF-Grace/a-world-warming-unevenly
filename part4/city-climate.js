@@ -96,7 +96,7 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
     const right = width - 29;
     const left = 29;
     const x = d3.scaleLinear(limits, [left, right]);
-    const radius = d3.scaleSqrt([0, d3.max(cities, city => city.population)], [0, width < 480 ? 9 : 13]);
+    const radius = d3.scaleSqrt([0, d3.max(cities, city => city.population)], [0, width < 400 ? 7.2 : 10.5]);
     const placed = [];
     // Displace dots vertically only. All horizontal positions stay on the temperature scale.
     for (const point of d3.sort(cities.map(city => ({ city, value: cityValue(city) }))
