@@ -67,14 +67,14 @@ export function setupCrossSection(svg, ranges, onChoose) {
 
   const root = svg.append('g').attr('class', 'diagram-tree').attr('aria-hidden', 'true');
   root.append('path').attr('class', 'tree-roots').attr('d',
-    'M168,177 L168,199 Q160,226 124,243 T87,275 M168,192 Q182,217 219,227 T246,257 M168,199 Q167,242 180,264 T180,286 M133,237 L121,265 M211,226 L220,246');
+    'M168,176 L168,200 C166,218 148,229 125,237 Q108,242 94,240 M157,222 Q155,234 151,248 M168,200 C184,220 207,215 224,235 M169,197 Q178,223 178,251 Q174,274 189,284 M123,237 Q115,259 116,277 M108,241 Q87,253 77,276 M211,224 Q237,241 253,255 M185,270 Q204,280 220,292');
   root.append('path').attr('class', 'tree-crown').attr('d',
     'M88,154 C72,117 105,98 127,108 C133,74 178,73 193,99 C219,87 246,104 246,129 C274,157 242,179 212,173 C197,192 159,189 145,178 C122,191 98,180 88,154 Z');
   root.append('path').attr('class', 'tree-branch').attr('d', 'M169,207 V158 Q166,141 149,129 M169,164 Q180,148 197,139');
   root.append('text').attr('x', 27).attr('y', 172).attr('class', 'scene-note').text('Leaves & roots');
 
   const transpiration = interactive('transpiration', 'plant transpiration');
-  transpiration.append('rect').attr('class', 'mark-hit scene-focus').attr('x', 91).attr('y', 23)
+  transpiration.append('rect').attr('class', 'mark-hit').attr('x', 91).attr('y', 23)
     .attr('width', 199).attr('height', 91);
   const arrows = transpiration.append('g').selectAll('path').data([108, 135, 162, 189, 216, 243]).join('path')
     .attr('class', 'vapor-arrow');
@@ -94,16 +94,28 @@ export function setupCrossSection(svg, ranges, onChoose) {
     .attr('text-anchor', 'middle');
 
   const soil = interactive('soil', 'surface soil moisture');
-  soil.append('rect').attr('class', 'mark-hit scene-focus').attr('x', 19).attr('y', 276)
-    .attr('width', 260).attr('height', 80);
-  const vessels = soil.selectAll('g').data([59, 111, 163, 215, 267]).join('g')
-    .attr('transform', d => `translate(${d},305)`);
-  const moistureClips = defs.selectAll('clipPath.moisture').data([0, 1, 2, 3, 4]).join('clipPath')
-    .attr('class', 'moisture').attr('id', d => `soil-vessel-${d}`);
-  moistureClips.append('circle').attr('r', 13);
-  vessels.append('circle').attr('r', 13).attr('class', 'vessel-shell');
-  const moisture = vessels.append('rect').attr('x', -13).attr('width', 26)
+  soil.append('rect').attr('class', 'mark-hit').attr('x', 19).attr('y', 224)
+    .attr('width', 260).attr('height', 131);
+  const positions = [
+    { x: 53, y: 254 }, { x: 94, y: 240, root: 'M8,0 Q4,1 -2,3' },
+    { x: 124, y: 259 }, { x: 151, y: 250, root: 'M3,-9 Q1,-4 -1,3' },
+    { x: 179, y: 254, root: 'M0,-9 Q-3,-3 -4,3' }, { x: 224, y: 235, root: 'M-5,-7 Q0,-4 3,2' },
+    { x: 254, y: 257, root: 'M-7,-4 Q-2,-4 2,1' },
+    { x: 54, y: 305 }, { x: 77, y: 279, root: 'M2,-9 Q-1,-5 -4,1' },
+    { x: 116, y: 282, root: 'M0,-9 Q4,-4 3,3' }, { x: 143, y: 307 },
+    { x: 191, y: 288, root: 'M-6,-8 Q-1,-5 1,3' }, { x: 222, y: 297, root: 'M-4,-7 Q-2,-5 2,3' },
+    { x: 263, y: 306 },
+  ];
+  const radius = 10.5;
+  const vessels = soil.selectAll('g').data(positions).join('g')
+    .attr('class', 'soil-vessel').attr('transform', d => `translate(${d.x},${d.y})`);
+  const moistureClips = defs.selectAll('clipPath.moisture').data(positions).join('clipPath')
+    .attr('class', 'moisture').attr('id', (_, i) => `soil-vessel-${i}`);
+  moistureClips.append('circle').attr('r', radius);
+  vessels.append('circle').attr('r', radius).attr('class', 'vessel-shell');
+  const moisture = vessels.append('rect').attr('x', -radius).attr('width', radius * 2)
     .attr('clip-path', (_, i) => `url(#soil-vessel-${i})`).attr('fill', '#287e8c');
+  vessels.filter(d => d.root).append('path').attr('class', 'root-tip').attr('d', d => d.root);
   const soilLabel = soil.append('text').attr('x', 27).attr('y', 346).attr('class', 'ground-label');
 
   const scales = {
@@ -129,8 +141,8 @@ export function setupCrossSection(svg, ranges, onChoose) {
     waterline.attr('transform', `translate(0,${top})`);
     animal.attr('transform', `translate(380,${top + (322 - top) * 0.56}) scale(.7)`);
     runoffLabel.text(`Runoff ${fixed(values.runoff)} mm`);
-    const fillHeight = scales.soil(values.soil) * 26;
-    moisture.attr('y', 13 - fillHeight).attr('height', fillHeight);
+    const fillHeight = scales.soil(values.soil) * radius * 2;
+    moisture.attr('y', radius - fillHeight).attr('height', fillHeight);
     soilLabel.text(`Topsoil water ${fixed(values.soil)} kg/m²`);
     const tip = 102 - scales.transpiration(values.transpiration);
     arrows.attr('d', x => `M${x},102 V${tip} m-3,5 l3,-5 3,5`);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>A Greener Yangtze Still Feels the Heat</title>
+  <title>Carbon Uptake in the Yangtze River Basin</title>
   <link rel="stylesheet" href="yangtze.css">
   <script src="d3.min.js" defer></script>
   <script type="module" src="yangtze.js"></script>
@@ -12,14 +12,14 @@
 <header class="site-header"><a href="../../index.html#part3" target="_top">Part 3 · Regional stories</a><span>Yangtze River Basin</span></header>
 <main>
   <section class="intro">
-    <h1>A greener Yangtze<br>still feels the heat.</h1>
-    <p class="lead">CO₂ emissions matter wherever we live. The same rise in atmospheric CO₂ that can help leaves take up more carbon also warms the climate. In the Yangtze basin, more foliage can coexist with summers that strain rivers, soils, and wildlife.</p>
+    <h1>The Yangtze is taking up<br>more carbon.</h1>
+    <p class="lead">In the historical simulation, plants in the Yangtze basin took in more carbon through photosynthesis as leaf area expanded. Compare the first and last 30 summers to see where that change occurred.</p>
     <p id="status" class="caption" role="status">Loading the historical data…</p>
   </section>
 
   <section class="chapter" id="greening" aria-labelledby="greening-title">
     <div class="section-heading">
-      <h2 id="greening-title">More leaves. More carbon taken up.</h2>
+      <h2 id="greening-title">Carbon uptake across the basin</h2>
       <p>Compare the basin’s early and recent summers, or move through the record one year at a time.</p>
     </div>
     <div class="instrument greening-view">
@@ -36,45 +36,56 @@
           <svg id="map" viewBox="0 0 760 385" role="group" aria-label="Leaf area index and gross photosynthetic carbon uptake on a map of the Yangtze basin"></svg>
           <figcaption id="green-detail" aria-live="polite">Select a grid cell to see its leaf area and carbon uptake.</figcaption>
         </figure>
-        <div class="green-trends" aria-label="Long-term leaf area and carbon uptake trends">
-          <figure>
-            <figcaption><h3>Leaf area index</h3><output id="lai-change"></output></figcaption>
-            <svg id="lai-trend" viewBox="0 0 360 128" role="img" aria-label="Basin mean summer leaf area index, 1850–2015"></svg>
-            <p>Square meters of leaves per square meter of ground. An index of 3 means three times as much leaf area as ground area.</p>
-          </figure>
-          <figure>
-            <figcaption><h3>Gross carbon uptake</h3><output id="gpp-change"></output></figcaption>
-            <svg id="gpp-trend" viewBox="0 0 360 128" role="img" aria-label="Basin mean gross summer photosynthetic carbon uptake, 1850–2015"></svg>
-            <p>Gross primary productivity (GPP) measures carbon taken in by photosynthesis before respiration and other carbon losses.</p>
-          </figure>
-        </div>
+        <aside class="greening-explanation" aria-label="Carbon uptake and its drivers">
+          <dl class="greening-totals">
+            <div><dt>Gross carbon uptake</dt><dd id="gpp-change"></dd></div>
+            <div><dt>Leaf area index</dt><dd id="lai-change"></dd></div>
+          </dl>
+          <p class="caption">Basin averages, 1850–1879 compared with 1986–2015. Gross uptake counts carbon taken in through photosynthesis before respiration and other losses.</p>
+          <button type="button" id="reveal-co2" aria-expanded="false" aria-controls="co2-reveal">What drove the increase?</button>
+          <div id="co2-reveal" hidden>
+            <h3>More CO₂ can fuel more photosynthesis</h3>
+            <p>As emissions raised atmospheric CO₂, plants had more of it available for photosynthesis. This effect can increase carbon uptake when plants have enough water, light, and nutrients. The historical run combines changes in CO₂, weather, and land use.</p>
+            <figure class="trajectory-figure">
+              <svg id="co2-uptake" viewBox="0 0 396 221" role="group" aria-label="Trajectory of atmospheric carbon dioxide and Yangtze gross summer carbon uptake"></svg>
+              <figcaption id="trajectory-year" aria-live="polite">Each dot is one summer, 1979–2015. Select a dot to show that summer on the map.</figcaption>
+            </figure>
+            <p class="sources"><a href="https://www.ipcc.ch/srccl/chapter/chapter-2/">IPCC · CO₂ fertilization</a> · <a href="https://gml.noaa.gov/ccgg/trends/gl_data.html">NOAA · Global CO₂</a></p>
+          </div>
+        </aside>
       </div>
-      <p class="caption map-note">Percent changes compare the first and last 30 summers. Thin lines show individual summers. Bold lines show a centered 15-summer mean. The map includes all modeled land cells inside the basin; gray land provides geographic context.</p>
+      <p class="caption map-note">Gray-blue cells show leaf area index (m² of leaves per m² of ground). Larger black circles show more carbon taken up. The gray land outside the basin provides geographic context.</p>
     </div>
   </section>
 
   <section class="chapter" id="mechanisms" aria-labelledby="mechanisms-title">
     <div class="section-heading">
       <h2 id="mechanisms-title">One change in the air, two effects on land</h2>
-      <p>Higher CO₂ can stimulate photosynthesis and leaf growth when water, light, and nutrients are available. It also traps more heat. A greener basin can still have hotter ground and summers with less water to go around.</p>
+      <p>CO₂ also traps heat. Follow the global concentration and Yangtze summer air temperature on the same time scale, then explore how heat and water move through the basin.</p>
     </div>
-    <div class="co2-grid">
-      <figure class="co2-chart instrument">
-        <figcaption><div><h3>CO₂ in the shared atmosphere</h3><p>NOAA global annual observations</p></div><output id="co2-change"></output></figcaption>
-        <svg id="co2-trend" viewBox="0 0 525 162" role="img" aria-label="NOAA global annual atmospheric carbon dioxide in parts per million"></svg>
-      </figure>
-      <div class="co2-explanation">
-        <h3>What explains the greening?</h3>
-        <p>CO₂ fertilization is one established mechanism. The historical simulation lets CO₂, prescribed weather, and land use vary together. It cannot tell us how much each factor contributed in the Yangtze. Satellite research also finds that forest and crop management contributed to greening in China.</p>
-        <p class="sources"><a href="https://www.ipcc.ch/srccl/chapter/chapter-2/">IPCC · Land–climate interactions</a> · <a href="https://doi.org/10.1038/s41893-019-0220-7">Chen et al. · Land management and greening</a> · <a href="https://gml.noaa.gov/ccgg/trends/gl_data.html">NOAA GML · Global CO₂</a></p>
+    <div class="instrument climate-context">
+      <div class="toolbar">
+        <label for="context-year">Summer <output id="context-year-label" for="context-year"></output></label>
+        <input id="context-year" type="range" aria-label="Summer shown on the carbon dioxide and temperature charts">
       </div>
+      <div class="context-charts">
+        <figure>
+          <figcaption><h3>Global atmospheric CO₂</h3><output id="context-co2"></output></figcaption>
+          <svg id="co2-trend" viewBox="0 0 525 156" role="img" aria-label="NOAA annual atmospheric carbon dioxide, 1979–2015"></svg>
+        </figure>
+        <figure>
+          <figcaption><h3>Yangtze summer air temperature</h3><output id="context-temperature"></output></figcaption>
+          <svg id="temperature-trend" viewBox="0 0 525 156" role="img" aria-label="Modeled Yangtze summer air temperature, 1979–2015"></svg>
+        </figure>
+      </div>
+      <p class="caption context-span" id="context-span">The paired charts cover 1979–2015, when the NOAA record overlaps the historical simulation.</p>
     </div>
 
     <div class="instrument field-instrument">
       <div class="toolbar field-toolbar">
         <label for="field-year">Summer <output id="field-year-label" for="field-year"></output></label>
         <input id="field-year" type="range" aria-label="Summer shown in the river cross-section">
-        <div id="metric-buttons" class="options" role="group" aria-label="Choose a basin climate indicator"></div>
+        <p class="caption scene-instructions">Select the soil, water, or arrows in the drawing to see the data.</p>
       </div>
       <div class="field-grid">
         <figure class="field-figure">
@@ -87,7 +98,10 @@
           </div>
           <p id="metric-copy"></p>
           <p class="caption" id="metric-period"></p>
-          <svg id="metric-history" viewBox="0 0 365 146" role="img"></svg>
+          <figure>
+            <figcaption class="history-note">Centered five-summer average</figcaption>
+            <svg id="metric-history" viewBox="0 0 365 146" role="img"></svg>
+          </figure>
           <svg id="metric-map" viewBox="0 0 365 155" role="img"></svg>
           <p id="metric-map-note" class="caption"></p>
         </aside>
