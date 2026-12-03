@@ -197,6 +197,62 @@
     .note {
     color: #64748b;
     }
+
+
+    /* Warm map theme */
+
+    body {
+      background: #fbf7ec;
+      color: #302e28;
+    }
+
+    .subtitle {
+      color: #655e51;
+    }
+
+    #map {
+      background: #fff3d4;
+      border-color: #d8c393;
+    }
+
+    .country {
+      fill: #e6d19d;
+      stroke: #bda875;
+      stroke-width: 0.55;
+    }
+
+    button, select {
+      background: #fffaf0;
+      color: #38362d;
+      border-color: #cbbb94;
+    }
+
+    button:hover, select:hover {
+      background: #f1e4c4;
+    }
+
+    .tooltip {
+      background: rgba(255, 251, 239, 0.97);
+      color: #302e28;
+      border-color: #c5b48b;
+    }
+
+    .legend, .note {
+      color: #655e51;
+    }
+
+    #status {
+      color: #60543d;
+    }
+
+    .gradient {
+      background: linear-gradient(
+        to right,
+        #e4a348,
+        #c66a3d,
+        #8b2437
+      );
+    }
   </style>
 </head>
 
@@ -234,13 +290,26 @@
       <span>Higher emissions</span>
     </div>
 
+    
     <p class="note">
-      Dot size and color represent estimated annual CO₂ emissions,
-      not the physical area of each facility.
-      Particle movement is illustrative and does not represent
-      measured winds, CO₂ concentrations, or an atmospheric forecast.
-      Source: Climate TRACE, 2024 estimated emissions.
-      CC BY 4.0.
+      Source: Climate TRACE, 2024 estimated CO₂ emissions
+      from selected power and manufacturing facilities.
+
+      Facility positions and emission quantities come from
+      the dataset. Small orange-to-red circles show the
+      emission sources, with color indicating estimated
+      annual emissions.
+
+      Dark particles are an illustrative representation
+      of emissions entering and mixing through the
+      atmosphere. The relative rate of particle generation
+      reflects estimated source emissions, but particle
+      trajectories, density, and animation time do not
+      represent measured atmospheric transport or CO₂
+      concentrations.
+
+      Only a limited sample of emission sources is shown.
+      Data: Climate TRACE, CC BY 4.0.
     </p>
   </div>
 </body>
