@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="lifetime.css">
   <script src="d3.min.js"></script>
   <script type="module" src="main.js"></script>
+  <script type="module" src="coastal-flooding.js"></script>
+  <script type="module" src="wildfires.js"></script>
 </head>
 <body data-page="lifetime">
 <header class="lifetime-header"><a href="index.html">ONE ATMOSPHERE</a><a href="regions.html">Regional stories</a></header>
@@ -50,46 +52,10 @@
             <div><p class="eyebrow" id="scenario-code">SSP5-8.5</p><h1 id="scenario-title" aria-live="polite">Very high emissions</h1></div>
             <div class="metric"><strong id="global-value">—</strong><span id="metric-label">Global mean warming</span></div>
           </div>
-          <svg id="map" viewBox="0 0 900 480" role="group" aria-label="World map of future climate change"></svg>
+          <svg id="map" viewBox="0 0 900 480" role="img" aria-label="World map of future climate change"></svg>
           <svg id="legend" viewBox="0 0 900 52" role="img" aria-label="Color scale for the world map"></svg>
           <p class="caption" id="baseline"></p>
           <p id="status" class="caption" role="status">Loading climate projections…</p>
-          <div class="impact-tools">
-            <label><span>Outlines</span> <select id="impact-filter" aria-label="Climate impact outlines">
-              <option value="all">Coasts and wet months</option>
-              <option value="coastal">Coasts</option>
-              <option value="rain">Wettest months</option>
-              <option value="off">Hide map overlays</option>
-            </select></label>
-            <label class="impact-shortcut"><select id="impact-location" aria-label="Open a local climate projection">
-              <option value="">Open a local chart</option>
-            </select></label>
-          </div>
-          <p class="caption impact-hint" id="impact-hint" role="status"></p>
-        </section>
-        <section class="city-section" id="cities" aria-labelledby="cities-title">
-          <div class="city-heading">
-            <h2 id="cities-title">City warming</h2>
-            <p class="caption">Dot position shows warming. Dot area shows metro population.</p>
-          </div>
-          <p id="city-status" class="caption" role="status">Loading city projections…</p>
-          <div class="city-layout" id="city-charts" hidden>
-            <div class="city-overview">
-              <p id="city-context" class="eyebrow"></p>
-              <div id="city-tooltip" class="city-tooltip" role="status" hidden></div>
-              <svg id="city-dots" aria-label="Cities arranged by projected warming and sized by estimated population"></svg>
-            </div>
-            <details class="city-detail" id="city-detail" open>
-              <summary>City temperature trends</summary>
-              <div class="city-detail-heading">
-                <select id="city-select" aria-label="Selected city"></select>
-                <p id="city-warming" aria-live="polite"></p>
-              </div>
-              <p id="city-population" class="caption"></p>
-              <svg id="city-lines" viewBox="0 0 340 180" role="img"></svg>
-              <ul id="city-key" aria-label="Temperature by pathway in the selected year"></ul>
-            </details>
-          </div>
         </section>
         <div id="steps" aria-label="Environmental effects by pathway">
           <article class="step is-active" data-scenario="ssp585" aria-current="step">
@@ -137,9 +103,119 @@
             </div>
           </article>
         </div>
-
+        <section class="city-section" id="cities" aria-labelledby="cities-title">
+          <div class="city-heading">
+            <h2 id="cities-title">City warming</h2>
+            <p class="caption">Hover for warming. Select a city to compare pathways. Dot area shows metro population.</p>
+          </div>
+          <p id="city-status" class="caption" role="status">Loading city projections…</p>
+          <div class="city-layout" id="city-charts" hidden>
+            <div class="city-overview">
+              <p id="city-context" class="eyebrow"></p>
+              <div id="city-tooltip" class="city-tooltip" role="status" hidden></div>
+              <svg id="city-dots" aria-label="Cities arranged by projected warming and sized by estimated population"></svg>
+            </div>
+            <div class="city-detail">
+              <div class="city-detail-heading">
+                <select id="city-select" aria-label="Selected city"></select>
+                <p id="city-warming" aria-live="polite"></p>
+              </div>
+              <p id="city-population" class="caption"></p>
+              <svg id="city-lines" viewBox="0 0 340 180" role="img"></svg>
+              <ul id="city-key" aria-label="Temperature by pathway in the selected year"></ul>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
+  </section>
+
+  <div id="city-after-pathways"></div>
+
+  <section class="content-panel coastal-case" aria-labelledby="coastal-title">
+    <h2 id="coastal-title">Coastal flood risk</h2>
+    <details id="coastal-flooding">
+      <summary>
+        <span><span class="eyebrow coastal-location">MANILA BAY, PHILIPPINES</span><strong>When high tide reaches the schoolyard</strong></span>
+        <span class="coastal-disclosure">See projections</span>
+      </summary>
+      <div class="coastal-body">
+        <p class="coastal-intro">In Hagonoy, a low-lying town on Manila Bay, saltwater at high tide has flooded roads and school grounds and forced schools to adjust classes. A higher average sea level gives each tide a higher starting point. Sinking land can further raise the water level relative to homes and roads.</p>
+        <p class="caption"><a href="https://newsinfo.inquirer.net/2072947/high-tide-disrupts-classes-in-bulacan-town">Philippine Daily Inquirer · Hagonoy school flooding</a> · <a href="https://psmsl.org/data/obtaining/stations/145.php">PSMSL · Manila, South Harbor tide gauge</a></p>
+        <p id="coastal-status" class="caption" role="status"></p>
+        <div id="coastal-evidence" hidden>
+          <div class="coastal-controls">
+            <label for="coastal-year">Projection year <output id="coastal-year-value" for="coastal-year">2100</output></label>
+            <input id="coastal-year" type="range" min="2020" max="2100" step="10" value="2100">
+          </div>
+          <div class="coastal-comparison">
+            <figure class="coastal-figure">
+              <figcaption>Relative sea-level rise at the Manila South Harbor tide gauge</figcaption>
+              <p class="caption">Compared with 1995–2014 · centimeters</p>
+              <svg id="coastal-chart" viewBox="0 0 660 298" role="img" aria-label="Projected relative sea-level rise under four emissions pathways"></svg>
+              <p class="caption">Lines show medians. Shading shows the 17th–83rd percentile range for the selected pathway.</p>
+            </figure>
+            <div class="coastal-values">
+              <p class="coastal-avoided"><strong id="coastal-difference">—</strong><span id="coastal-difference-label">Less rise under SSP1-2.6 than SSP5-8.5</span></p>
+              <dl id="coastal-pathways" aria-label="Select an emissions pathway to show its range"></dl>
+            </div>
+          </div>
+          <p class="caption">These projections are for the Manila South Harbor gauge. Flood depth and extent in Hagonoy also depend on local land elevation, subsidence, tides, and storm surge.</p>
+          <p class="caption">Projection source · <a href="https://zenodo.org/records/6382554">Garner et al., IPCC AR6 Sea Level Projections, v20210809 (CC BY 4.0)</a> · <a href="https://doi.org/10.1017/9781009157896.011">IPCC AR6 WGI Chapter 9</a> · <a href="https://doi.org/10.5194/gmd-16-7461-2023">FACTS model</a>. Thanks to the projection authors, funding agencies, and NASA Sea Level Change Team for making the projections and visualization tool available.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="content-panel wildfire-case" aria-labelledby="wildfire-title">
+    <h2 id="wildfire-title">Wildfire at the city’s edge</h2>
+    <details id="wildfire-story">
+      <summary>
+        <span><span class="eyebrow coastal-location">LOS ANGELES COUNTY, CALIFORNIA</span><strong>When fire reaches the foothill neighborhoods</strong></span>
+        <span class="coastal-disclosure">Explore the record</span>
+      </summary>
+      <div class="coastal-body">
+        <p class="coastal-intro">The Eaton Fire began on January 7, 2025 and reached homes in Altadena. Heat and low humidity can dry vegetation and make it easier for fires to spread. Wind, fuel, and ignition also matter. Cutting emissions limits additional warming, which can ease one of the conditions that make fire weather more severe.</p>
+        <p class="caption"><a href="https://www.fire.ca.gov/incidents/2025/1/7/eaton-fire">CAL FIRE · Eaton Fire</a> · <a href="https://www.worldweatherattribution.org/wp-content/uploads/WWA-scientific-report-LA-wildfires.pdf">World Weather Attribution · 2025 Los Angeles wildfire weather</a></p>
+        <p id="wildfire-status" class="caption" role="status"></p>
+        <div id="wildfire-evidence" hidden>
+          <div class="fire-controls">
+            <label for="fire-date">Selected date <output id="fire-date-value" for="fire-date"></output></label>
+            <input id="fire-date" type="range" min="0" step="1" aria-label="Select a day from 2018 through 2025">
+          </div>
+          <figure class="fire-timeline-figure">
+            <figcaption>Recorded fire starts · 2018–2025</figcaption>
+            <p class="caption">Select a dot or drag the date slider. Each dot marks one incident start.</p>
+            <svg id="fire-timeline" viewBox="0 0 850 95" role="group" aria-label="Timeline of wildfire start dates"></svg>
+          </figure>
+          <div class="fire-grid">
+            <div class="fire-weather">
+              <h3>Burbank-area weather</h3>
+              <p class="caption" id="fire-window"></p>
+              <figure>
+                <figcaption>Daily high air temperature <strong id="fire-temp-value"></strong></figcaption>
+                <svg id="fire-temperature" viewBox="0 0 600 146" role="img" aria-label="Daily high temperature for the selected date window"></svg>
+              </figure>
+              <figure>
+                <figcaption>Daily mean relative humidity <strong id="fire-humidity-value"></strong></figcaption>
+                <svg id="fire-humidity" viewBox="0 0 600 146" role="img" aria-label="Daily mean relative humidity for the selected date window"></svg>
+              </figure>
+            </div>
+            <div class="fire-map-panel">
+              <h3>Where the fires started</h3>
+              <p class="caption">Starts in the same date window. Circle area represents acres burned.</p>
+              <svg id="fire-map" viewBox="0 0 455 325" role="group" aria-label="Reported incident locations in and around Los Angeles County"></svg>
+              <div class="fire-selection" aria-live="polite">
+                <p id="fire-readout"></p>
+                <div id="fire-nearby" aria-label="Fires in the selected date window"></div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">This record covers 27 CAL FIRE archive incidents that list Los Angeles County and burned at least 500 acres. Locations are reported points, and acreage is the incident total across all affected counties. Weather comes from one reanalysis grid cell near Burbank and may differ at each fire site. These charts compare historical conditions.</p>
+          <p class="caption">Data · <a href="https://www.fire.ca.gov/incidents">CAL FIRE incident archive</a> · <a href="https://open-meteo.com/en/docs/historical-weather-api">Copernicus ERA5-Land via Open-Meteo</a> · <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">U.S. Census Bureau county boundaries</a>.</p>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section class="content-panel region-comparison" aria-labelledby="gap-heading">
@@ -151,24 +227,12 @@
 
   <section class="methods-panel">
     <details><summary>Data and methods</summary>
-      <p>The global maps, city charts, and regional comparisons use NCAR CESM2 ScenarioMIP (r1i1p1f1). Changes use the corresponding SSP5-8.5 grid cell’s 2015–2034 mean as a shared baseline. The projections use centered 10-year averages, with shorter windows near the ends of the series. Regional means use area-weighted grid cells inside representative latitude–longitude boxes. Coastal overlays use separate IPCC AR6 relative sea-level projections and their 1995–2014 baseline.</p>
+      <p>The global maps, city charts, and regional comparisons use NCAR CESM2 ScenarioMIP (r1i1p1f1). Changes use the corresponding SSP5-8.5 grid cell’s 2015–2034 mean as a shared baseline. The projections use centered 10-year averages, with shorter windows near the ends of the series. Regional means use area-weighted grid cells inside representative latitude–longitude boxes. The coastal flood card uses the separate IPCC AR6 tide-gauge projections and their 1995–2014 baseline.</p>
       <p>Air temperature covers land and ocean. Surface soil moisture uses land cells. Dynamic sea level (zos) shows regional sea surface height changes. A full estimate of coastal relative sea level also needs global ocean expansion, melting land ice, and vertical land motion.</p>
-      <p>Black dashed coastal outlines are around the Manila and San Diego tide-gauge locations once the selected median reaches 30 cm of rise, a comparison benchmark. They indicate a location rather than an inundation boundary. For rainfall, black dashed outlines trace land grid cells in the four study regions whose mean annual wettest-month total exceeds the matched 2015–2034 reference by at least 15%. The calculation uses CESM2 monthly precipitation and a centered 10-year mean, shortened at the ends. Local charts compare the same scale and benchmark across pathways.</p>
       <p>City locations and fixed approximate metropolitan populations use Natural Earth’s <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/">Populated Places (POP_MAX)</a>. City warming represents the surrounding model grid cell. The model does not resolve neighborhood conditions or urban heat islands. The pathway notes draw on the <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">IPCC AR6 Working Group I Summary for Policymakers</a>.</p>
     </details>
   </section>
 </main>
-<dialog id="impact-detail" aria-labelledby="impact-title">
-  <div class="impact-detail-head">
-    <h2 id="impact-title"></h2>
-    <form method="dialog"><button type="submit" autofocus>Close</button></form>
-  </div>
-  <p class="impact-window" id="impact-window"></p>
-  <ul class="impact-values" id="impact-values" aria-label="Compare all four pathways in the selected year"></ul>
-  <svg id="impact-chart" viewBox="0 0 680 300" role="img"></svg>
-  <p class="caption" id="impact-method"></p>
-  <a id="impact-source" target="_blank" rel="noopener noreferrer"></a>
-</dialog>
 <div id="tooltip" role="status"></div>
 </body>
 </html>
