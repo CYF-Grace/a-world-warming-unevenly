@@ -213,16 +213,112 @@
     color: #35678e;
     }
 
-    .nigeria-annotation line {
-    stroke: #8057be;
-    stroke-width: 1.8;
+    /* Interactive prediction activity */
+
+    #predict-button {
+      background: #8057be;
+      border-color: #8057be;
     }
 
-    .nigeria-annotation text {
-    fill: #8057be;
-    font-size: 13px;
-    font-weight: bold;
+    #predict-button:hover {
+      background: #6945a2;
     }
+
+    #reveal-button {
+      background: #cf603f;
+      border-color: #cf603f;
+    }
+
+    #reveal-button[hidden] {
+      display: none;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #prediction-status {
+      font-size: 13px;
+      color: #576b82;
+    }
+
+    .guess-bar {
+      pointer-events: none;
+    }
+
+    .prediction-hit-row {
+      touch-action: none;
+    }
+
+
+  /* Compact Part 2 chart layout */
+
+  body {
+    padding: 12px 20px;
+  }
+
+  .container {
+    max-width: 1080px;
+  }
+
+  h1 {
+    font-size: 25px;
+    margin: 0 0 6px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 6px 0;
+  }
+
+  .controls {
+    margin: 12px 0;
+    gap: 10px;
+  }
+
+  .controls button {
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+
+  .panel {
+    padding: 14px 18px;
+  }
+
+  #metric-title {
+    font-size: 19px;
+    margin-bottom: 5px;
+  }
+
+  #metric-description {
+    font-size: 12px;
+    margin: 5px 0;
+  }
+
+  #chart svg {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  #insight {
+    margin-top: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .note {
+    margin-top: 10px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  #status {
+    font-size: 12px;
+    margin-top: 8px;
+  }
   </style>
 </head>
 
@@ -246,6 +342,17 @@
       <button id="replay-button">
         Replay Transition
       </button>
+
+
+      <button id="predict-button" type="button">
+        Predict Warming
+      </button>
+
+      <button id="reveal-button" type="button" hidden disabled>
+        Reveal Actual Warming
+      </button>
+
+      <span id="prediction-status" aria-live="polite"></span>
 
       <span class="year-label" id="year-label"></span>
     </div>

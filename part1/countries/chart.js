@@ -1,6 +1,6 @@
-
 const dataURL =
-  "https://ourworldindata.org/grapher/co-emissions-per-capita.csv?v=1&csvType=full&useColumnShortNames=false";
+  "https://ourworldindata.org/grapher/consumption-co2-per-capita.csv?v=1&csvType=full&useColumnShortNames=false";
+;
 
 const selectedCountries = [
   "USA", "CHN", "IND", "DEU", "BRA",
@@ -17,8 +17,7 @@ async function init() {
   const allData = rawData
     .filter(d =>
       selectedCountries.includes(d.Code) &&
-      +d.Year >= 1990 &&
-      +d.Year <= 2025
+      +d.Year >= 1990
     )
     .map(d => ({
       country: d.Entity,
@@ -31,13 +30,31 @@ async function init() {
       d[emissionColumn] !== ""
     );
 
+  
+  const yearCounts = d3.rollups(
+    allData,
+    rows => rows.length,
+    d => d.year
+  );
+
+  console.table(
+    yearCounts
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 5)
+      .map(([year, count]) => ({
+        year,
+        countries: count
+      }))
+  );
+
   // Chart dimensions
   const width = 900;
-  const height = 550;
+  const height = 480;
+
   const margin = {
-    top: 30,
-    right: 80,
-    bottom: 60,
+    top: 18,
+    right: 180,
+    bottom: 55,
     left: 160
   };
 
