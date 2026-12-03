@@ -1,5 +1,6 @@
 import { setupCityClimate } from './city-climate.js';
 import { readLifetimeYear } from './lifetime-year.js';
+import { loadClimateImpacts, setupClimateImpacts } from './climate-impacts.js';
 
 const d3=window.d3;
 const regional=d3.select('body').attr('data-page')==='regions';
@@ -36,6 +37,7 @@ const indicators = {
 
 let dataset = null;
 let cityClimate;
+let climateImpacts;
 let current = 'ssp585';
 let selected = 'california';
 const lifetime = regional ? null : readLifetimeYear(window.location.search);
@@ -64,6 +66,7 @@ oceanMask.append('path').datum(sphere).attr('d', path).attr('fill', 'white');
 const countries = map.append('g');
 const cells = map.append('g');
 const shores = map.append('g').attr('class', 'shorelines').attr('aria-hidden', 'true');
+const impactLayer = regional ? null : map.append('g').attr('aria-label', 'Clickable climate impact areas');
 const markers = map.append('g');
 let hasBoundaries = false;
 
@@ -327,6 +330,7 @@ function render() {
   renderGap();
   renderStory();
   cityClimate?.update(scenario, year);
+  climateImpacts?.update(scenario, year);
   if (!regional) {
     d3.selectAll('.pathway-progress li')
       .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });
@@ -342,13 +346,11 @@ if (!regional) {
   d3.select('#edit-age').attr('href', `index.html?${query}`);
 
   const sections = d3.selectAll('.pathway-rail [data-scenario]').nodes();
-  const compact = matchMedia('(max-width: 850px), (max-height: 719px)');
-  const city = d3.select('#cities').node();
-  const stage = d3.select('.pathway-layout').node();
-  const belowStage = d3.select('#city-after-pathways').node();
-  function placeCity() {
-    (compact.matches ? belowStage : stage).append(city);
-  }
+  const compact = matchMedia('(max-width: 760px), (max-height: 660px)');
+  const cityDetail = d3.select('#city-detail');
+  const setCityDetail = () => cityDetail.property('open', !compact.matches);
+  setCityDetail();
+  compact.addEventListener('change', setCityDetail);
 
   let queued = false;
   function chooseStep() {
@@ -368,8 +370,6 @@ if (!regional) {
     window.requestAnimationFrame(chooseStep);
   }
 
-  placeCity();
-  compact.addEventListener('change', placeCity);
   d3.select(window).on('scroll.scenario resize.scenario pageshow.scenario', queueStep);
   queueStep();
 }
@@ -406,6 +406,7 @@ function loadData(data) {
 
 const climateRequest = d3.json('climate.json').catch(error => ({ loadError: error }));
 const citiesRequest = regional ? null : d3.json('cities.json').catch(error => ({ loadError: error }));
+const impactsRequest = regional ? null : loadClimateImpacts(d3);
 try {
   const world = await d3.json('world.geojson');
   countries.selectAll('path').data(world.features).join('path').attr('class', 'country').attr('d', path);
@@ -441,6 +442,7 @@ if (regional) {
   cityPin.append('text').attr('x', 12).attr('y', -8).text('San Diego');
   if (cityClimate) {
     function openSanDiego() {
+      d3.select('#city-detail').property('open', true);
       cityClimate.pickCity('san-diego');
       const picker = document.getElementById('city-select');
       picker.focus({ preventScroll: true });
@@ -454,5 +456,6 @@ if (regional) {
         }
       });
   }
+  climateImpacts = setupClimateImpacts(d3, await impactsRequest, impactLayer, projection, path, scenarios);
   render();
 }
