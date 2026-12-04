@@ -1,4 +1,4 @@
-import { setupWildlife } from './yangtze-wildlife.js?v=4';
+import { setupWildlife } from './yangtze-wildlife.js?v=5';
 
 const d3 = window.d3;
 const fixed = d3.format('.1f');
@@ -38,7 +38,7 @@ function legendScale(group, field, scale, index, defs) {
     .attr('text-anchor', 'end').text(`${endpoints[1]} ${field.unit}`);
 }
 
-export function setupCrossSection(svg, ranges, onChoose, onYear) {
+export function setupCrossSection(svg, ranges, onChoose) {
   const groundPath = 'M12,194 L235,187 Q263,190 282,232 L301,299 Q313,326 348,327 L430,327 Q473,326 492,275 L515,226 Q530,200 549,200 L709,207 L709,409 L12,409 Z';
   const waterPath = 'M264,178 H555 L515,226 L492,275 Q473,326 430,327 L348,327 Q313,326 301,299 L282,232 Z';
   const defs = svg.append('defs');
@@ -94,7 +94,7 @@ export function setupCrossSection(svg, ranges, onChoose, onYear) {
   const habitat = interactive('wildlife', 'river wildlife records');
   habitat.append('rect').attr('class', 'mark-hit').attr('x', 385).attr('y', 126).attr('width', 143).attr('height', 30);
   habitat.append('text').attr('x', 394).attr('y', 144).attr('class', 'scene-label').text('River wildlife');
-  const wildlife = setupWildlife(swimming, habitat.append('g').attr('class', 'bank-species'), onYear);
+  const wildlife = setupWildlife(swimming);
   const runoffLabel = runoff.append('text').attr('class', 'scene-label').attr('x', 398).attr('y', 175)
     .attr('text-anchor', 'middle');
 

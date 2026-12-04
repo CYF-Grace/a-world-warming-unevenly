@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Carbon Uptake in the Yangtze River Basin</title>
-  <link rel="stylesheet" href="yangtze.css?v=4">
+  <link rel="stylesheet" href="yangtze.css?v=5">
   <script src="d3.min.js" defer></script>
-  <script type="module" src="yangtze.js?v=4"></script>
+  <script type="module" src="yangtze.js?v=5"></script>
 </head>
 <body>
 <header class="site-header"><a href="../../index.html#part3" target="_top">Part 3 · Regional stories</a><span>Yangtze River Basin</span></header>
@@ -70,28 +70,25 @@
       <p>More atmospheric CO₂ also warms the air. Follow that heat through the soil, the river, and the habitats they support.</p>
     </div>
     <div class="instrument climate-context">
-      <div class="toolbar">
-        <label for="context-year">Summer <output id="context-year-label" for="context-year"></output></label>
-        <input id="context-year" type="range" list="wildlife-dates" aria-label="Summer shown on the atmospheric carbon dioxide chart">
-        <datalist id="wildlife-dates"><option value="1979"><option value="2002"><option value="2003"><option value="2015"></datalist>
+      <div class="context-time">
+        <div class="toolbar">
+          <label for="context-year">Summer <output id="context-year-label" for="context-year"></output></label>
+          <input id="context-year" type="range" aria-label="Summer shown in the river cross-section and atmospheric CO₂ chart">
+        </div>
+        <div id="wildlife-events" class="wildlife-events" aria-label="Wildlife records, 2000–2015">
+          <div class="wildlife-axis-labels" aria-hidden="true"><span>2000</span><span>2015</span></div>
+          <svg id="wildlife-dates" viewBox="0 0 900 24" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="wildlife-icons"></div>
+        </div>
       </div>
-      <div class="context-charts">
-        <figure>
-          <figcaption>
-            <h3>Global atmospheric CO₂</h3><output id="context-co2"></output>
-            <div class="line-key"><span>5-year rolling mean</span><span>Individual years</span></div>
-          </figcaption>
-          <svg id="co2-trend" viewBox="0 0 525 156" role="img" aria-label="NOAA annual atmospheric carbon dioxide, 1979–2015"></svg>
-        </figure>
-        <section class="wildlife-panel" aria-labelledby="wildlife-title">
-          <div class="wildlife-heading"><h3 id="wildlife-title">Wildlife in the river and wetlands</h3><output id="wildlife-year" aria-label="Wildlife display year"></output></div>
-          <table class="wildlife-table">
-            <thead><tr><th scope="col">Species</th><th scope="col" class="wildlife-habitat">Habitat</th><th scope="col">Record</th><th scope="col">In the scene</th></tr></thead>
-            <tbody id="wildlife-rows"></tbody>
-          </table>
-          <p class="caption">Baiji and paddlefish icons remain through their last confirmed records. The crane represents a winter visitor.</p>
-        </section>
-      </div>
+      <figure class="context-chart">
+        <figcaption>
+          <h3>Global atmospheric CO₂</h3><output id="context-co2"></output>
+          <div class="line-key"><span>5-year means</span><span>Individual years</span></div>
+        </figcaption>
+        <svg id="co2-trend" viewBox="0 0 525 139" role="img" aria-label="NOAA atmospheric carbon dioxide with five-year groups and annual values, 1979–2015"></svg>
+        <p class="caption" id="co2-period-value"></p>
+      </figure>
     </div>
 
     <div class="instrument field-instrument">
@@ -110,34 +107,24 @@
             <h3 id="metric-title"></h3><output id="metric-value"></output>
           </div>
           <p id="metric-copy"></p>
-          <figure id="metric-trend-panel" hidden>
-            <figcaption class="line-key">
-              <span>5-year rolling mean</span><span>Individual years</span>
-            </figcaption>
-            <svg id="metric-history" viewBox="0 0 450 232" role="img"></svg>
-          </figure>
           <figure id="metric-outcome-panel" hidden>
             <svg id="metric-outcome" viewBox="0 0 470 228" role="group"></svg>
             <p class="caption" id="metric-outcome-summary"></p>
             <figcaption id="metric-outcome-detail" aria-live="polite"></figcaption>
           </figure>
-          <figure id="metric-wildlife-panel" hidden>
-            <svg id="metric-wildlife" viewBox="0 0 450 160" role="group" aria-label="Timeline of the last verified Baiji and Chinese paddlefish records"></svg>
-            <figcaption class="caption">Two documented last sightings. See the wildlife table for sources.</figcaption>
+          <figure id="metric-trend-panel" hidden>
+            <figcaption class="line-key">
+              <span>5-year means</span><span>Individual years</span>
+            </figcaption>
+            <svg id="metric-history" viewBox="0 0 450 148" role="img"></svg>
+            <p class="caption" id="metric-period-value"></p>
           </figure>
+          <p class="caption" id="wildlife-link" hidden><a href="#wildlife-events">See the dated wildlife records above</a>.</p>
         </aside>
       </div>
       <div class="cause-chain" aria-labelledby="cause-chain-title">
         <h3 id="cause-chain-title">How heat and drought reinforce each other</h3>
-        <ol>
-          <li><button type="button" data-effect="co2" aria-pressed="false">Burning fossil fuels adds CO₂ to the atmosphere.</button></li>
-          <li><button type="button" data-effect="temperature" aria-pressed="false">As CO₂ builds up, the atmosphere traps more heat.</button></li>
-          <li><button type="button" data-effect="transpiration" aria-pressed="false">Warmer air can draw more water through leaves while plants still have water to lose.</button></li>
-          <li><button type="button" data-effect="soil" aria-pressed="false">With little rain to replace that water, soils dry out and plants come under stress.</button></li>
-          <li><button type="button" data-effect="runoff" aria-pressed="false">During drought, drier soils and less rain can leave less runoff to feed rivers and lakes.</button></li>
-          <li><button type="button" data-effect="wildlife" aria-pressed="false">Low water can shrink or disconnect habitat, putting aquatic wildlife at greater risk.</button></li>
-          <li><button type="button" data-effect="feedback" aria-pressed="false">As the land dries, less water evaporates to cool it. More energy heats the surface and the nearby air, worsening the drought.</button></li>
-        </ol>
+        <p class="cause-story">Burning fossil fuels raises <button type="button" data-effect="co2" aria-pressed="false">atmospheric CO₂</button>. As CO₂ builds up, <button type="button" data-effect="temperature" aria-pressed="false">summer air gets warmer</button>. Warmer air can increase <button type="button" data-effect="transpiration" aria-pressed="false">plant transpiration</button> while roots can still supply water. With little rain to replace it, <button type="button" data-effect="soil" aria-pressed="false">the soil dries out</button> and <button type="button" data-effect="runoff" aria-pressed="false">less runoff feeds rivers and lakes</button>. Low water <button type="button" data-effect="wildlife" aria-pressed="false">shrinks and disconnects wildlife habitat</button>. Dry soil also cools the land less through evaporation, which can <button type="button" data-effect="feedback" aria-pressed="false">intensify the heat</button> and deepen the drought.</p>
         <p class="caption">Research on the upper Yangtze’s 2022 drought documented this heat–soil feedback. <a href="https://doi.org/10.1029/2024GL114165">An et al. · Geophysical Research Letters</a></p>
       </div>
     </div>
@@ -172,7 +159,7 @@
     <p>Yangtze panels use the NCAR CESM2 LS3MIP <code>land-hist</code> experiment, member <code>r1i1p1f1</code>, for June–August 1850–2015. The record uses a no-leap calendar, monthly means weighted by month length and fluxes integrated over the 92-day summer. Basin means are weighted by grid-cell area using cosine latitude. The map includes land grid cells with centers inside the basin. CO₂ is NOAA’s observed annual global mean for the overlap with the model record, independent of the simulated basin variables.</p>
     <p>Displayed variables include near-surface air temperature (<code>tas</code>), total runoff leaving the land grid cell (<code>mrro</code>), surface soil moisture (<code>mrsos</code>), transpiration (<code>tran</code>), leaf area index (<code>lai</code>) and gross primary productivity (<code>gpp</code>). The cross-section uses fixed scales across all available years. The habitat drawing is schematic.</p>
     <p>The three 3D maps use each cell’s 1981–2010 summer distribution. Heat is the amount above the local 60th percentile. Soil drying and low runoff are the amounts below the local 40th percentile. Taller, darker red marks represent a larger exceedance or shortfall. Each map uses a fixed scale across years and shows the selected summer. Runoff is measured for land grid cells, which supply water to the river network. The model output here contains no routed river discharge.</p>
-    <p>Trend lines show the individual years and centered five-year means, with shorter windows at the ends of the record. The wildlife table follows published records. An icon disappears after the last verified observation, and the timeline records sightings rather than estimating annual populations.</p>
+    <p>Trend lines show individual years and complete, non-overlapping five-year groups such as 2000–2004 and 2005–2009. The final summer, 2015, appears in the annual series. Wildlife markers show a <a href="https://iucn-csg.org/baiji/">2006 survey with no Baiji sightings</a>, the <a href="https://doi.org/10.1016/j.scitotenv.2019.136242">estimated 2005–2010 Chinese paddlefish extinction interval</a>, and a <a href="https://www.mdpi.com/1422-0067/15/7/11307">2012 survey showing a major Yangtze finless porpoise decline</a>. The two lost species disappear from the drawing after their last verified sightings, in 2002 and 2003.</p>
     <p class="sources"><a href="https://gmd.copernicus.org/articles/9/2809/2016/">LS3MIP experiment design</a> · <a href="https://datacatalog.worldbank.org/search/dataset/0041426/major-river-basins-of-the-world">World Bank · Major River Basins of the World</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · <a href="https://doi.org/10.15138/9N0H-ZH07">Lan, Tans and Thoning · Global CO₂</a></p>
   </details>
 </main>

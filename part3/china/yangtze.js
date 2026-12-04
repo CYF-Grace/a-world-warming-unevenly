@@ -1,8 +1,8 @@
 import { setupYangtzeMap } from './yangtze-map.js';
-import { centeredSummerMean, drawTrend, setupUptakeTrajectory } from './yangtze-trends.js?v=4';
-import { setupCrossSection } from './yangtze-mechanism.js?v=4';
+import { fiveYearGroups, drawTrend, setupUptakeTrajectory } from './yangtze-trends.js?v=5';
+import { setupCrossSection } from './yangtze-mechanism.js?v=5';
 import { setupOutcomeMap } from './yangtze-stress.js?v=4';
-import { setupWildlifeTimeline } from './yangtze-wildlife.js?v=4';
+import { setupWildlifeMarkers } from './yangtze-wildlife.js?v=5';
 
 const d3 = window.d3;
 const fixed = d3.format('.1f');
@@ -13,7 +13,7 @@ const metrics = {
     copy: 'Emissions add CO₂ to the atmosphere. Land and ocean absorb some of it, and the remainder builds up. This is NOAA’s observed global annual concentration.',
   },
   temperature: {
-    label: 'Higher summer air temperature', unit: '°C', view: 'map',
+    label: 'Higher summer air temperature', unit: '°C', color: '#a64830', view: 'map',
     copy: 'More CO₂ traps more heat. Columns show how much warmer the selected summer was than each cell’s own 1981–2010 heat cutoff.',
   },
   transpiration: {
@@ -21,11 +21,11 @@ const metrics = {
     copy: 'Plants can transpire more when the air’s demand for water rises, provided their roots can keep up. When soil gets too dry, plants can close their stomata and this water loss can fall.',
   },
   soil: {
-    label: 'Dryer topsoil', unit: 'kg/m²', view: 'map',
+    label: 'Drier topsoil', unit: 'kg/m²', color: '#98734a', view: 'map',
     copy: 'When water lost to the air exceeds what rain replaces, the surface soil dries. Columns show the water shortfall in the upper 10 cm of soil.',
   },
   runoff: {
-    label: 'Less water to feed rivers', unit: 'mm/JJA', view: 'map',
+    label: 'Less water to feed rivers', unit: 'mm/JJA', color: '#2f7589', view: 'map',
     copy: 'Dry summers can leave less water to drain from the land into rivers. The columns locate low runoff, a proxy for river water supply. Rain, dams, and withdrawals also shape river flow.',
   },
   wildlife: {
@@ -33,7 +33,7 @@ const metrics = {
     copy: 'When water gets low, shallow channels can no longer connect animals to deeper refuges. The historical sightings below illustrate earlier biodiversity losses with several documented drivers.',
   },
   feedback: {
-    label: 'Dry land amplifies the heat', key: 'temperature', unit: '°C', view: 'map',
+    label: 'Dry land amplifies the heat', key: 'temperature', view: 'map',
     copy: 'Drier soils cool the land less through evaporation. More of the available energy goes into heating the surface and nearby air, which increases atmospheric drying demand again.',
   },
 };
@@ -160,18 +160,17 @@ function regionalContext(data, extra, geography, cells) {
   const observed = new Map(co2.map(point => [point.year, point.value]));
   const mean = (year, key) => hydrology.get(year)?.[key]?.mean ?? historical.get(year).regional[key];
   const grid = (year, key) => hydrology.get(year)?.[key]?.grid ?? historical.get(year)[key];
-  const annual = {
-    co2,
-    transpiration: series(data.frames, frame => mean(frame.year, 'transpiration')),
-  };
-  const smooth = Object.fromEntries(Object.entries(annual).map(([key, points]) => [key, centeredSummerMean(points, 5)]));
-  const ranges = Object.fromEntries(['temperature', 'soil', 'runoff', 'transpiration'].map(key => [
+  const variables = ['temperature', 'soil', 'runoff', 'transpiration'];
+  const annual = Object.fromEntries(variables.map(key => [key, series(data.frames, frame => mean(frame.year, key))]));
+  annual.co2 = co2;
+  const groups = Object.fromEntries(Object.entries(annual).map(([key, points]) => [key, fiveYearGroups(points)]));
+  const ranges = Object.fromEntries(variables.map(key => [
     key, d3.scaleLinear().domain(d3.extent(data.frames, frame => mean(frame.year, key))).nice(3).domain(),
   ]));
 
-  const scene = setupCrossSection(d3.select('#cross-section'), ranges, selectMetric, selectYear);
+  const scene = setupCrossSection(d3.select('#cross-section'), ranges, selectMetric);
   const showOutcome = setupOutcomeMap(d3.select('#metric-outcome'), geography, data, cells, grid);
-  const showWildlifeYear = setupWildlifeTimeline(d3.select('#metric-wildlife'), years, selectYear);
+  const showWildlifeYear = setupWildlifeMarkers(selectYear);
   const buttons = d3.selectAll('[data-effect]').attr('aria-controls', 'effect-panel').on('click', function () {
     selectMetric(this.dataset.effect);
     const panel = document.getElementById('effect-panel');
@@ -180,11 +179,9 @@ function regionalContext(data, extra, geography, cells) {
   });
   const sliders = d3.selectAll('#context-year, #field-year').attr('min', years[0]).attr('max', years[1])
     .on('input', event => selectYear(Number(event.target.value)));
-  const panels = {
-    map: d3.select('#metric-outcome-panel'),
-    trend: d3.select('#metric-trend-panel'),
-    wildlife: d3.select('#metric-wildlife-panel'),
-  };
+  const outcome = d3.select('#metric-outcome-panel');
+  const trend = d3.select('#metric-trend-panel');
+  const wildlife = d3.select('#wildlife-link');
   let selected = 'temperature';
   let year = Math.max(years[0], Math.min(years[1], 2013));
 
@@ -197,11 +194,22 @@ function regionalContext(data, extra, geography, cells) {
     year = next;
     sliders.property('value', year).attr('aria-valuetext', String(year));
     d3.selectAll('#field-year-label, #context-year-label').text(year);
-    drawTrend(d3.select('#co2-trend'), smooth.co2, {
-      ...metrics.co2, annual: co2, focus: year, smooth: true, onYear: selectYear,
-    });
+    showWildlifeYear(year);
+    renderTrend('co2', '#co2-trend', '#co2-period-value');
     d3.select('#context-co2').text(observed.has(year) ? `${fixed(observed.get(year))} ppm` : 'NOAA series begins in 1979');
     renderField();
+  }
+
+  function renderTrend(key, chart, readout) {
+    const metric = metrics[key];
+    const svg = d3.select(chart).attr('aria-label', `${metric.label}: yearly values and non-overlapping five-year averages`);
+    const group = drawTrend(svg, groups[key], { ...metric, annual: annual[key], focus: year, onYear: selectYear });
+    const text = group
+      ? `${group.start}–${group.end} mean · ${fixed(group.value)} ${metric.unit}`
+      : Number.isFinite(annual[key].find(point => point.year === year)?.value)
+        ? `${year} is shown in the annual series only.`
+        : 'No value for the selected year.';
+    d3.select(readout).text(text);
   }
 
   function renderField() {
@@ -214,18 +222,12 @@ function regionalContext(data, extra, geography, cells) {
     d3.select('#metric-title').text(metric.label);
     d3.select('#metric-copy').text(metric.copy);
     const latest = key === 'co2' ? values.co2 : values[key];
-    d3.select('#metric-value').text(Number.isFinite(latest) ? `${fixed(latest)} ${metric.unit}` : '');
-    for (const [view, panel] of Object.entries(panels)) {
-      panel.property('hidden', metric.view !== view);
-    }
-    if (metric.view === 'map') {
-      showOutcome(key, year);
-    } else if (metric.view === 'trend') {
-      const chart = d3.select('#metric-history').attr('aria-label', `${metric.label}: yearly values and centered five-year rolling mean`);
-      drawTrend(chart, smooth[key], { ...metric, annual: annual[key], focus: year, smooth: true, onYear: selectYear });
-    } else {
-      showWildlifeYear(year);
-    }
+    d3.select('#metric-value').text(Number.isFinite(latest) ? `${fixed(latest)} ${metrics[key].unit}` : '');
+    outcome.property('hidden', metric.view !== 'map');
+    trend.property('hidden', metric.view === 'wildlife');
+    wildlife.property('hidden', metric.view !== 'wildlife');
+    if (metric.view === 'map') showOutcome(key, year);
+    if (metric.view !== 'wildlife') renderTrend(key, '#metric-history', '#metric-period-value');
   }
 
   selectYear(year);

@@ -80,17 +80,34 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 .trajectory-dot { fill: #526e88; stroke: #fffdf6; stroke-width: .75; cursor: pointer; }
 .trajectory-dot:is(:hover, :focus-visible, .is-selected) { fill: #a64830; stroke: #fffdf6; stroke-width: 1.25; outline: none; }
 .map-note { border-top: 1px solid var(--line); padding: .62rem .85rem; }
-.climate-context { margin-bottom: 1.15rem; }
-.context-charts { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-.context-charts figure { min-width: 0; padding: .6rem .8rem .25rem; }
-.context-charts .wildlife-panel { border-left: 1px solid var(--line); }
-.context-charts svg#co2-trend { max-height: 180px; }
-.context-charts figcaption .line-key { flex-basis: 100%; }
-.context-charts figcaption, .metric-head {
-  display: flex; justify-content: space-between; align-items: baseline; gap: .45rem .8rem; flex-wrap: wrap;
+.climate-context {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); margin-bottom: 1.15rem;
 }
-.context-charts h3, .metric-detail h3 { color: var(--ink); font-size: 1.05rem; }
-.context-charts output, .metric-head output { color: var(--green); font-weight: 800; }
+.context-chart { min-width: 0; border-left: 1px solid var(--line); padding: .55rem .8rem; }
+.context-chart svg { max-height: 157px; }
+.context-chart figcaption .line-key { flex-basis: 100%; }
+.context-chart figcaption, .metric-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .25rem .7rem; flex-wrap: wrap;
+}
+.context-chart h3, .metric-detail h3 { color: var(--ink); font-size: 1.05rem; }
+.context-chart output, .metric-head output { color: var(--green); font-weight: 800; }
+.wildlife-events { padding: .5rem .55rem .6rem; }
+.wildlife-axis-labels { display: flex; justify-content: space-between; padding-inline: 2.8%; color: var(--muted); font-size: .7rem; }
+#wildlife-dates { height: 24px; overflow: visible; }
+#wildlife-dates line, #wildlife-dates path { vector-effect: non-scaling-stroke; stroke: #a4afa3; fill: none; }
+#wildlife-dates circle { fill: #31664d; }
+#wildlife-dates .wildlife-range { stroke: #a64830; stroke-width: 2.7; }
+#wildlife-dates .wildlife-guide { stroke: #263e35; stroke-width: 1.8; }
+#wildlife-icons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+#wildlife-icons button {
+  min-width: 0; display: grid; justify-items: center; align-content: start; text-align: center;
+  padding: .1rem .18rem .28rem; gap: .09rem; border-color: transparent; background: transparent;
+  font-size: .83rem; line-height: 1.22;
+}
+#wildlife-icons button:hover, #wildlife-icons button[aria-current] { background: #eef0e6; border-color: #a4b2a3; }
+#wildlife-icons svg { width: min(100%, 48px); height: 24px; }
+#wildlife-icons span { color: var(--muted); font-weight: 470; }
+#wildlife-icons small { color: var(--rust); font-size: .74rem; }
 .scene-instructions { margin-left: auto; }
 .field-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .metric-detail #metric-copy { color: var(--muted); font-size: .94rem; }
@@ -101,23 +118,18 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 .line-key span + span::before { border-top-width: 1px; opacity: .42; }
 #metric-outcome-summary { font-weight: 700; color: var(--rust); margin-top: .3rem; }
 #metric-outcome-detail { margin-top: .25rem; }
-.wildlife-milestone { cursor: pointer; }
-.wildlife-milestone text { fill: var(--ink); font-size: 10.5px; }
-.wildlife-milestone:is(:hover,:focus-visible) circle { stroke: var(--ink); stroke-width: 2px; }
-.cause-chain { border-top: 1px solid var(--line); background: #f4f1e7; padding: .85rem; }
+#metric-outcome-panel:not([hidden]) + #metric-trend-panel { border-top: 1px solid var(--line); padding-top: .45rem; }
+.cause-chain { border-top: 1px solid var(--line); background: #f4f1e7; padding: .8rem .85rem; }
 .cause-chain h3 { font-size: 1.12rem; }
-.cause-chain ol {
-  list-style: none; margin: .55rem 0; padding: 0; counter-reset: cause;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .38rem;
+.cause-story { margin: .42rem 0; font-size: .96rem; line-height: 1.85; max-width: 104ch; }
+.cause-story button {
+  padding: .06em .37em; font-size: inherit; line-height: 1.34; font-weight: 620;
+  border: 1px solid #899c8d; border-radius: 4px; color: #284c3e;
+  background: transparent; text-align: start;
 }
-.cause-chain li { display: flex; counter-increment: cause; }
-.cause-chain li:last-child { grid-column: 1 / -1; }
-.cause-chain button {
-  width: 100%; padding: .48rem .6rem; text-align: left; font-weight: 580; line-height: 1.4;
-  display: grid; grid-template-columns: auto 1fr; gap: .4rem; align-items: start;
+.cause-story button:hover, .cause-story button[aria-pressed=true] {
+  background: #e5ece0; border-color: #31664d; color: #284c3e;
 }
-.cause-chain button::before { content: counter(cause) '.'; color: var(--rust); font-weight: 750; }
-.cause-chain button[aria-pressed=true]::before { color: #f7dbb8; }
 .impact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
 .impact-grid article { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid #50745e; border-radius: 4px; padding: .9rem; }
 .impact-grid p { margin: .55rem 0; font-size: .92rem; color: var(--muted); }
@@ -182,32 +194,17 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 
 @media (max-width: 800px) {
   main, .site-header { padding-inline: 1rem; }
-  .greening-grid, .field-grid, .context-charts { grid-template-columns: 1fr; }
-  .greening-explanation, .metric-detail, .context-charts .wildlife-panel { border-left: 0; border-top: 1px solid var(--line); }
-  .trajectory-figure, .metric-detail svg, .context-charts svg { max-width: 34rem; }
+  .greening-grid, .field-grid, .climate-context { grid-template-columns: 1fr; }
+  .greening-explanation, .metric-detail, .context-chart { border-left: 0; border-top: 1px solid var(--line); }
+  .trajectory-figure, .metric-detail svg, .context-chart svg { max-width: 34rem; }
   .scene-instructions { margin-left: 0; }
-  .impact-grid, .cause-chain ol { grid-template-columns: 1fr; }
+  .impact-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 420px) {
   .toolbar { padding-inline: .55rem; }
   .site-header { font-size: .75rem; }
 }
 
-.wildlife-panel { min-width: 0; padding: .7rem .85rem; }
-.wildlife-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.wildlife-heading h3 { font-size: 1.12rem; }
-.wildlife-heading output { color: var(--rust); font-weight: 750; }
-.wildlife-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: .4rem 0; font-size: .85rem; }
-.wildlife-table :is(th,td) { padding: .33rem .38rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); line-height: 1.35; }
-.wildlife-table thead th { color: var(--muted); font-weight: 650; }
-.wildlife-table thead th:first-child { width: 28%; }
-.wildlife-table thead th:nth-child(2) { width: 23%; }
-.wildlife-table thead th:last-child { width: 16%; }
-.wildlife-table tbody th { font-weight: 690; }
-.wildlife-table svg { display: inline-block; vertical-align: middle; width: 40px; height: 25px; margin-right: .48rem; }
-.wildlife-table button { margin: 0 0 0 .5rem; padding: .23rem .38rem; font-size: .75rem; white-space: nowrap; }
-.wildlife-table .record-ended svg { opacity: .44; }
-.wildlife-table .record-ended .wildlife-status { color: var(--rust); font-weight: 650; }
 .habitat-species { pointer-events: none; }
 .stress-tile { stroke: #fff2ee; stroke-width: .6; cursor: pointer; }
 .stress-tile:is(:hover,:focus-visible) { stroke: #6f2935; stroke-width: 1.2; outline: none; }
@@ -216,13 +213,6 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 .scene-target:is(:hover,:focus-visible,[aria-pressed=true]) > .mark-hit { fill: #faf4df; opacity: .45; }
 .scene-target[data-scene-key=soil] > .mark-hit { fill: transparent; }
 .river-species .habitat-species { pointer-events: auto; cursor: pointer; }
-@media (max-width: 670px) {
-  .wildlife-table .wildlife-habitat { display: none; }
-  .wildlife-table thead th:first-child { width: 28%; }
-  .wildlife-table thead th:last-child { width: 22%; }
-  .wildlife-table button { display: block; margin: .2rem 0 0; }
-}
-
 .photo-briefs article { padding: 0 0 .55rem; overflow: hidden; }
 .photo-briefs img { display: block; width: 100%; aspect-ratio: 1.7; object-fit: cover; background: #e6e2d7; }
 .photo-briefs article:nth-child(2) img { object-position: center 56%; }

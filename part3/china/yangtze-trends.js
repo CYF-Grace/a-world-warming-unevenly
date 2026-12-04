@@ -1,11 +1,24 @@
 const d3 = window.d3;
 
-export function drawTrend(svg, points, settings) {
-  const { color, unit, focus, onYear, annual = [], smooth = false } = settings;
+export function fiveYearGroups(points) {
+  const [first, last] = d3.extent(points, d => d.year);
+  const byYear = new Map(points.map(d => [d.year, d.value]));
+  const groups = [];
+  for (let start = Math.ceil(first / 5) * 5; start + 4 <= last; start += 5) {
+    const values = d3.range(start, start + 5).map(year => byYear.get(year));
+    const value = values.every(Number.isFinite) ? d3.mean(values) : null;
+    groups.push({ start, end: start + 4, year: start + 2, value });
+  }
+  return groups;
+}
+
+export function drawTrend(svg, groups, settings) {
+  const { color, unit, focus, onYear, annual } = settings;
   const [, , width, height] = svg.attr('viewBox').split(/\s+/).map(Number);
-  const margin = { top: 23, right: 12, bottom: 22, left: 39 };
-  const finite = [...points, ...annual].filter(d => Number.isFinite(d.value));
-  const x = d3.scaleLinear(d3.extent(points, d => d.year), [margin.left, width - margin.right]);
+  const margin = { top: 21, right: 12, bottom: 22, left: 39 };
+  const years = d3.extent(annual, d => d.year);
+  const finite = annual.filter(d => Number.isFinite(d.value));
+  const x = d3.scaleLinear(years, [margin.left, width - margin.right]);
   const y = d3.scaleLinear(d3.extent(finite, d => d.value), [height - margin.bottom, margin.top]).nice(3);
   svg.selectAll('*').remove();
   svg.append('g').attr('class', 'grid-axis').attr('transform', `translate(${margin.left},0)`)
@@ -15,38 +28,28 @@ export function drawTrend(svg, points, settings) {
   svg.append('text').attr('class', 'plot-unit').attr('x', width - margin.right).attr('y', 13)
     .attr('text-anchor', 'end').text(unit);
   const line = d3.line().defined(d => Number.isFinite(d.value)).x(d => x(d.year)).y(d => y(d.value));
-  if (annual.length) {
-    svg.append('path').datum(annual).attr('d', line).attr('class', 'series-line annual-line')
-      .attr('stroke', color).attr('stroke-width', 1.2).attr('opacity', 0.32);
-  }
-  if (smooth) line.curve(d3.curveMonotoneX);
-  svg.append('path').datum(points).attr('d', line).attr('class', 'series-line')
-    .attr('stroke', color).attr('stroke-width', 2.4);
-  const point = points.find(d => d.year === focus);
-  if (point && Number.isFinite(point.value)) {
+  svg.append('path').datum(annual).attr('d', line).attr('class', 'series-line annual-line')
+    .attr('stroke', color).attr('stroke-width', 1.2).attr('opacity', 0.32);
+  svg.append('path').datum(groups).attr('d', line).attr('class', 'series-line group-line')
+    .attr('stroke', color).attr('stroke-width', 2);
+  if (focus >= years[0] && focus <= years[1]) {
     const markerX = x(focus);
     svg.append('line').attr('class', 'chart-focus').attr('x1', markerX).attr('x2', markerX)
       .attr('y1', margin.top).attr('y2', height - margin.bottom);
-    svg.append('circle').attr('cx', x(point.year)).attr('cy', y(point.value)).attr('r', 3.8)
-      .attr('fill', color).attr('stroke', '#fff');
   }
-  if (onYear) {
-    svg.append('rect').attr('class', 'chart-hitbox').attr('x', margin.left).attr('y', margin.top)
-      .attr('width', width - margin.left - margin.right).attr('height', height - margin.top - margin.bottom)
-      .on('click', event => {
-        const [plotX] = d3.pointer(event, svg.node());
-        onYear(Math.round(x.invert(plotX)));
-      });
-  }
-}
-
-export function centeredSummerMean(points, length) {
-  const offset = Math.floor(length / 2);
-  return points.map((point, i) => {
-    const window = points.slice(Math.max(0, i - offset), i + offset + 1);
-    const value = window.every(item => Number.isFinite(item.value)) ? d3.mean(window, item => item.value) : null;
-    return { year: point.year, value };
-  });
+  const group = groups.find(d => d.start <= focus && focus <= d.end && Number.isFinite(d.value));
+  svg.selectAll('circle.group-average').data(groups.filter(d => Number.isFinite(d.value))).join('circle')
+    .attr('class', 'group-average').attr('cx', d => x(d.year)).attr('cy', d => y(d.value))
+    .attr('r', d => d === group ? 3.6 : 1.75).attr('fill', color)
+    .attr('stroke', d => d === group ? '#fff' : null)
+    .append('title').text(d => `${d.start}–${d.end}: ${d3.format('.1f')(d.value)} ${unit}`);
+  svg.append('rect').attr('class', 'chart-hitbox').attr('x', margin.left).attr('y', margin.top)
+    .attr('width', width - margin.left - margin.right).attr('height', height - margin.top - margin.bottom)
+    .on('click', event => {
+      const [plotX] = d3.pointer(event, svg.node());
+      onYear(Math.round(x.invert(plotX)));
+    });
+  return group;
 }
 
 export function setupUptakeTrajectory(svg, points, onYear) {
