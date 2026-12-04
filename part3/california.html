@@ -160,11 +160,20 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
  .california-story .causal-route{gap:.5rem;font-size:13px}
  .california-story .causal-route strong{font-size:14px}
 }
-</style></head><body data-reading-region="california" data-edition-region="california">
+</style><style>.california-story .top-inventory{margin:1rem 0 1.4rem}.california-story .top-inventory .emissions-column{max-width:100%}.california-story .top-inventory #emissions-chart{max-width:100%;}.california-story .top-inventory .emissions-topline{min-height:50px}.california-story .top-inventory .inventory-note{margin:.2rem 0}.california-story .climate-bridge{padding:.7rem 0;margin:.6rem 0}.california-story .climate-bridge h2{font-size:28px;margin:.3rem 0}.california-story .climate-bridge>p{max-width:none;font-size:14px;line-height:1.6;margin:.5rem 0}.california-story .causal-route{margin:.6rem 0}.california-story #monthly-carbon-chart{width:100%;display:block}.california-story .monthly-carbon-column{min-width:0}.california-story .monthly-carbon-column svg text{font-size:12px}</style></head><body data-reading-region="california" data-edition-region="california">
 <nav><a class="brand" href="../index.html">A World Warming Unevenly</a><small>Part 3 · California</small></nav><main class="california-story"><a class="back" href="../index.html#part3">← Back to world map</a>
 <header class="hero"><h1>California: rising heat, changing carbon</h1><p class="intro">Follow heat and water through the seasons, explore a changing landscape, and see the emissions we can reduce.</p><p class="scope">CESM2 · historical simulation · 1850–2014 · not direct observations · California-wide averages and model cells, not a forest-only mask · CO₂ inventory: CARB, 2000–2024</p></header>
 <p id="status" class="status" role="status">Loading california-data.json…</p><details class="file-picker" id="local-data" hidden><summary>Choose a downloaded California JSON instead</summary><label>Open california-data.json<input id="file-input" type="file" accept=".json,application/json"></label></details>
-<div id="explorer" hidden>
+<div id="explorer" hidden><section class="top-inventory">  <section class="emissions-column" aria-labelledby="emissions-title">
+   <span class="source-label">CARB inventory estimates · 2000–2024</span><h3 id="emissions-title">California’s annual CO₂ emissions</h3>
+   <p class="inventory-note">Statewide included CO₂ emissions, including imported electricity. This is an emissions flow, separate from the map’s stored plant carbon.</p>
+   <div class="emissions-topline"><div><span class="emissions-readout-year" id="emissions-year"></span><strong class="emissions-readout-value" id="emissions-value"></strong><span class="emissions-unit">million metric tons CO₂ / year</span></div><p class="emissions-change" id="emissions-change"></p></div>
+   <svg id="emissions-chart" role="group" tabindex="0" aria-label="Interactive statewide CO2 inventory line chart"><title></title></svg>
+   <p class="inventory-note">Hover or tap to read a year. Keyboard: left/right arrows. The line remains statewide when you select a map square.</p>
+   <p id="inventory-window-note"></p>
+   <p class="inventory-note">Annual emissions have fallen, but continued cuts are needed to limit additional warming. Local temperatures reflect global accumulated emissions, not California’s emissions in one year alone.</p>
+   <p class="context-source">Source: <a href="https://ww2.arb.ca.gov/ghg-inventory-data" target="_blank" rel="noopener">CARB AB 32 inventory · 2026 edition</a>. CO₂ only; not all greenhouse gases. Separately reported biogenic and excluded emissions are not included here.</p>
+  </section></section>
 <section class="controls" aria-label="Shared period controls"><div class="toolbar"><strong class="period-label">Climate window: <output id="period-label" for="period"></output></strong><div class="shortcuts"><button type="button" data-period="0">Early · 1850–1869</button><button type="button" data-period="70">Middle · 1920–1939</button><button type="button" data-period="145">Late · 1995–2014</button></div><div class="range-wrap"><label class="sr-only" for="period">Choose a twenty-year period</label><input id="period" type="range" min="0" max="145" step="1" value="145"><div class="range-labels"><span>1850–1869</span><span>1995–2014</span></div></div><button type="button" class="primary" id="play" aria-pressed="false">▶ Play history</button><label class="speed" for="speed">Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div><p id="playback-note" class="control-note"></p></section>
 
 <section class="panel" aria-labelledby="season-title">
@@ -208,16 +217,7 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
    <div class="area-shares" aria-label="Share of mapped area by direction of plant-carbon change"><div class="loss"><strong id="loss-share"></strong><span>of mapped area loses plant carbon</span></div><div class="gain"><strong id="gain-share"></strong><span>of mapped area gains plant carbon</span></div><div class="same" id="same-share-card" hidden><strong id="same-share"></strong><span>of mapped area has no change</span></div></div>
    <p class="quiet" id="map-summary"></p>
   </section>
-  <section class="emissions-column" aria-labelledby="emissions-title">
-   <span class="source-label">CARB inventory estimates · 2000–2024</span><h3 id="emissions-title">California’s annual CO₂ emissions</h3>
-   <p class="inventory-note">Statewide included CO₂ emissions, including imported electricity. This is an emissions flow, separate from the map’s stored plant carbon.</p>
-   <div class="emissions-topline"><div><span class="emissions-readout-year" id="emissions-year"></span><strong class="emissions-readout-value" id="emissions-value"></strong><span class="emissions-unit">million metric tons CO₂ / year</span></div><p class="emissions-change" id="emissions-change"></p></div>
-   <svg id="emissions-chart" role="group" tabindex="0" aria-label="Interactive statewide CO2 inventory line chart"><title></title></svg>
-   <p class="inventory-note">Hover or tap to read a year. Keyboard: left/right arrows. The line remains statewide when you select a map square.</p>
-   <p id="inventory-window-note"></p>
-   <p class="inventory-note">Annual emissions have fallen, but continued cuts are needed to limit additional warming. Local temperatures reflect global accumulated emissions, not California’s emissions in one year alone.</p>
-   <p class="context-source">Source: <a href="https://ww2.arb.ca.gov/ghg-inventory-data" target="_blank" rel="noopener">CARB AB 32 inventory · 2026 edition</a>. CO₂ only; not all greenhouse gases. Separately reported biogenic and excluded emissions are not included here.</p>
-  </section>
+  <section class="monthly-carbon-column"><span class="source-label">CESM2 · statewide monthly averages</span><h3>Plant carbon through the year</h3><p class="inventory-note">Green dashed: fixed 1850–1869 reference. Purple solid: selected twenty-year period. Both lines show California-wide averages, independently of the selected map square.</p><svg id="monthly-carbon-chart" tabindex="0" role="img" aria-label="Early and selected monthly plant carbon"></svg><p id="monthly-carbon-period" class="inventory-note"></p></section>
  </div>
 </section>
 
@@ -553,7 +553,7 @@ function mount(data){
     $('inventory-window-note').text(overlap?'Gold shading marks '+left+'–'+right+', the years shared with the selected '+label(period())+' climate window. The inventory continues to 2024.':'The selected '+label(period())+' climate window predates this inventory. The CO₂ record below is still 2000–2024; earlier emissions are not estimated.');
   }
   function drawEmissionsChart(){
-    const width=Math.max(300,Math.min(700,emissionSvg.node().parentElement.clientWidth||(innerWidth<900?innerWidth-64:640))),height=width<450?320:370;
+    const width=Math.max(300,Math.min(1400,emissionSvg.node().parentElement.clientWidth||(innerWidth<900?innerWidth-64:640))),height=width<450?290:300;
     const margin={left:48,right:20,top:35,bottom:45},bottom=height-margin.bottom;
     ex=d3.scaleLinear().domain(d3.extent(emissionRows,d=>d.year)).range([margin.left,width-margin.right]);
     ey=d3.scaleLinear().domain([0,d3.max(emissionRows,d=>d.co2)*1.08]).nice(4).range([bottom,margin.top]);
@@ -583,9 +583,25 @@ function mount(data){
   drawEmissionsChart();
   if(typeof ResizeObserver!=='undefined'){emissionObserver=new ResizeObserver(drawEmissionsChart);emissionObserver.observe(emissionSvg.node().parentElement);}
 
+
+ function renderMonthlyCarbon(){
+ const svg=$('monthly-carbon-chart'),w=640,h=370,x=d3.scaleLinear([1,12],[65,610]),max=d3.max(periods,p=>d3.max(p.months,m=>m.cVeg)),y=d3.scaleLinear([0,max*1.15],[315,65]).nice();
+ svg.attr('viewBox','0 0 '+w+' '+h);svg.selectAll('*').remove();
+ svg.append('g').attr('class','axis').attr('transform','translate(0,315)').call(d3.axisBottom(x).tickValues(d3.range(1,13)).tickFormat(i=>short[i-1]));
+ svg.append('g').attr('class','axis').attr('transform','translate(65,0)').call(d3.axisLeft(y).ticks(5));
+ svg.append('text').attr('x',65).attr('y',18).text('Stored plant carbon · kg C/m²');
+ const line=d3.line().x(d=>x(d.month)).y(d=>y(d.cVeg));
+ for(const [rows,color,dash,name] of [[ref.months,'#32804b','7 5','Early · 1850–1869'],[period().months,'#8645a0',null,'Selected · '+label(period())]]){
+ svg.append('path').datum(rows).attr('d',line).attr('fill','none').attr('stroke',color).attr('stroke-width',2.6).attr('stroke-dasharray',dash).attr('class',dash?'early-carbon-line':'selected-carbon-line');
+ svg.append('text').attr('x',65).attr('y',dash?38:55).attr('fill',color).text((dash?'– – ':'━━ ')+name);
+ svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx',d=>x(d.month)).attr('cy',d=>y(d.cVeg)).attr('r',3).attr('fill',color).append('title').text(d=>name+' · '+months[d.month-1]+': '+fmt(d.cVeg,4)+' kg C/m²');
+ }
+ $('monthly-carbon-period').text('Selected: '+label(period())+' · early reference stays fixed. The vertical scale stays fixed across all periods.');
+ }
+
  function renderPeriod(){
   if(disposed)return;hideTip();$('period-label').text(label(period()));$('period').property('value',index).attr('aria-valuetext',label(period())).style('--progress',100*index/lastIndex+'%');d3.selectAll('[data-period]').filter(function(){return this.tagName==='BUTTON';}).attr('aria-pressed',function(){return String(+this.dataset.period===index);});
-  renderSeason();map.attr('data-period',index);map.select('title').text('Interpolated plant-carbon changes, '+label(period())+' vs 1850–1869. Colors, estimates and area shares use the same display tiles.');renderMapSelection();renderStock();
+  renderMonthlyCarbon();renderSeason();map.attr('data-period',index);map.select('title').text('Interpolated plant-carbon changes, '+label(period())+' vs 1850–1869. Colors, estimates and area shares use the same display tiles.');renderMapSelection();renderStock();
   let up=0,down=0,unchanged=0;for(const c of tiles){const v=changes[index][c.id];if(v>1e-9)up+=c.weight;else if(v< -1e-9)down+=c.weight;else unchanged+=c.weight;}
    $('loss-share').text(fmt(down*100,1)+'%');$('gain-share').text(fmt(up*100,1)+'%');$('same-share-card').property('hidden',unchanged<1e-9);$('same-share').text(fmt(unchanged*100,1)+'%');
   const avg=stateStocks[index]-stateStocks[0];
