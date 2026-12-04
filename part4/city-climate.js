@@ -96,7 +96,8 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
     const right = width - 29;
     const left = 29;
     const x = d3.scaleLinear(limits, [left, right]);
-    const radius = d3.scaleSqrt([0, d3.max(cities, city => city.population)], [0, width < 400 ? 7.2 : 10.5]);
+    const maxRadius = d3.scaleLinear([200, 330], [7, 10.5]).clamp(true)(width);
+    const radius = d3.scaleSqrt([0, d3.max(cities, city => city.population)], [0, maxRadius]);
     const placed = [];
     // Displace dots vertically only. All horizontal positions stay on the temperature scale.
     for (const point of d3.sort(cities.map(city => ({ city, value: cityValue(city) }))
@@ -113,8 +114,9 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
         Math.hypot(point.x - other.x, y - other.y) >= point.radius + other.radius + 1.99));
       placed.push(point);
     }
+    const compactLegend = width < 300;
     const extent = Math.max(31, d3.max(placed, point => Math.abs(point.y) + point.radius) ?? 0);
-    const origin = extent + 37;
+    const origin = extent + (compactLegend ? 52 : 37);
     const axisY = origin + extent + 7;
     svg.attr('viewBox', '0 0 ' + width + ' ' + (axisY + 34));
     const ticks = x.ticks(width < 480 ? 5 : 8);
@@ -125,9 +127,12 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
     axisTitle.attr('x', width / 2).attr('y', axisY + 31);
 
     populationGuide.selectAll('*').remove();
-    populationGuide.append('text').attr('x', left).attr('y', 18).text('Metro population');
+    populationGuide.append('text').attr('x', left).attr('y', compactLegend ? 13 : 18).text('Metro population');
+    const guidePosition = compactLegend
+      ? d3.scalePoint([0, 1, 2], [left + 6, right - 22])
+      : d3.scalePoint([0, 1, 2], [left + 104, Math.min(right - 22, left + 242)]);
     const guide = populationGuide.selectAll('g').data([2e6, 10e6, 30e6]).join('g')
-      .attr('transform', (_, index) => 'translate(' + (left + 104 + index * (width < 480 ? 51 : 69)) + ',15)');
+      .attr('transform', (_, index) => `translate(${guidePosition(index)},${compactLegend ? 29 : 15})`);
     guide.append('circle').attr('r', radius);
     guide.append('text').attr('x', value => radius(value) + 4).attr('dy', '.35em').text(formatPopulation);
 
@@ -149,12 +154,14 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
       });
     group.select('circle').attr('r', point => point.radius)
       .attr('fill', point => point.value < 0 ? '#f2db85' : heat(point.value * .85 + limits[1] * .15));
+    group.selectAll('title').data(point => [point]).join('title')
+      .text(point => point.city.name + ' · ' + formatTemp(point.value));
   }
 
   d3.select('#city-status').text('');
   d3.select('#city-charts').property('hidden', false);
   function resize() {
-    const next = Math.max(270, Math.floor(svg.node().getBoundingClientRect().width));
+    const next = Math.max(200, Math.floor(svg.node().getBoundingClientRect().width));
     if (width === next) return;
     width = next;
     if (activeRun) drawCityDots();

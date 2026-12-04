@@ -11,6 +11,10 @@
 .lifetime-header { max-width: 1440px; margin: auto; padding: 12px 36px; font-size: 12px; letter-spacing: .08em; }
 .lifetime-header a { text-decoration: underline; text-underline-offset: 4px; }
 .lifetime-main { max-width: 1440px; margin: auto; padding: 0 36px 58px; }
+body[data-page=lifetime] .lifetime-main, body[data-page=lifetime] .lifetime-header {
+  max-width: 1580px;
+  padding-inline: clamp(10px, 1.6vw, 24px);
+}
 .lifetime-main h1 { font: 700 clamp(34px, 5vw, 72px)/1.08 Georgia, serif; margin: 0; letter-spacing: -.045em; }
 .lifetime-main h2 { letter-spacing: -.03em; }
 .lifetime-main .lead { max-width: 42ch; margin: 16px 0 0; color: #536359; }
@@ -91,8 +95,9 @@
 .world-card, .content-panel, .pathway-copy, .city-section {
   min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 4px;
 }
-.world-card, .city-section { padding: 7px 10px; }
-.lifetime-main .map-panel { padding-bottom: 7px; }
+.world-card, .city-section { padding: 7px 10px; align-self: stretch; }
+body[data-page=lifetime] .world-card { padding-bottom: 7px; }
+body[data-page=lifetime] #year { font-size: inherit; }
 .world-card .figure-head { gap: 5px 12px; align-items: start; }
 .world-card .figure-head h1 {
   margin: 0 0 3px; font-family: system-ui, sans-serif; font-size: clamp(17px, 2vw, 26px);
@@ -100,7 +105,7 @@
 .world-card .figure-head .eyebrow { margin: 0 0 2px; }
 .world-card .metric strong { font-size: clamp(20px, 2.5vw, 33px); line-height: 1.1; font-weight: 700; }
 .world-card .metric span { display: block; font-size: 11px; }
-body[data-page=lifetime] #map { width: 100%; height: auto; max-height: min(36dvh, 400px); }
+body[data-page=lifetime] #map { width: 100%; height: auto; max-height: min(36dvh, 365px); }
 body[data-page=lifetime] #legend { max-height: 28px; }
 body[data-page=lifetime] .shorelines { stroke: #514e3d; stroke-opacity: .7; }
 .world-card #baseline { margin: 0; }
@@ -129,10 +134,19 @@ body[data-page=lifetime] .shorelines { stroke: #514e3d; stroke-opacity: .7; }
 
 .lifetime-main .step { display: none; min-height: 0; background: none; padding: 0; pointer-events: auto; z-index: auto; }
 .lifetime-main .step.is-active { display: block; }
-.pathway-copy { border-left: 3px solid var(--accent); padding: 6px 10px; }
+.pathway-copy {
+  display: grid;
+  grid-template-columns: minmax(155px, .8fr) minmax(0, 3fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 12px;
+  border-left: 3px solid var(--accent);
+  padding: 6px 10px;
+}
 .pathway-copy .eyebrow { margin: 0 0 3px; }
 .pathway-copy h2 { font-size: 16px; line-height: 1.2; margin: 0 0 4px; }
 .pathway-copy ul {
+  grid-column: 2;
+  grid-row: 1 / -1;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 19px;
   padding-left: 16px; margin: 0; font-size: 12px; line-height: 1.4;
 }
@@ -147,8 +161,8 @@ body[data-page=lifetime] .shorelines { stroke: #514e3d; stroke-opacity: .7; }
 .city-overview { min-width: 0; position: relative; }
 .city-overview #city-context { margin: 3px 0 0; }
 #city-dots, #city-lines { width: 100%; display: block; }
-#city-dots { height: clamp(112px, 20dvh, 196px); }
-#city-lines { height: clamp(86px, 15dvh, 148px); }
+#city-dots { height: clamp(130px, 29dvh, 250px); }
+#city-lines { height: clamp(104px, 21dvh, 176px); }
 .city-tooltip { position: absolute; z-index: 1; top: 25px; left: 6px; pointer-events: none; max-width: calc(100% - 12px); background: #263d35; color: #fffdf7; border-radius: 3px; padding: 5px 8px; font-size: 12px; }
 .city-bubble { cursor: pointer; }
 .city-bubble circle { stroke: #fdfbf4; stroke-width: 1.1px; }
@@ -158,7 +172,7 @@ body[data-page=lifetime] .shorelines { stroke: #514e3d; stroke-opacity: .7; }
 .city-grid .domain { display: none; }
 .city-axis-label, .population-guide text { fill: var(--muted); font-size: 11px; }
 .population-guide circle { fill: #dfcbaa; stroke: #777363; stroke-width: .8px; }
-.city-detail { border-top: 1px solid var(--line); padding-top: 4px; }
+.city-detail { min-width: 0; border-top: 1px solid var(--line); padding-top: 4px; }
 .city-detail summary { color: var(--teal); font-size: 12px; font-weight: 650; cursor: pointer; }
 .city-detail-heading { display: flex; align-items: center; gap: 6px; }
 .city-detail select { min-width: 0; flex: 1; max-width: none; padding: 2px 5px; font-size: 12px; }
@@ -198,8 +212,19 @@ html:has(#impact-detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (max-width: 850px) {
   .lifetime-main, .lifetime-header { padding-inline: 14px; }
 }
+@media (min-width: 1080px) {
+  .pathway-layout {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-areas: "controls controls" "progress progress" "world cities" "world steps";
+  }
+  .city-layout { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); gap: 10px; margin-top: 6px; }
+  .city-detail { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 9px; }
+  .pathway-copy { display: block; }
+  .pathway-copy ul { gap: 0 14px; }
+  #city-status:not(:empty) { min-height: 150px; }
+}
 @media (max-width: 760px) {
-  .pathway-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "progress" "world" "cities" "steps"; gap: 5px; }
+  .pathway-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 5px; }
   .world-card, .city-section { padding: 4px 7px; }
   .lifetime-main .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
   .lifetime-context { grid-column: 1 / -1; }
@@ -209,7 +234,7 @@ html:has(#impact-detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .pathway-progress p { font-size: 11px; line-height: 1.25; }
   .pathway-progress ol { grid-column: 2; }
   .pathway-progress li { font-size: 9px; white-space: nowrap; }
-  .world-card .figure-head { display: grid; grid-template-columns: minmax(0, 1fr) 110px; }
+  .world-card .figure-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(78px, auto); }
   .world-card .metric span { font-size: 10px; line-height: 1.2; }
   body[data-page=lifetime] #map { max-height: min(24dvh, 205px); }
   body[data-page=lifetime] #legend { max-height: 20px; }
@@ -219,10 +244,15 @@ html:has(#impact-detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .impact-tools label span { display: none; }
   .impact-tools select { width: 100%; min-width: 0; font-size: 11px; }
   #impact-hint { line-height: 1.3; }
-  #city-dots { height: clamp(100px, 17dvh, 140px); }
+  #city-dots { height: clamp(112px, 22dvh, 164px); }
   .city-heading .caption { display: none; }
+  .pathway-copy { display: block; }
   .pathway-copy .eyebrow { display: none; }
-  .pathway-copy ul { grid-template-columns: 1fr; gap: 3px; }
+}
+@media (max-width: 559px) {
+  .pathway-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "progress" "world" "cities" "steps"; }
+  #city-dots { height: clamp(96px, 19dvh, 135px); }
+  .pathway-copy ul { grid-template-columns: 1fr; gap: 2px; }
 }
 @media (max-width: 680px) {
   .age-entry { grid-template-columns: 1fr; }
@@ -232,6 +262,6 @@ html:has(#impact-detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (max-height: 565px) {
   .lifetime-header { padding-block: 5px; }
   body[data-page=lifetime] #map { max-height: 22dvh; }
-  #city-dots { height: 92px; }
+  #city-dots { height: clamp(92px, 25dvh, 150px); }
   .world-card #baseline { display: none; }
 }

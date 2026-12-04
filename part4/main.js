@@ -1,4 +1,4 @@
-import { setupCityClimate } from './city-climate.js';
+import { setupCityClimate } from './city-climate.js?v=2';
 import { readLifetimeYear } from './lifetime-year.js';
 import { loadClimateImpacts, setupClimateImpacts } from './climate-impacts.js';
 
@@ -346,11 +346,11 @@ if (!regional) {
   d3.select('#edit-age').attr('href', `index.html?${query}`);
 
   const sections = d3.selectAll('.pathway-rail [data-scenario]').nodes();
-  const compact = matchMedia('(max-width: 760px), (max-height: 660px)');
+  const wide = matchMedia('(min-width: 1080px)');
   const cityDetail = d3.select('#city-detail');
-  const setCityDetail = () => cityDetail.property('open', !compact.matches);
+  const setCityDetail = () => cityDetail.property('open', wide.matches);
   setCityDetail();
-  compact.addEventListener('change', setCityDetail);
+  wide.addEventListener('change', setCityDetail);
 
   let queued = false;
   function chooseStep() {
@@ -456,6 +456,7 @@ if (regional) {
         }
       });
   }
-  climateImpacts = setupClimateImpacts(d3, await impactsRequest, impactLayer, projection, path, scenarios);
   render();
+  climateImpacts = setupClimateImpacts(d3, await impactsRequest, impactLayer, projection, path, scenarios);
+  climateImpacts.update(scenarios.find(scenario => scenario.id === current), year);
 }
