@@ -1,5 +1,5 @@
 /* Part 3 reading layout: compact navigation and open, unboxed figures.
-   No data colors, legends, scales, map cell outlines or SVG label backgrounds are changed. */
+   Chart surfaces use the page background, with separate outlines for controls and keys. */
 body>nav{padding-top:.3rem;padding-bottom:.3rem;min-height:34px}.brand{font-size:20px}
 main{padding-top:.5rem}main>header,header.hero{padding-top:.3rem;padding-bottom:.5rem}
 h1{margin:.25rem 0 .4rem}.intro{margin:.2rem 0}.scope{margin:.25rem 0 .5rem}
@@ -9,11 +9,19 @@ h1{margin:.25rem 0 .4rem}.intro{margin:.2rem 0}.scope{margin:.25rem 0 .5rem}
 .controls input[type=range]{height:7px;margin:6px 0 0}.controls input[type=range]::-webkit-slider-thumb{width:18px;height:18px;border-width:2px}.controls input[type=range]::-moz-range-thumb{width:14px;height:14px;border-width:2px}
 .controls .range-labels{font-size:10px;line-height:1.2}.controls .range-wrap{min-width:160px}.controls .speed{gap:.25rem}
 #playback-note{margin:.15rem 0 0;font-size:11px;line-height:1.35}
-main .panel,main .flow-card,main .map-card,main .comparison,main .selected-card,main .distribution,main .process-card,main .month-comparison,main .transition-card,main .takeaway,main .selection-status,main .map-legend,main .map-change-readout,main .temperature-legend,main .process-explanation,main .pair-explainer,main .pair-questions span,main .map-status,main .tracking{
+main .panel,main .flow-card,main .map-card,main .comparison,main .selected-card,main .distribution,main .process-card,main .month-comparison,main .transition-card,main .takeaway,main .selection-status,main .map-change-readout,main .process-explanation,main .pair-explainer,main .pair-questions span,main .map-status,main .tracking{
  border:0;border-radius:0;box-shadow:none;background:transparent;
 }
 main .panel{overflow:visible}.panel-head{padding:.65rem 0 .45rem;background:none!important;border:0}.panel-body{padding:.4rem 0 .8rem}
-.flow-card,.map-card{padding:.4rem .5rem}.pathway-step{background:none;border:0;border-radius:0;box-shadow:none}.pathway-step[aria-pressed=true]{border:0;background:var(--region-light,#edf3dd);box-shadow:none}
+.flow-card,.map-card{padding:.4rem .5rem}
+main :is(button,select){border-color:#68716b}
+.pathway-step,.pathway-step[aria-pressed=true]{border:1px solid #68716b;border-radius:3px;box-shadow:none}
+.pathway-step{background:transparent}
+.pathway-step[aria-pressed=true]{background:var(--region-light,#edf3dd)}
+main :is(.map-legend,.temperature-legend,.panel .key){
+ border:1px solid #7d877e;border-radius:3px;background:transparent;padding:.35rem .55rem;
+}
+main .panel .key{width:fit-content}
 .process-explanation{padding:.3rem 0;margin:.4rem 0}.pair-questions span{padding:.3rem 0}.selected-card,.transition-card,.distribution,.comparison{padding:.4rem 0}
 body[data-reading-region=china]>header{padding:12px 24px;min-height:42px}body[data-reading-region=china] .intro{padding-top:32px;padding-bottom:22px}
 body[data-reading-region=china] .lab-layout .panel{padding:10px 0;margin-bottom:12px}body[data-reading-region=china] .timeline{padding:5px 0 10px;gap:7px 12px}

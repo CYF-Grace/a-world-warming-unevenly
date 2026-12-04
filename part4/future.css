@@ -35,7 +35,7 @@
 }
 .future-edition :is(label, summary) { font-size: .82rem; font-weight: 600; }
 .future-edition select, .future-edition button {
-  border: 1px solid #b8bcb6; background: #fff; color: #242724; font: inherit;
+  border: 1px solid #68716b; background: #fff; color: #242724; font: inherit;
   font-size: .79rem; min-height: 30px; border-radius: 2px; padding: .23rem .38rem; max-width: 100%;
 }
 .future-edition .future-year { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3rem .55rem; margin-right: auto; }
@@ -113,7 +113,11 @@
 .future-edition .city-bubble:is(:hover,:focus-visible,[aria-pressed=true]) circle { stroke: #222; stroke-width: 2px; }
 .future-edition .city-axis-label, .future-edition .population-guide text { font-size: 11px; fill: var(--future-muted); }
 .future-edition .population-guide circle { fill: #ddd6c9; stroke: #69665e; stroke-width: .65px; }
-.future-edition #city-key { display: grid; grid-template-columns: repeat(2,1fr); list-style: none; margin: 0; padding: 0; gap: 3px 10px; font-size: .73rem; }
+.future-edition #city-key {
+  display: grid; grid-template-columns: repeat(2, 1fr); width: fit-content; list-style: none;
+  margin: 0; padding: .22rem .42rem; gap: 3px 10px; font-size: .73rem;
+  border: 1px solid #7d877e; border-radius: 3px;
+}
 .future-edition #city-key i { display: inline-block; width: .65rem; height: 3px; background: currentColor; margin-right: .2rem; }
 .future-edition #city-key .active { font-weight: 750; }
 .future-edition .methods-panel { max-width: 78ch; padding-top: .7rem; margin: 2.25rem 0 0; border-top: 1px solid var(--future-rule); }

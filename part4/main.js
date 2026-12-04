@@ -230,6 +230,9 @@ function renderLegend(domain, color, difference) {
   legend.selectAll('rect').data(d3.range(80)).join('rect')
     .attr('x', d => 110 + d * 8.5).attr('y', 2).attr('width', 8.6).attr('height', 12)
     .attr('fill', d => color(low + (high - low) * d / 79));
+  legend.append('rect')
+    .attr('x', 110).attr('y', 2).attr('width', 680).attr('height', 12)
+    .attr('fill', 'none').attr('stroke', '#68716b').attr('vector-effect', 'non-scaling-stroke');
   legend.append('g').attr('class', 'axis').attr('transform', 'translate(0,14)')
     .call(d3.axisBottom(x).ticks(5).tickFormat(value => fmt(value, false)));
   const [negative, positive] = signLabels(difference);

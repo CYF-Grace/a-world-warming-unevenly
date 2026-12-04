@@ -15,7 +15,7 @@ body { margin: 0; color: var(--ink); background: var(--paper); }
 [hidden] { display: none !important; }
 a { color: #2b635b; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 button, select, input { font: inherit; }
-button, select { color: var(--ink); background: var(--panel); border: 1px solid #b4c1b2; border-radius: 3px; }
+button, select { color: var(--ink); background: var(--panel); border: 1px solid #65756b; border-radius: 3px; }
 button { cursor: pointer; font-size: .875rem; font-weight: 650; padding: .38rem .58rem; }
 button:hover { border-color: var(--green); }
 button[aria-pressed=true] { background: var(--deep); color: #fffef4; border-color: var(--deep); }
@@ -44,7 +44,7 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 .section-heading { margin-bottom: 1.05rem; }
 .section-heading h2 { font: 700 clamp(2rem, 3.6vw, 3.3rem)/1.04 Georgia, serif; }
 .section-heading p { color: var(--muted); max-width: 76ch; margin-top: .55rem; }
-.instrument { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; min-width: 0; }
+.instrument { min-width: 0; }
 .toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem;
   padding: .7rem .85rem; border-bottom: 1px solid var(--line); font-size: .88rem;
@@ -57,7 +57,7 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 .leaf-map, .field-figure { min-width: 0; padding: .4rem .6rem .8rem; }
 .leaf-map figcaption, .field-figure figcaption { min-height: 2.05rem; padding: .34rem .5rem 0; }
 .greening-explanation, .metric-detail {
-  display: grid; align-content: start; gap: .62rem; border-left: 1px solid var(--line);
+  display: grid; align-content: start; gap: .62rem;
   padding: .82rem .9rem; min-width: 0;
 }
 .greening-totals {
@@ -112,7 +112,10 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 .field-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .metric-detail #metric-copy { color: var(--muted); font-size: .94rem; }
 .metric-detail #metric-value { color: var(--rust); }
-.line-key { display: flex; flex-wrap: wrap; gap: .25rem .7rem; color: var(--muted); font-size: .77rem; }
+.line-key {
+  display: flex; flex-wrap: wrap; width: fit-content; gap: .25rem .7rem; padding: .25rem .45rem;
+  border: 1px solid #7d877e; border-radius: 3px; color: var(--muted); font-size: .77rem;
+}
 .line-key span { display: inline-flex; align-items: center; gap: .3rem; }
 .line-key span::before { content: ''; width: 1rem; border-top: 3px solid currentColor; }
 .line-key span + span::before { border-top-width: 1px; opacity: .42; }
@@ -153,7 +156,7 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 .mini-landmark text { font-size: 9.75px; }
 .city circle, .mini-landmark circle, .stress-landmarks circle { fill: #44564b; stroke: #fffdf5; stroke-width: .75; }
 .carbon-dot { fill: #181c1a; fill-opacity: .65; stroke: #fffdf7; stroke-opacity: .41; stroke-width: .65; }
-.chart-key > rect:first-child { fill: #fffcf4; fill-opacity: .96; stroke: #c9d4c6; }
+.chart-key > rect:first-child { fill: var(--paper); fill-opacity: .96; stroke: #7d877e; }
 .chart-key text { fill: #34473d; }
 .key-title { font-size: 14px; font-weight: 800; }
 .key-label { font-size: 11px; font-weight: 700; }
@@ -213,8 +216,7 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
 .scene-target:is(:hover,:focus-visible,[aria-pressed=true]) > .mark-hit { fill: #faf4df; opacity: .45; }
 .scene-target[data-scene-key=soil] > .mark-hit { fill: transparent; }
 .river-species .habitat-species { pointer-events: auto; cursor: pointer; }
-.photo-briefs article { padding: 0 0 .55rem; overflow: hidden; }
+.photo-briefs article { padding: 0 0 .55rem; border: 0; border-radius: 0; background: transparent; }
 .photo-briefs img { display: block; width: 100%; aspect-ratio: 1.7; object-fit: cover; background: #e6e2d7; }
 .photo-briefs article:nth-child(2) img { object-position: center 56%; }
-.photo-briefs h3, .photo-briefs p { margin-inline: .8rem; }
 .photo-briefs h3 { margin-top: .55rem; font-size: 1.1rem; }
