@@ -8,8 +8,8 @@
 
   <title>Different Emissions, Shared Warming</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="./chart.js" defer></script>
+  <script src="../../part4/d3.min.js"></script>
+  <script type="module" src="./chart.js"></script>
 
   <style>
     * { box-sizing: border-box; }
@@ -83,9 +83,9 @@
       line-height: 1.6;
     }
 
-    #chart { position: relative; }
+    #warming-chart { position: relative; }
 
-    #chart svg {
+    #warming-chart svg {
       width: 100%;
       height: auto;
       display: block;
@@ -139,7 +139,7 @@
       margin-top: 18px;
     }
 
-    #status {
+    #warming-status {
       color: #93c5fd;
       margin-top: 14px;
     }
@@ -209,7 +209,7 @@
     border-left-color: #8057be;
     }
 
-    #status {
+    #warming-status {
     color: #35678e;
     }
 
@@ -297,7 +297,7 @@
     margin: 5px 0;
   }
 
-  #chart svg {
+  #warming-chart svg {
     max-width: 960px;
     margin: 0 auto;
   }
@@ -315,7 +315,7 @@
     line-height: 1.5;
   }
 
-  #status {
+  #warming-status {
     font-size: 12px;
     margin-top: 8px;
   }
@@ -362,14 +362,14 @@
 
       <p id="metric-description"></p>
 
-      <div id="chart">
+      <div id="warming-chart">
         <div class="tooltip"></div>
       </div>
 
       <div id="insight"></div>
     </div>
 
-    <div id="status">Loading datasets...</div>
+    <div id="warming-status">Loading datasets...</div>
 
     <p class="note">
       Sources: Our World in Data, Global Carbon Budget,

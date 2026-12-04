@@ -1,5 +1,4 @@
-const dataURL =
-  "https://ourworldindata.org/grapher/consumption-co2-per-capita.csv?v=1&csvType=full&useColumnShortNames=false";
+const dataURL = new URL("../../assets/consumption-co2-per-capita.csv", import.meta.url);
 ;
 
 const selectedCountries = [
@@ -58,12 +57,12 @@ async function init() {
     left: 160
   };
 
-  const svg = d3.select("#chart")
+  const svg = d3.select("#per-person-chart")
     .append("svg")
     .attr("viewBox", `0 0 ${width} ${height}`)
     .style("max-width", "100%");
 
-  const tooltip = d3.select("#chart")
+  const tooltip = d3.select("#per-person-chart")
     .append("div")
     .attr("class", "tooltip");
 
@@ -193,7 +192,7 @@ async function init() {
           );
       })
       .on("mousemove", event => {
-        const rect = document.querySelector("#chart")
+        const rect = document.querySelector("#per-person-chart")
           .getBoundingClientRect();
 
         tooltip
@@ -249,7 +248,7 @@ async function init() {
 // Connect slider and playback controls
 const slider = d3.select("#year-slider");
 const yearLabel = d3.select("#year-value");
-const playButton = d3.select("#play-button");
+const playButton = d3.select("#per-person-play");
 
 const minYear = +slider.attr("min");
 const maxYear = +slider.attr("max");

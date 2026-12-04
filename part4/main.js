@@ -1,9 +1,9 @@
 import { setupCityClimate } from './city-climate.js?v=2';
-import { readLifetimeYear } from './lifetime-year.js';
 import { loadClimateImpacts, setupClimateImpacts } from './climate-impacts.js';
 
 const d3=window.d3;
-const regional=d3.select('body').attr('data-page')==='regions';
+const root = d3.select(document.querySelector('[data-outlook]') ?? document.body);
+const regional = root.attr('data-page') === 'regions';
 const t = (chinese, english) => regional ? chinese : english;
 const scenarios=[{id:'ssp585',label:t('很高排放的未来', 'Very high emissions'),code:'SSP5-8.5',color:'#b64035'},{id:'ssp370',label:t('高排放的未来', 'High emissions'),code:'SSP3-7.0',color:'#c56d37'},{id:'ssp245',label:t('中等排放的未来', 'Intermediate emissions'),code:'SSP2-4.5',color:'#a1893a'},{id:'ssp126',label:t('低排放的未来', 'Low emissions'),code:'SSP1-2.6',color:'#087e83'}];
 const stories=[
@@ -40,17 +40,17 @@ let cityClimate;
 let climateImpacts;
 let current = 'ssp585';
 let selected = 'california';
-const lifetime = regional ? null : readLifetimeYear(window.location.search);
-let year = lifetime?.year ?? 2070;
+let year = 2070;
+let cityScenario;
 let indicator = 'temperature';
 let activeGrid = null;
 let cellNodes = null;
 let displayValues = [];
 const scales = new Map();
 
-const map = d3.select('#map');
-const legend = d3.select('#legend');
-const gap = d3.select('#gap');
+const map = root.select(regional ? '#map' : '#projection-map');
+const legend = root.select(regional ? '#legend' : '#projection-legend');
+const gap = root.select('#gap');
 const projection = d3.geoNaturalEarth1().fitExtent([[10, 8], [890, 468]], {type: 'Sphere'});
 const path = d3.geoPath(projection);
 const sphere = {type: 'Sphere'};
@@ -72,7 +72,7 @@ let hasBoundaries = false;
 
 const valid = Number.isFinite;
 const currentIndicator = () => indicators[indicator];
-const differenceMode = () => d3.select('#mode').property('value') === 'avoided';
+const differenceMode = () => root.select('#mode').property('value') === 'avoided';
 
 function frame(id, displayYear = year) {
   const run = dataset?.scenarios[id];
@@ -181,7 +181,7 @@ function useGrid(id) {
     .attr('d', d => path(d.shape)).attr('fill', 'transparent')
     .on('pointermove', (event, cell) => {
       const value = displayValues[cell.index];
-      d3.select('#tooltip')
+      root.select(regional ? '#tooltip' : '#projection-tooltip')
         .style('display', 'block')
         .style('left', `${Math.max(0, Math.min(event.clientX + 12, innerWidth - 240))}px`)
         .style('top', `${Math.min(event.clientY + 12, innerHeight - 50)}px`)
@@ -191,21 +191,21 @@ function useGrid(id) {
 }
 
 function hideTooltip() {
-  d3.select('#tooltip').style('display', 'none');
+  root.select(regional ? '#tooltip' : '#projection-tooltip').style('display', 'none');
 }
 
 function selectRegion(id) {
   selected = id;
   markers.selectAll('.marker').classed('active', d => d.id === id);
-  d3.selectAll('#region-buttons button').classed('active', d => d.id === id).attr('aria-pressed', d => d.id === id);
+  root.selectAll('#region-buttons button').classed('active', d => d.id === id).attr('aria-pressed', d => d.id === id);
   renderStory();
 }
 
-d3.select('#region-year').on('input', event => { year = Number(event.target.value); render(); });
-d3.select('#scenario-select').on('change', event => { current = event.target.value; render(); });
-d3.select('#indicator').on('change', event => { indicator = event.target.value; render(); });
-d3.select('#mode').on('change', render);
-d3.select('#region-buttons').selectAll('button').data(stories).join('button')
+root.select('#region-year').on('input', event => { year = Number(event.target.value); render(); });
+root.select('#scenario-select').on('change', event => { current = event.target.value; render(); });
+root.select('#indicator').on('change', event => { indicator = event.target.value; render(); });
+root.select('#mode').on('change', render);
+root.select('#region-buttons').selectAll('button').data(stories).join('button')
   .text(d => d.name).on('click', (_, d) => selectRegion(d.id));
 const pins = (regional ? stories : []).flatMap(story => story.points.map((point, i) => ({
   ...story, point, label: story.id === 'southeast' ? (i ? '菲律宾' : '越南') : story.name,
@@ -242,7 +242,7 @@ function renderStory() {
   const story = stories.find(value => value.id === selected);
   const value = metric(frame(current))?.stories?.[selected];
   const high = metric(frame('ssp585'))?.stories?.[selected];
-  const card = d3.select('#region-story');
+  const card = root.select('#region-story');
   card.selectAll('*').remove();
   card.append('h3').text(story.name);
   card.append('p').attr('class', 'numbers').text(valid(value)
@@ -257,24 +257,33 @@ function renderGap() {
   const reference = metric(frame('ssp585'));
   const rows = macro.map(r => ({...r, value: record?.regions?.[r.id], high: reference?.regions?.[r.id]}))
     .filter(r => valid(r.value) && valid(r.high));
-  d3.select('#gap-heading').text(t(`各地区的${currentIndicator().name}变化`, `${currentIndicator().name} change by region`));
-  const summary = d3.select('#gap-summary');
+  root.select('#gap-heading').text(t(`各地区的${currentIndicator().name}变化`, `${currentIndicator().name} by region`));
+  const summary = root.select('#gap-summary');
   if (!rows.length) {
     summary.text(t('没有可比较的区域数据。', 'No comparable regional data.'));
     return;
   }
-  const x = d3.scaleLinear().domain(axisDomain(indicator)).range([145, 375]);
-  const y = d3.scalePoint().domain(rows.map(r => r.id)).range([20, 345]);
-  gap.append('g').attr('class', 'axis').attr('transform', 'translate(0,370)')
+  const x = d3.scaleLinear().domain(axisDomain(indicator)).range(regional ? [145, 375] : [141, 350]);
+  const axisY = regional ? 370 : 330;
+  const y = d3.scalePoint().domain(rows.map(r => r.id)).range([19, axisY - 25]);
+  gap.append('g').attr('class', 'axis').attr('transform', `translate(0,${axisY})`)
     .call(d3.axisBottom(x).ticks(4).tickFormat(v => fmt(v, false)));
-  gap.append('line').attr('class', 'zero-line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 4).attr('y2', 356);
+  gap.append('line').attr('class', 'zero-line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 4).attr('y2', axisY - 9);
   const row = gap.selectAll('.row').data(rows).join('g').attr('class', 'row')
     .attr('transform', d => `translate(0,${y(d.id)})`);
   row.append('text').attr('x', 133).attr('y', 4).attr('text-anchor', 'end').text(d => d.name);
+  if (!regional && indicator === 'temperature') {
+    row.append('text').attr('x', 407).attr('y', 4).attr('text-anchor', 'end').attr('class', 'gap-avoided')
+      .text(d => fmt(d.high - d.value, false));
+  }
   row.append('line').attr('x1', d => x(d.value)).attr('x2', d => x(d.high)).attr('stroke', '#acc7c0').attr('stroke-width', 3);
   row.append('circle').attr('cx', d => x(d.high)).attr('r', 5).attr('fill', 'none').attr('stroke', '#758382').attr('stroke-width', 2);
   row.append('circle').attr('cx', d => x(d.value)).attr('r', 4).attr('fill', scenarios.find(s => s.id === current).color);
   row.append('title').text(d => t(`${d.name}：当前 ${fmt(d.value)}，SSP5-8.5 ${fmt(d.high)}`, `${d.name} · Selected ${fmt(d.value)} · SSP5-8.5 ${fmt(d.high)}`));
+  if (!regional && indicator === 'temperature') {
+    summary.text('Values at right show warming avoided compared with SSP5-8.5.');
+    return;
+  }
   const spread = d3.max(rows, r => r.value) - d3.min(rows, r => r.value);
   summary.text(rows.length > 1 ? t(`地区最大差距 ${fmt(spread, false)}`, `Difference between the highest and lowest regional values: ${fmt(spread, false)}`) : t('只有一个地区有有效数据。', 'One region has valid data.'));
 }
@@ -290,20 +299,20 @@ function render() {
 
   if (dataset) useGrid(gridId);
   hideTooltip();
-  d3.select('#year').text(year);
-  d3.select('#scenario-code').text(scenario.code);
-  d3.select('#scenario-title').text(scenario.label);
+  root.select('#year').text(year);
+  root.select('#scenario-code').text(scenario.code);
+  root.select('#scenario-title').text(scenario.label);
   const englishMetric = indicator === 'temperature'
     ? (difference ? 'Global mean warming avoided' : 'Global mean temperature change')
     : difference && config.spatialLabel ? 'Land mean difference from SSP5-8.5'
       : config.spatialLabel ? 'Land mean soil moisture change' : 'Range across selected ocean regions';
-  d3.select('#metric-label').text(!regional ? englishMetric : config.spatialLabel
+  root.select('#metric-label').text(!regional ? englishMetric : config.spatialLabel
     ? `${config.spatialLabel}平均${config.name}${difference ? (indicator === 'temperature' ? '少升温量' : '相对 SSP5-8.5 的差值') : '变化'}`
     : '各海区平均变化的最大差距');
   const headline = config.spatialLabel
     ? (difference ? compare(selectedMetric?.global, high?.global) : selectedMetric?.global)
     : regionSpread(selectedMetric?.regions);
-  d3.select('#global-value').text(fmt(headline, Boolean(config.spatialLabel)));
+  root.select('#global-value').text(fmt(headline, Boolean(config.spatialLabel)));
 
   displayValues = mapValues(record, indicator, difference);
   const warmMap = !regional && indicator === 'temperature' && !difference;
@@ -315,12 +324,12 @@ function render() {
   const clip = indicator === 'soil' ? 'land' : indicator === 'seaLevel' ? 'ocean' : null;
   cells.attr('mask', hasBoundaries && clip ? `url(#mask-${clip})` : null);
   if (cellNodes) {
-    cellNodes.interrupt().transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350)
+    cellNodes.interrupt().transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 110)
       .attr('fill', d => valid(displayValues[d.index]) ? color(displayValues[d.index]) : 'transparent')
       .attr('pointer-events', d => valid(displayValues[d.index]) ? 'visiblePainted' : 'none');
   }
   map.attr('aria-label', t(`${config.name}变化地图`, `World map of ${config.name.toLowerCase()} change`));
-  d3.select('#baseline').text(dataset && selectedMetric
+  root.select('#baseline').text(dataset && selectedMetric
     ? !regional
       ? (difference ? (indicator === 'temperature' ? 'SSP5-8.5 minus the selected pathway.' : 'Selected pathway minus SSP5-8.5.')
         : 'Relative to the shared 2015–2034 baseline.') + ' Centered 10-year average. Values outside the fixed scale use the end colors.'
@@ -329,28 +338,31 @@ function render() {
   renderLegend(domain, color, difference);
   renderGap();
   renderStory();
-  cityClimate?.update(scenario, year);
+  cityClimate?.update(scenarios.find(item => item.id === (cityScenario ?? current)), year);
   climateImpacts?.update(scenario, year);
   if (!regional) {
-    d3.selectAll('.pathway-progress li')
+    root.selectAll('.pathway-progress li')
       .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });
-    d3.selectAll('.step').classed('is-active', function () { return this.dataset.scenario === current; })
+    root.selectAll('.step').classed('is-active', function () { return this.dataset.scenario === current; })
       .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });
   }
 }
 
 if (!regional) {
-  d3.select('#age-label').text(lifetime.age);
-  d3.select('#year').text(lifetime.year);
-  const query = new URLSearchParams({ birth: lifetime.birth, age: lifetime.age });
-  d3.select('#edit-age').attr('href', `index.html?${query}`);
-
-  const sections = d3.selectAll('.pathway-rail [data-scenario]').nodes();
-  const wide = matchMedia('(min-width: 1080px)');
-  const cityDetail = d3.select('#city-detail');
-  const setCityDetail = () => cityDetail.property('open', wide.matches);
-  setCityDetail();
-  wide.addEventListener('change', setCityDetail);
+  const sections = root.selectAll('.pathway-rail [data-scenario]').nodes();
+  const switchCityPathway = root.select('#city-pathway');
+  const narrow = matchMedia('(max-width: 620px), (max-height: 560px)');
+  const setComparison = () => root.select('#regional-comparison').property('open', !narrow.matches);
+  setComparison();
+  narrow.addEventListener('change', setComparison);
+  root.select('#projection-year').on('input', event => {
+    year = Number(event.target.value);
+    render();
+  });
+  switchCityPathway.on('change', event => {
+    cityScenario = event.target.value;
+    cityClimate?.update(scenarios.find(item => item.id === cityScenario), year);
+  });
 
   let queued = false;
   function chooseStep() {
@@ -360,6 +372,7 @@ if (!regional) {
     const next = sections[active].dataset.scenario;
     if (next !== current) {
       current = next;
+      if (!cityScenario) switchCityPathway.property('value', current);
       render();
     }
   }
@@ -396,19 +409,19 @@ function loadData(data) {
   dataset = data;
   activeGrid = null;
   scales.clear();
-  d3.select('#indicator').selectAll('option').property('disabled', function () {
+  root.select('#indicator').selectAll('option').property('disabled', function () {
     const key = this.value;
     return key !== 'temperature' && !Object.values(data.scenarios)
       .some(run => run.frames.some(record => record.indicators?.[key]));
   });
-  d3.select('#status').text(regional ? `已载入 ${data.source || 'CESM2'}。` : '');
+  root.select(regional ? '#status' : '#projection-status').text(regional ? `已载入 ${data.source || 'CESM2'}。` : '');
 }
 
-const climateRequest = d3.json('climate.json').catch(error => ({ loadError: error }));
-const citiesRequest = regional ? null : d3.json('cities.json').catch(error => ({ loadError: error }));
+const climateRequest = d3.json(new URL('climate.json', import.meta.url)).catch(error => ({ loadError: error }));
+const citiesRequest = regional ? null : d3.json(new URL('cities.json', import.meta.url)).catch(error => ({ loadError: error }));
 const impactsRequest = regional ? null : loadClimateImpacts(d3);
 try {
-  const world = await d3.json('world.geojson');
+  const world = await d3.json(new URL('world.geojson', import.meta.url));
   countries.selectAll('path').data(world.features).join('path').attr('class', 'country').attr('d', path);
   shores.selectAll('path').data(world.features).join('path').attr('d', path);
   landMask.selectAll('path').data(world.features).join('path').attr('d', path).attr('fill', 'white');
@@ -422,7 +435,7 @@ try {
   if (climate.loadError) throw climate.loadError;
   loadData(climate);
 } catch (error) {
-  d3.select('#status').text(t(`无法读取 climate.json。请运行 python build_json.py --only climate。 ${error.message}`,
+  root.select(regional ? '#status' : '#projection-status').text(t(`无法读取 climate.json。请运行 python build_json.py --only climate。 ${error.message}`,
     'Could not load climate.json. Run python build_json.py --only climate.'));
 
 }
@@ -432,8 +445,8 @@ if (regional) {
 } else {
   const catalog = await citiesRequest;
   const sanDiego = catalog.cities?.find(city => city.id === 'san-diego');
-  if (dataset && catalog.cities?.length) cityClimate = setupCityClimate(d3, dataset, catalog, scenarios);
-  else d3.select('#city-status').text('City projections will appear once the climate data and city catalog are available.');
+  if (dataset && catalog.cities?.length) cityClimate = setupCityClimate(d3, root, dataset, catalog, scenarios);
+  else root.select('#city-status').text('City projections will appear once the climate data and city catalog are available.');
   const location = sanDiego ? [sanDiego.lon, sanDiego.lat] : [-117.15, 32.72];
   const cityPin = markers.append('g').attr('class', 'san-diego')
     .attr('transform', `translate(${projection(location)})`);
@@ -442,9 +455,8 @@ if (regional) {
   cityPin.append('text').attr('x', 12).attr('y', -8).text('San Diego');
   if (cityClimate) {
     function openSanDiego() {
-      d3.select('#city-detail').property('open', true);
       cityClimate.pickCity('san-diego');
-      const picker = document.getElementById('city-select');
+      const picker = root.select('#city-select').node();
       picker.focus({ preventScroll: true });
       picker.scrollIntoView({ behavior: 'instant', block: 'nearest' });
     }
@@ -457,6 +469,6 @@ if (regional) {
       });
   }
   render();
-  climateImpacts = setupClimateImpacts(d3, await impactsRequest, impactLayer, projection, path, scenarios);
+  climateImpacts = setupClimateImpacts(d3, root, await impactsRequest, impactLayer, projection, path, scenarios);
   climateImpacts.update(scenarios.find(scenario => scenario.id === current), year);
 }

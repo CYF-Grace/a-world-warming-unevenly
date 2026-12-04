@@ -1,39 +1,21 @@
 # A World Warming Unevenly · Team 404
 
-## Project structure and responsibilities
+Serve the repository root over HTTP, then open `index.html`. GitHub Pages can serve the project as a static site. For local development, run `python -m http.server 8000` in this directory.
 
 | Section | Entry point | Content and responsibility |
 |---|---|---|
-| Main navigation | `index.html` | Four-part navigation, maintained by Yifei |
-| Part 1 | `part1/index.html` | Bill: CO₂ emissions inequality |
-| Part 2 | `part2/index.html` | Bill: industrial emissions in `industry/`; emissions and warming in `warming/` |
-| Part 3 | `part3/index.html` | Yifei: hexagonal world map, Brazil, California, and India; Mianzhi: China in `part3/china/` |
-| Part 4 | `part4/index.html` | Mianzhi: not yet completed; currently a placeholder |
+| Main story | `index.html` | Yifei’s project entry point. The first two chapters and the region selector appear in a continuous reading sequence. |
+| Part 1 | `index.html#part1` | Bill’s income-group and country comparisons. The underlying charts also have standalone pages under `part1/`. |
+| Part 2 | `index.html#part2` | Bill’s industrial emissions map and emissions/warming comparison. The underlying charts also have standalone pages under `part2/`. |
+| Part 3 | `index.html#part3` | Yifei’s hexagonal selector and Brazil, California, and India stories. Mianzhi’s Yangtze story is under `part3/china/`. Southeast Asia is a preview. |
+| Part 4 | Bottom of each Part 3 page, or `part4/index.html` | Mianzhi’s global scenarios. All regional stories mount the shared `part4/experience.html` with the same starting year and pathway. |
 
-## China section
+The page loads the interactive figures as the reader approaches them. The home charts use snapshots of the same Our World in Data datasets for consumption-based CO₂ per person, national annual CO₂ emissions, and temperature anomalies. The files under `assets/` retain the selected countries and original years. `assets/climate-trace-2024.json` contains the existing 2024 Climate TRACE queries for 150 power and 150 manufacturing sources (CC BY 4.0). Chart notes link the charts to their data sources. The illustrative particles show emissions entering and moving through the air.
 
-Mianzhi’s existing China-related files are grouped under `part3/china/`:
-
-- `index.html`: China section entry point.
-- `yangtze.html`: historical Yangtze-region chapter.
-- `regions.html`: scenario comparison page.
-- Supporting JavaScript, CSS, `world.geojson`, D3, and both data-export scripts are kept in the same directory.
-
-Place the generated `yangtze.json` and `climate.json` files in this directory as well. Missing data should remain explicitly identified; do not substitute fabricated values.
-
-Do not commit large raw NPZ files.
-
-The China section belongs to Part 3. Part 4 is a separate section assigned to Mianzhi and has not yet been completed.
+The bundles under `part3/` and `part4/` contain the data used by the regional stories and the global projections. Keep large raw NPZ files outside the repository.
 
 ## Team workflow
 
-- Edit files within your assigned directories.
-- Coordinate changes to shared entry points through pull requests.
-- Yifei maintains the root `index.html`; do not overwrite it with an individual section’s homepage.
-- Sync with `main` before starting work, create a working branch, and submit a pull request when ready.
-- Independent iframe documents isolate scripts and styles at runtime. Directory ownership and code review are still needed to prevent files from being overwritten in Git.
-- Preview the site using Live Server or GitHub Pages rather than opening HTML files directly.
-
-Bill’s figures have been moved from the former `part 1 and 2/` directory into their respective part folders. The old directory is no longer used.
-
-`.DS_Store` is macOS directory metadata, not project content, and is excluded through `.gitignore`.
+- Coordinate shared entry-point changes through a pull request.
+- Keep each chart’s documentation and data together with its section.
+- Preview through GitHub Pages or a local HTTP server.

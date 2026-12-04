@@ -1,0 +1,166 @@
+  <section id="experience" aria-label="Climate pathways">
+    <div class="pathway-stage">
+      <div class="pathway-rail" aria-hidden="true">
+        <div id="path-ssp585" data-scenario="ssp585"></div>
+        <div id="path-ssp370" data-scenario="ssp370"></div>
+        <div id="path-ssp245" data-scenario="ssp245"></div>
+        <div id="path-ssp126" data-scenario="ssp126"></div>
+      </div>
+      <div class="pathway-layout">
+        <div class="controls">
+          <label for="projection-year" class="future-year">Year <output id="year" for="projection-year">2070</output>
+            <input type="range" id="projection-year" min="2015" max="2100" step="1" value="2070">
+          </label>
+          <label>Map layer <select id="indicator">
+            <option value="temperature">Air temperature</option>
+            <option value="seaLevel">Dynamic sea level</option>
+            <option value="soil">Surface soil moisture</option>
+          </select></label>
+          <label>Compare with <select id="mode">
+            <option value="warming">2015–2034 baseline</option>
+            <option value="avoided">Highest emissions · SSP5-8.5</option>
+          </select></label>
+        </div>
+        <div class="pathway-progress">
+          <p>Scroll to compare pathways</p>
+          <ol aria-label="Emissions pathway progress">
+            <li data-scenario="ssp585" aria-current="step">SSP5-8.5</li>
+            <li data-scenario="ssp370">SSP3-7.0</li>
+            <li data-scenario="ssp245">SSP2-4.5</li>
+            <li data-scenario="ssp126">SSP1-2.6</li>
+          </ol>
+        </div>
+        <section class="map-panel world-card" aria-labelledby="scenario-title">
+          <div class="figure-head">
+            <div><p class="eyebrow" id="scenario-code">SSP5-8.5</p><h3 id="scenario-title" aria-live="polite">Very high emissions</h3></div>
+            <div class="metric"><strong id="global-value">—</strong><span id="metric-label">Global mean warming</span></div>
+          </div>
+          <svg id="projection-map" viewBox="0 0 900 480" role="group" aria-label="World map of future climate change"></svg>
+          <svg id="projection-legend" viewBox="0 0 900 52" role="img" aria-label="Color scale for the world map"></svg>
+          <p class="caption" id="baseline"></p>
+          <p id="projection-status" class="caption" role="status">Loading climate projections…</p>
+          <details class="future-impacts">
+            <summary>Local impacts and map overlays</summary>
+          <div class="impact-tools">
+            <label><span>Outlines</span> <select id="impact-filter" aria-label="Climate impact outlines">
+              <option value="all">Coasts and wet months</option>
+              <option value="coastal">Coasts</option>
+              <option value="rain">Wettest months</option>
+              <option value="off" selected>Hide map overlays</option>
+            </select></label>
+            <label class="impact-shortcut"><select id="impact-location" aria-label="Open a local climate projection">
+              <option value="">Open a local chart</option>
+            </select></label>
+          </div>
+          <p class="caption impact-hint" id="impact-hint" role="status"></p>
+          </details>
+        </section>
+        <details class="region-comparison" id="regional-comparison" open>
+            <summary><h3 id="gap-heading">Regional temperature changes</h3></summary>
+    <p class="caption">Open circles show the highest-emissions pathway. Filled circles show the selected pathway.</p>
+    <svg id="gap" viewBox="0 0 410 360" role="img" aria-label="Regional comparison for the selected indicator"></svg>
+    <p id="gap-summary"></p>
+        </details>
+        <div id="steps" aria-label="Environmental effects by pathway">
+          <article class="step is-active" data-scenario="ssp585" aria-current="step">
+            <div class="pathway-copy">
+              <p class="eyebrow">SSP5-8.5 · Very high emissions</p>
+              <h4>Heat keeps building</h4>
+              <ul>
+                <li><strong>Heat.</strong> Very hot days become more common, increasing demand for cooling.</li>
+                <li><strong>Land.</strong> More warming intensifies drying in susceptible regions and increases stress on crops and ecosystems.</li>
+                <li><strong>Coasts.</strong> Higher sea levels make coastal flooding more likely.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="step" data-scenario="ssp370">
+            <div class="pathway-copy">
+              <p class="eyebrow">SSP3-7.0 · High emissions</p>
+              <h4>Extremes become harder to manage</h4>
+              <ul>
+                <li><strong>Heat.</strong> Substantial warming persists, especially over land.</li>
+                <li><strong>Water.</strong> Hotter conditions raise evaporative demand, adding pressure in places prone to drought.</li>
+                <li><strong>Rain.</strong> Heavy downpours become more intense across many regions.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="step" data-scenario="ssp245">
+            <div class="pathway-copy">
+              <p class="eyebrow">SSP2-4.5 · Intermediate emissions</p>
+              <h4>Less warming, with risks ahead</h4>
+              <ul>
+                <li><strong>Heat.</strong> Smaller increases in temperature reduce exposure to extreme heat compared with higher emissions.</li>
+                <li><strong>Land.</strong> Heat and rainfall shifts still affect water supplies and growing conditions.</li>
+                <li><strong>Coasts.</strong> Sea level continues to rise, keeping flood adaptation relevant.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="step" data-scenario="ssp126">
+            <div class="pathway-copy">
+              <p class="eyebrow">SSP1-2.6 · Low emissions</p>
+              <h4>Stronger cuts limit the heat</h4>
+              <ul>
+                <li><strong>Heat.</strong> The pathway limits long-term warming and reduces the severity of future heat extremes.</li>
+                <li><strong>Land.</strong> Less warming limits some drought and ecosystem risks, with changes still varying by place.</li>
+                <li><strong>Coasts.</strong> Sea level still responds to warming already locked into the ocean and ice sheets.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+
+        <section class="city-section" id="cities" aria-labelledby="cities-title">
+          <div class="city-heading">
+            <h3 id="cities-title">How cities warm</h3>
+            <p class="caption">Select a dot to see how the four pathways compare in that city.</p>
+          </div>
+          <label class="city-pathway">Emissions pathway <select id="city-pathway">
+            <option value="ssp585">SSP5-8.5 · Very high</option>
+            <option value="ssp370">SSP3-7.0 · High</option>
+            <option value="ssp245">SSP2-4.5 · Intermediate</option>
+            <option value="ssp126">SSP1-2.6 · Low</option>
+          </select></label>
+          <p id="city-status" class="caption" role="status">Loading city projections…</p>
+          <div class="city-layout" id="city-charts" hidden>
+            <div class="city-overview">
+              <p id="city-context" class="eyebrow"></p>
+              <div id="city-tooltip" class="city-tooltip" role="status" hidden></div>
+              <svg id="city-dots" aria-label="Cities arranged by projected warming and sized by estimated population"></svg>
+            </div>
+            <div class="city-detail" id="city-detail">
+              <h4>City temperature trends</h4>
+              <div class="city-detail-heading">
+                <select id="city-select" aria-label="Selected city"></select>
+                <p id="city-warming" aria-live="polite"></p>
+              </div>
+              <p id="city-population" class="caption"></p>
+              <svg id="city-lines" viewBox="0 0 340 180" role="img"></svg>
+              <ul id="city-key" aria-label="Temperature by pathway in the selected year"></ul>
+            </div>
+          </div>
+        </section>
+  <section class="methods-panel">
+    <details><summary>Data and methods</summary>
+      <p>The global maps, city charts, and regional comparisons use NCAR CESM2 ScenarioMIP (r1i1p1f1). Changes use the corresponding SSP5-8.5 grid cell’s 2015–2034 mean as a shared baseline. The projections use centered 10-year averages, with shorter windows near the ends of the series. Regional means use area-weighted grid cells inside representative latitude–longitude boxes. Coastal overlays use separate IPCC AR6 relative sea-level projections and their 1995–2014 baseline.</p>
+      <p>Air temperature covers land and ocean. Surface soil moisture uses land cells. Dynamic sea level (zos) shows regional sea surface height changes. A full estimate of coastal relative sea level also needs global ocean expansion, melting land ice, and vertical land motion.</p>
+      <p>Black dashed coastal outlines are around the Manila and San Diego tide-gauge locations once the selected median reaches 30 cm of rise, a comparison benchmark. They indicate a location rather than an inundation boundary. For rainfall, black dashed outlines trace land grid cells in the four study regions whose mean annual wettest-month total exceeds the matched 2015–2034 reference by at least 15%. The calculation uses CESM2 monthly precipitation and a centered 10-year mean, shortened at the ends. Local charts compare the same scale and benchmark across pathways.</p>
+      <p>City locations and fixed approximate metropolitan populations use Natural Earth’s <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/">Populated Places (POP_MAX)</a>. City warming represents the surrounding model grid cell. The model does not resolve neighborhood conditions or urban heat islands. The pathway notes draw on the <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">IPCC AR6 Working Group I Summary for Policymakers</a>.</p>
+    </details>
+  </section>
+<dialog id="impact-detail" aria-labelledby="impact-title">
+  <div class="impact-detail-head">
+    <h2 id="impact-title"></h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <p class="impact-window" id="impact-window"></p>
+  <ul class="impact-values" id="impact-values" aria-label="Compare all four pathways in the selected year"></ul>
+  <svg id="impact-chart" viewBox="0 0 680 300" role="img"></svg>
+  <p class="caption" id="impact-method"></p>
+  <a id="impact-source" target="_blank" rel="noopener noreferrer"></a>
+</dialog>
+<div id="projection-tooltip" role="status"></div>

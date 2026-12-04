@@ -658,7 +658,7 @@ d3.select("#replay")
 // ==========================================
 
 async function loadDetailedData() {
-  const raw = await d3.json("../sei-2022.json");
+  const raw = await d3.json(new URL("../sei-2022.json", import.meta.url));
 
   // Allow common API response structures
   const records = Array.isArray(raw)

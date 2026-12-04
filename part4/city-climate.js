@@ -1,4 +1,4 @@
-export function setupCityClimate(d3, dataset, catalog, scenarios) {
+export function setupCityClimate(d3, root, dataset, catalog, scenarios) {
   const grid = dataset.grids?.atmosphere ?? dataset;
   const closestLongitude = lon => d3.leastIndex(grid.lon, value => Math.abs(((value - lon + 540) % 360) - 180));
   const cities = catalog.cities.map(city => {
@@ -13,16 +13,16 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
   const values = cities.flatMap(city => city.series.flatMap(run => run.points.map(point => point.value))).filter(Number.isFinite);
   const limits = d3.scaleLinear().domain([Math.min(0, d3.min(values)), Math.max(1, d3.max(values))]).nice(6).domain();
   const heat = d3.scaleSequential([0, limits[1]], d3.interpolateYlOrRd).clamp(true);
-  const svg = d3.select('#city-dots');
+  const svg = root.select('#city-dots');
   const referenceLines = svg.append('g').attr('class', 'city-grid');
   const bubbles = svg.append('g');
   const bottomAxis = svg.append('g').attr('class', 'axis');
   const axisTitle = svg.append('text').attr('class', 'city-axis-label').attr('text-anchor', 'middle')
     .text('Air temperature change (°C)');
   const populationGuide = svg.append('g').attr('class', 'population-guide').attr('aria-hidden', 'true');
-  const lineChart = d3.select('#city-lines');
-  const tooltip = d3.select('#city-tooltip');
-  const select = d3.select('#city-select');
+  const lineChart = root.select('#city-lines');
+  const tooltip = root.select('#city-tooltip');
+  const select = root.select('#city-select');
   const formatTemp = value => Number.isFinite(value) ? d3.format('+.2f')(value) + ' °C' : 'No data';
   const formatPopulation = value => d3.format('.2~s')(value).replace('G', 'B').replace('k', 'K');
   const firstYear = d3.min(cities[0].series, run => run.points[0].year);
@@ -70,13 +70,13 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
   const yearGuide = lineChart.append('line').attr('class', 'zero-line').attr('y1', 18).attr('y2', 150);
   const lines = lineChart.append('g');
   const highlights = lineChart.append('g');
-  const keys = d3.select('#city-key').selectAll('li').data(scenarios).join('li');
+  const keys = root.select('#city-key').selectAll('li').data(scenarios).join('li');
   keys.append('i').style('color', s => s.color).attr('aria-hidden', 'true');
   keys.append('span');
 
   function drawLines() {
-    d3.select('#city-population').text('Estimated metro population · ' + d3.format(',d')(selected.population));
-    d3.select('#city-warming').text(activeYear + ' · ' + formatTemp(cityValue(selected)));
+    root.select('#city-population').text('Estimated metro population · ' + d3.format(',d')(selected.population));
+    root.select('#city-warming').text(activeYear + ' · ' + formatTemp(cityValue(selected)));
     lineChart.attr('aria-label', 'Projected temperature change in ' + selected.name + ' under four emissions pathways');
     yearGuide.attr('x1', xLine(activeYear)).attr('x2', xLine(activeYear));
     lines.selectAll('path').data(selected.series, run => run.id).join('path')
@@ -158,8 +158,8 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
       .text(point => point.city.name + ' · ' + formatTemp(point.value));
   }
 
-  d3.select('#city-status').text('');
-  d3.select('#city-charts').property('hidden', false);
+  root.select('#city-status').text('');
+  root.select('#city-charts').property('hidden', false);
   function resize() {
     const next = Math.max(200, Math.floor(svg.node().getBoundingClientRect().width));
     if (width === next) return;
@@ -176,7 +176,7 @@ export function setupCityClimate(d3, dataset, catalog, scenarios) {
       activeRun = scenario.id;
       activeYear = year;
       hideTooltip();
-      d3.select('#city-context').text(scenario.code + ' · ' + year + ' · ' + cities.length + ' cities');
+      root.select('#city-context').text(scenario.code + ' · ' + year + ' · ' + cities.length + ' cities');
       drawCityDots();
       drawLines();
     },

@@ -1,33 +1,16 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Choose an Age · One Atmosphere</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="lifetime.css">
-  <script src="d3.min.js"></script>
-  <script type="module" src="choose-age.js"></script>
-</head>
-<body data-page="age-selection">
-  <header class="lifetime-header"><a href="index.html">ONE ATMOSPHERE</a></header>
-  <main class="lifetime-main age-entry">
-    <div class="age-intro">
-      <h1>How much warmer could your world get?</h1>
-      <p class="lead">Choose an age to see four possible climates for the same year of your life.</p>
-    </div>
-    <form class="age-form" action="outlook.html" method="get">
-      <div class="age-field birth-field">
-        <label for="birth">Your birth year</label>
-        <input id="birth" name="birth" type="number" min="1920" max="2026" value="2004" required>
-      </div>
-      <div class="age-field">
-        <label for="age">Your age <output id="age-label" for="age">66</output></label>
-        <input id="age" name="age" type="range" min="11" max="96" value="66">
-      </div>
-      <p class="projection-year">Projection year <output id="year" for="birth age" aria-live="polite">2070</output></p>
-      <button id="begin" type="submit">Explore the pathways</button>
-    </form>
-  </main>
-</body>
-</html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The global outlook · A World Warming Unevenly</title>
+<link rel="stylesheet" href="../edition.css"><link rel="stylesheet" href="./future.css">
+<script type="module" src="./embed.js"></script></head>
+<body><header class="edition-masthead"><a href="../index.html">A World Warming Unevenly</a><span>DSC 106 · Team 404</span></header>
+<main><section id="part4" class="future-edition" data-outlook aria-labelledby="future-title">
+  <header class="edition-chapter-head future-intro">
+    <p class="edition-label">Part 4 · The global outlook</p>
+    <h2 id="future-title">What future are we choosing for Earth?</h2>
+    <p>Pull back from any one place. Four emissions pathways let us see how much warming the planet can avoid, and where the differences are felt.</p>
+  </header>
+  <div class="future-body"><p class="future-loading" role="status">Loading the global outlook…</p></div>
+  <footer class="edition-footer"><a href="../index.html#part3">Choose another regional story</a><a href="#part4">Back to the global outlook ↑</a></footer>
+</section></main></body></html>

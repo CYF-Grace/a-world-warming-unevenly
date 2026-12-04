@@ -6,8 +6,8 @@ const seaLevelBenchmark = 30;
 
 export async function loadClimateImpacts(d3) {
   const [rain, ...coastal] = await Promise.allSettled([
-    d3.json('wet-months.json'),
-    ...coastalSites.map(site => d3.json(site.file)),
+    d3.json(new URL('wet-months.json', import.meta.url)),
+    ...coastalSites.map(site => d3.json(new URL(site.file, import.meta.url))),
   ]);
   return {
     wet: rain.status === 'fulfilled' ? rain.value : null,
@@ -88,7 +88,7 @@ function rainGeometry(indices, grid, path) {
   };
 }
 
-export function setupClimateImpacts(d3, sources, layer, projection, path, scenarios) {
+export function setupClimateImpacts(d3, root, sources, layer, projection, path, scenarios) {
   const events = [
     ...sources.coastal.map(site => ({
       ...site, kind: 'coastal', label: `${site.label} · Coastal water`,
@@ -110,16 +110,16 @@ export function setupClimateImpacts(d3, sources, layer, projection, path, scenar
       })),
     })),
   ];
-  const filter = d3.select('#impact-filter');
-  const shortcut = d3.select('#impact-location');
-  const dialog = d3.select('#impact-detail');
+  const filter = root.select('#impact-filter');
+  const shortcut = root.select('#impact-location');
+  const dialog = root.select('#impact-detail');
   let activeScenario = scenarios[0];
   let year = 2070;
   let selected = null;
   const eventGroups = layer.selectAll('.impact-hotspot').data(events, event => event.id).join('g')
     .attr('class', 'impact-hotspot').attr('data-impact', event => event.id)
     .attr('data-kind', event => event.kind).attr('role', 'button').attr('tabindex', 0)
-    .on('pointerenter', () => d3.select('#tooltip').style('display', 'none'))
+    .on('pointerenter', () => root.select('#projection-tooltip').style('display', 'none'))
     .on('click', (_, event) => open(event))
     .on('keydown', (input, event) => {
       if (input.key === ' ' || input.key === 'Enter') {
@@ -154,9 +154,9 @@ export function setupClimateImpacts(d3, sources, layer, projection, path, scenar
       ? `${value} of study-region land outlined. Average wettest month: ${d3.format('.1f')(current.meanMm)} mm.`
       : current ? `${value} of relative sea-level rise${current.interpolated ? ' (interpolated)' : ''}.`
         : `The first tide-gauge projection is for ${points[0].year}.`;
-    d3.select('#impact-title').text(event.title);
-    d3.select('#impact-window').text(`${activeScenario.code} · ${when} · ${headline}`);
-    const listed = d3.select('#impact-values').selectAll('li').data(event.runs, run => run.id).join(enter => {
+    root.select('#impact-title').text(event.title);
+    root.select('#impact-window').text(`${activeScenario.code} · ${when} · ${headline}`);
+    const listed = root.select('#impact-values').selectAll('li').data(event.runs, run => run.id).join(enter => {
       const li = enter.append('li');
       li.append('span');
       li.append('strong');
@@ -164,13 +164,13 @@ export function setupClimateImpacts(d3, sources, layer, projection, path, scenar
     }).style('--scenario', run => run.color).classed('is-current', run => run.id === activeScenario.id);
     listed.select('span').text(run => run.code);
     listed.select('strong').text(run => format(event, pointAt(run.points, year)?.value));
-    d3.select('#impact-method').text(event.method);
-    d3.select('#impact-source').attr('href', event.source.href).text(event.source.label);
+    root.select('#impact-method').text(event.method);
+    root.select('#impact-source').attr('href', event.source.href).text(event.source.label);
     drawTrend(event, current);
   }
 
   function drawTrend(event, current) {
-    const chart = d3.select('#impact-chart').attr('aria-label', `${event.title}, four scenarios from ${event.runs[0].points[0].year} to 2100`);
+    const chart = root.select('#impact-chart').attr('aria-label', `${event.title}, four scenarios from ${event.runs[0].points[0].year} to 2100`);
     chart.selectAll('*').remove();
     const margin = { left: 52, right: 15, top: 22, bottom: 263 };
     const first = event.runs[0].points[0].year;
@@ -237,7 +237,7 @@ export function setupClimateImpacts(d3, sources, layer, projection, path, scenar
     });
     shortcut.selectAll('option[data-case]').data(events.filter(event => mode === 'off' || shown(event)), event => event.id).join('option')
       .attr('data-case', '').attr('value', event => event.id).text(event => event.label);
-    d3.select('#impact-hint').text(!events.length ? 'Local impact projections could not be loaded.'
+    root.select('#impact-hint').text(!events.length ? 'Local impact projections could not be loaded.'
       : mode === 'off' ? 'Map overlays hidden. Local charts are still available.'
         : outlined ? 'Black dashes mark benchmark exceedances. Select a region or dot to compare pathways.'
           : 'No locations cross the benchmark in this window. Select a dot to open its projection.');

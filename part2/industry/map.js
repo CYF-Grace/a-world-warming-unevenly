@@ -6,13 +6,8 @@
 const width = 1100;
 const height = 600;
 const YEAR = 2024;
-const SOURCES_PER_SECTOR = 150;
-
-const WORLD_URL =
-  "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
-
-const API_URL =
-  "https://api.climatetrace.org/v7/sources";
+const WORLD_URL = new URL("../../part4/world.geojson", import.meta.url);
+const FACILITY_URL = new URL("../../assets/climate-trace-2024.json", import.meta.url);
 
 // ==========================================
 // SVG AND MAP SETUP
@@ -41,8 +36,8 @@ svg.append("defs")
 svg.append("path")
   .datum({ type: "Sphere" })
   .attr("d", geoPath)
-  .attr("fill", "#fff3d4")
-  .attr("stroke", "#cbbb94");
+  .attr("fill", "#f8f8f5")
+  .attr("stroke", "#d9d9d6");
 
 const countryLayer = svg.append("g");
 
@@ -53,7 +48,7 @@ const sourceLayer = svg.append("g")
   .attr("clip-path", "url(#globe-clip)");
 
 const tooltip = d3.select(".tooltip");
-const statusText = d3.select("#status");
+const statusText = d3.select("#industry-status");
 
 // ==========================================
 // GLOBAL STATE
@@ -70,29 +65,7 @@ let lastElapsed = 0;
 // DATA LOADING
 // ==========================================
 
-async function fetchSources(sector) {
-  const url = new URL(API_URL);
-
-  url.searchParams.set("year", YEAR);
-  url.searchParams.set("gas", "co2");
-  url.searchParams.set("sectors", sector);
-  url.searchParams.set("limit", SOURCES_PER_SECTOR);
-  url.searchParams.set("offset", 0);
-
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(
-      `Climate TRACE API returned ${response.status}`
-    );
-  }
-
-  const rawData = await response.json();
-
-  if (!Array.isArray(rawData)) {
-    throw new Error("Unexpected API response format");
-  }
-
+function normalizeSources(rawData, sector) {
   return rawData
     .map(d => ({
       id: `${sector}-${d.id}`,
@@ -490,7 +463,7 @@ function updateMap() {
 d3.select("#sector-filter")
   .on("change", updateMap);
 
-d3.select("#play-button")
+d3.select("#industry-play")
   .on("click", function() {
     isPlaying = !isPlaying;
 
@@ -511,10 +484,7 @@ async function init() {
     // Load world boundaries
     const world = await d3.json(WORLD_URL);
 
-    const countries = topojson.feature(
-      world,
-      world.objects.countries
-    ).features;
+    const countries = world.features;
 
     countryLayer.selectAll(".country")
       .data(countries)
@@ -525,14 +495,11 @@ async function init() {
     statusText.text("Loading facility emissions...");
 
     // Load top-emitting sources from both sectors
-    const [power, manufacturing] = await Promise.all([
-      fetchSources("power"),
-      fetchSources("manufacturing")
-    ]);
+    const { power, manufacturing } = await d3.json(FACILITY_URL);
 
     allSources = [
-      ...power,
-      ...manufacturing
+      ...normalizeSources(power, "power"),
+      ...normalizeSources(manufacturing, "manufacturing")
     ];
 
     updateMap();

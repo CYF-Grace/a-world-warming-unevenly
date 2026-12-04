@@ -6,9 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Global Industrial CO₂ Emissions</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-  <script src="map.js" defer></script>
+  <script src="../../part4/d3.min.js"></script>
+  <script type="module" src="map.js"></script>
 
   <style>
     * {
@@ -125,7 +124,7 @@
       );
     }
 
-    #status {
+    #industry-status {
       margin-top: 14px;
       color: #9fc8df;
       font-size: 14px;
@@ -190,7 +189,7 @@
     color: #475569;
     }
 
-    #status {
+    #industry-status {
     color: #35678e;
     }
 
@@ -241,7 +240,7 @@
       color: #655e51;
     }
 
-    #status {
+    #industry-status {
       color: #60543d;
     }
 
@@ -275,14 +274,14 @@
         <option value="manufacturing">Manufacturing</option>
       </select>
 
-      <button id="play-button">Pause Animation</button>
+      <button id="industry-play">Pause Animation</button>
     </div>
 
     <div id="map">
       <div class="tooltip"></div>
     </div>
 
-    <div id="status">Loading emissions data...</div>
+    <div id="industry-status">Loading emissions data...</div>
 
     <div class="legend">
       <span>Lower emissions</span>

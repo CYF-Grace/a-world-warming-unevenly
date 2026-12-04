@@ -1,8 +1,6 @@
-const CO2_URL =
-  "https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv?v=1&csvType=full&useColumnShortNames=false";
+const CO2_URL = new URL("../../assets/annual-co2-emissions-per-country.csv", import.meta.url);
 
-const TEMP_URL =
-  "https://ourworldindata.org/grapher/annual-temperature-anomalies.csv?v=1&csvType=full&useColumnShortNames=false";
+const TEMP_URL = new URL("../../assets/annual-temperature-anomalies.csv", import.meta.url);
 
 const COUNTRY_CODES = [
   "USA", "CHN", "DEU", "JPN",
@@ -50,7 +48,7 @@ function parseDataset(rawData) {
 }
 
 async function init() {
-  const status = d3.select("#status");
+  const status = d3.select("#warming-status");
 
   try {
     const [co2Raw, tempRaw] = await Promise.all([
@@ -110,7 +108,7 @@ async function init() {
     // CHART SETUP
     // =====================================
 
-    const chart = d3.select("#chart");
+    const chart = d3.select("#warming-chart");
 
     const svg = chart.append("svg")
       .attr("viewBox", `0 0 ${width} ${height}`);

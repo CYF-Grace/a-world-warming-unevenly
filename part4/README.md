@@ -1,6 +1,6 @@
 # Part 4 · Global Climate Futures
 
-把压缩包里的 `part3/` 和 `part4/` 合并到团队仓库根目录。Part 3 的世界地图和根目录总导航已有 `part3/china/index.html` 和 `part4/index.html` 两个入口。
+地区故事页尾和独立的 `part4/index.html` 共用 `part4/experience.html`。默认从 2070 年和最高排放路径起步，年份可手动改，滚动切换情景。
 
 压缩包已包含网页所需的 JSON。在仓库根目录运行 `python -m http.server 8000` 即可预览。需要重建模型数据时再运行以下命令。
 
@@ -10,7 +10,7 @@ python part4/build_json.py --only climate yangtze
 python part4/build_wet_months.py
 ```
 
-打开 http://localhost:8000/#part4 或 http://localhost:8000/#part3/china。也可直接打开 `/part4/` 或 `/part3/china/`。
+打开 `/part4/` 直接看全球展望，也可以打开 `/part3/china/index.html#part4` 检查地区故事如何接到全球展望。
 
 | JSON | 数据源 | 内容 |
 | --- | --- | --- |
