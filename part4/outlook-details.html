@@ -31,19 +31,17 @@
   <section id="regional-comparison" class="region-comparison" aria-labelledby="gap-heading">
     <div class="regional-heading">
       <h3 id="gap-heading">Air temperature by region</h3>
-    </div>
-    <div class="regional-controls">
       <label>Emissions pathway <select id="regional-pathway">
+        <option value="">Follow the map</option>
         <option value="ssp585">SSP5-8.5 · Very high</option>
         <option value="ssp370">SSP3-7.0 · High</option>
-        <option value="ssp245" selected>SSP2-4.5 · Intermediate</option>
+        <option value="ssp245">SSP2-4.5 · Intermediate</option>
         <option value="ssp126">SSP1-2.6 · Low</option>
       </select></label>
-      <label>Year <input id="regional-year" type="number" min="2015" max="2100" step="1" value="2070" required></label>
     </div>
-    <p id="gap-context" class="eyebrow" role="status"></p>
+    <p id="gap-context" class="eyebrow"></p>
     <p class="caption">Open circles show the highest-emissions pathway. Filled circles show the selected pathway.</p>
-    <svg id="gap" viewBox="0 0 410 245" role="img" aria-label="Regional comparison for the selected indicator"></svg>
+    <svg id="gap" viewBox="0 0 410 360" role="img" aria-label="Regional comparison for the selected indicator"></svg>
     <p id="gap-summary"></p>
   </section>
   <section class="methods-panel">

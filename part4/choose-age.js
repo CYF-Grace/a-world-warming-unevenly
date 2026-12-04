@@ -21,3 +21,17 @@ function update() {
 
 birth.on('input', update);
 age.on('input', update);
+<<<<<<< HEAD
+=======
+
+form.on('submit', event => {
+  event.preventDefault();
+  const from = new URLSearchParams(window.location.search).get('from');
+  const destination = new URL(regionalPages.get(from) ?? './index.html', window.location.href);
+  const selection = lifetimeYear(birth.property('value'), age.property('value'));
+  destination.searchParams.set('birth', selection.birth);
+  destination.searchParams.set('age', selection.age);
+  destination.hash = 'outlook';
+  window.location.assign(destination);
+});
+>>>>>>> parent of 6cb8f87 (choose_age)

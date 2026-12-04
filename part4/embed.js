@@ -33,26 +33,10 @@ if (outlook && (!selection.get('birth') || !selection.get('age'))) {
     }
   }
 
-  async function loadEnding() {
-    const url = new URL('./ending.html', import.meta.url);
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(response.statusText);
-      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-      const ending = doc.querySelector('#take-action');
-      ending.querySelector('.action-return').setAttribute('href', '#regional-comparison');
-      outlook.querySelector(':scope > footer').before(ending);
-    } catch (error) {
-      console.error('Could not load the ending:', error);
-      outlook.querySelector(':scope > footer').insertAdjacentHTML('afterbegin', `<a href="${url.href}">Continue to the closing page</a>`);
-    }
-  }
-
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
     load();
-    loadEnding();
   }, { rootMargin: '900px 0px' });
   observer.observe(outlook);
 }
