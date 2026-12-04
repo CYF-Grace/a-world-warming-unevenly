@@ -358,11 +358,13 @@ function render() {
     root.select('#projection-age').property('hidden', !lifetime).text(lifetime ? ageLabel : '');
     root.select('#projection-year').property('value', year)
       .attr('aria-valuetext', lifetime ? `${year} · ${ageLabel}` : year);
-    const changeAge = new URL(root.select('.future-intro .future-age-link').attr('href'), window.location.href);
+    const ageLink = root.select('.future-intro .future-age-link');
+    const changeAge = new URL(ageLink.attr('href'), window.location.href);
     if (lifetime) {
       changeAge.searchParams.set('birth', lifetime.birth);
       changeAge.searchParams.set('age', Math.max(0, age));
     }
+    ageLink.attr('href', changeAge.href);
     root.select('#projection-age-link').attr('href', changeAge.href).text(lifetime ? 'Change age' : 'Choose age');
     root.selectAll('.pathway-progress li')
       .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });

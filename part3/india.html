@@ -44,7 +44,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .metric-tabs button:hover{background:#f4f3ed}
 .metric-tabs button[aria-pressed=true]{background:var(--metric-color,#688875);border-color:var(--metric-color,#688875);color:white}
 </style>
-<link rel="stylesheet" href="reading-layout.css"><link rel="stylesheet" href="../edition.css"><link rel="stylesheet" href="../part4/future.css"><script type="module" src="../part4/embed.js"></script></head><body data-reading-region="india" data-edition-region="india">
+<link rel="stylesheet" href="reading-layout.css"><link rel="stylesheet" href="../edition.css"><link rel="stylesheet" href="../part4/future.css"></head><body data-reading-region="india" data-edition-region="india">
 <nav><a class="brand" href="../index.html">A World Warming Unevenly</a><small>Part 3 · India</small></nav>
 <main><a class="back" href="../index.html#part3">← Back to world map</a><header><h1>India: a year of rain, a future of change</h1><p class="intro">Follow the seasonal rhythm. Then track how the same place changes over decades.</p><p class="scope">CESM2 · SSP5-8.5, a higher-emissions scenario · Twenty-year model averages, compared with 2015–2034</p></header>
 <p class="status" id="status" role="status">Loading india-data.json…</p><details class="file-picker" id="local-data"><summary>Choose a downloaded India JSON instead</summary><label>Open india-data.json<input type="file" id="file-input" accept=".json,application/json"></label></details>
@@ -322,15 +322,13 @@ $('file-input').on('change',async event=>{const file=event.currentTarget.files?.
 (async()=>{const revision=++loadRevision;let data=null,where=null;for(const path of part3?['./india-data.json']:['./part3/india-data.json','./india-data.json']){try{const response=await fetch(path);if(response.ok){data=await response.json();where=path;break;}}catch{}}if(revision!==loadRevision)return;if(!data){showError(Error('Place india-data.json beside india.html in part3. Generate it with the India Colab notebook, then open this page with Live Server or choose the JSON above.'));return;}try{mount(data);$('download-data').attr('href',where);}catch(e){showError(e);}})();
 })();
 
-</script><section id="part4" class="future-edition" data-outlook aria-labelledby="future-title">
-  <div class="future-interlude">
-    <header class="edition-chapter-head future-intro">
-      <p class="edition-label">Part 4 · The global outlook</p>
-      <h2 id="future-title">What future are we choosing for Earth?</h2>
-      <p>Pull back from any one place. Four emissions pathways let us see how much warming the planet can avoid, and where the differences are felt.</p>
-    </header>
-  </div>
-  <div class="future-body"><p class="future-loading" role="status">Loading the global outlook…</p></div>
-  <footer class="edition-footer"><a href="../index.html#part3">Choose another regional story</a><a href="#part4">Back to the global outlook ↑</a></footer>
+</script><section id="part4" class="future-edition" aria-labelledby="future-title">
+  <header class="edition-chapter-head future-intro">
+    <p class="edition-label">Part 4 · The global outlook</p>
+    <h2 id="future-title">What future are we choosing for Earth?</h2>
+    <p>Pull back from any one place. Four emissions pathways let us see how much warming the planet can avoid, and where the differences are felt.</p>
+    <a class="future-age-link" href="../part4/age.html">Continue to Part 4</a>
+  </header>
+  <footer class="edition-footer"><a href="../index.html#part3">Choose another regional story</a></footer>
 </section>
 </body></html>

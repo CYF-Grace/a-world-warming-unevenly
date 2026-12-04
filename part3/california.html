@@ -44,7 +44,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .metric-tabs button:hover{background:#f4f3ed}
 .metric-tabs button[aria-pressed=true]{background:var(--metric-color,#688875);border-color:var(--metric-color,#688875);color:white}
 </style>
-<link rel="stylesheet" href="reading-layout.css"><link rel="stylesheet" href="../edition.css"><link rel="stylesheet" href="../part4/future.css"><script type="module" src="../part4/embed.js"></script><style id="california-story-layout">/* Scoped California layout; shared navigation and other regions are untouched. */
+<link rel="stylesheet" href="reading-layout.css"><link rel="stylesheet" href="../edition.css"><link rel="stylesheet" href="../part4/future.css"><style id="california-story-layout">/* Scoped California layout; shared navigation and other regions are untouched. */
 main.california-story{max-width:1440px;margin:auto;padding:1.4rem clamp(18px,3vw,44px) 2.5rem}
 body[data-reading-region=california]>nav small{color:var(--region-muted)}
 body[data-reading-region=california] main.california-story>header.hero{max-width:none;margin:0 0 1.2rem;padding:.6rem 0 1rem;background:transparent;border:0}
@@ -66,8 +66,8 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 .california-story .range-labels{font-size:9px}
 .california-story .control-note{font-size:10px;line-height:1.4;margin:.3rem 0 0}
 .california-story input[type=range]{height:6px;margin:8px 0 0}
-.california-story .season-columns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,42px);align-items:center}
-.california-story .season-columns>*{min-width:0}
+.california-story .season-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:1.7rem}
+.california-story .season-columns>*,.california-story .carbon-columns>*{min-width:0;max-width:860px;width:100%;margin-inline:auto}
 .california-story .month-hint{margin:0 0 .5rem;font-size:13px}
 .california-story .month-step button{padding:.12rem .5rem}
 .california-story .comparison{border:0;background:transparent;padding:0;margin:0}
@@ -88,8 +88,7 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 .california-story .causal-route .route-arrow{color:#be8b4c;font-size:23px}
 .california-story .context-source{font-size:11px!important;margin:.5rem 0 0;line-height:1.6!important;color:var(--region-muted)}
 .california-story #climate-selection-summary{font-size:12px;line-height:1.7;color:var(--region-muted);margin:.7rem 0 0}
-.california-story .carbon-columns{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(28px,4vw,60px);align-items:start;margin-top:.4rem}
-.california-story .carbon-columns>*{min-width:0}
+.california-story .carbon-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:1.7rem;margin-top:.4rem}
 .california-story .map-layout{display:grid;grid-template-columns:minmax(220px,1.15fr) minmax(180px,1fr);gap:1rem;align-items:center}
 .california-story .map-wrap{max-width:330px;width:100%;margin:0 auto}
 .california-story .selected-card{border:0;background:transparent;padding:0;border-radius:0;min-width:0}
@@ -128,7 +127,6 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 .california-story .methods p{margin:.8rem 0}
 .california-story .footer{font-size:11px;gap:1rem;flex-wrap:wrap;border:0;margin-top:1.5rem}
 @media(max-width:900px){
- .california-story .season-columns,.california-story .carbon-columns{grid-template-columns:1fr;gap:1.7rem}
  .california-story .season-columns>*,.california-story .carbon-columns>*{max-width:760px;width:100%;margin:auto}
  .california-story .map-layout{grid-template-columns:minmax(220px,1.1fr) minmax(180px,1fr)}
  .california-story .map-wrap{max-width:330px}
@@ -164,7 +162,14 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 <nav><a class="brand" href="../index.html">A World Warming Unevenly</a><small>Part 3 · California</small></nav><main class="california-story"><a class="back" href="../index.html#part3">← Back to world map</a>
 <header class="hero"><h1>California: rising heat, changing carbon</h1><p class="intro">Follow heat and water through the seasons, explore a changing landscape, and see the emissions we can reduce.</p><p class="scope">CESM2 · historical simulation · 1850–2014 · not direct observations · California-wide averages and model cells, not a forest-only mask · CO₂ inventory: CARB, 2000–2024</p></header>
 <p id="status" class="status" role="status">Loading california-data.json…</p><details class="file-picker" id="local-data" hidden><summary>Choose a downloaded California JSON instead</summary><label>Open california-data.json<input id="file-input" type="file" accept=".json,application/json"></label></details>
-<div id="explorer" hidden><section class="top-inventory">  <section class="emissions-column" aria-labelledby="emissions-title">
+<div id="explorer" hidden>
+
+<section class="controls" aria-label="Shared period controls"><div class="toolbar"><strong class="period-label">Climate window: <output id="period-label" for="period"></output></strong><div class="shortcuts"><button type="button" data-period="0">Early · 1850–1869</button><button type="button" data-period="70">Middle · 1920–1939</button><button type="button" data-period="145">Late · 1995–2014</button></div><div class="range-wrap"><label class="sr-only" for="period">Choose a twenty-year period</label><input id="period" type="range" min="0" max="145" step="1" value="145"><div class="range-labels"><span>1850–1869</span><span>1995–2014</span></div></div><button type="button" class="primary" id="play" aria-pressed="false">▶ Play history</button><label class="speed" for="speed">Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div><p id="playback-note" class="control-note"></p></section>
+
+<section class="panel" aria-labelledby="season-title">
+ <header class="panel-head"><p class="eyebrow">01 · Explain a seasonal process</p><h2 id="season-title">Follow a year of heat, water and burning.</h2><p class="subhead">Choose a month on the wheel. The comparisons below show how that same month differs from 1850–1869.</p></header>
+ <div class="panel-body">
+  <section class="top-inventory">  <section class="emissions-column" aria-labelledby="emissions-title">
    <span class="source-label">CARB inventory estimates · 2000–2024</span><h3 id="emissions-title">California’s annual CO₂ emissions</h3>
    <p class="inventory-note">Statewide included CO₂ emissions, including imported electricity. This is an emissions flow, separate from the map’s stored plant carbon.</p>
    <div class="emissions-topline"><div><span class="emissions-readout-year" id="emissions-year"></span><strong class="emissions-readout-value" id="emissions-value"></strong><span class="emissions-unit">million metric tons CO₂ / year</span></div><p class="emissions-change" id="emissions-change"></p></div>
@@ -174,11 +179,6 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
    <p class="inventory-note">Annual emissions have fallen, but continued cuts are needed to limit additional warming. Local temperatures reflect global accumulated emissions, not California’s emissions in one year alone.</p>
    <p class="context-source">Source: <a href="https://ww2.arb.ca.gov/ghg-inventory-data" target="_blank" rel="noopener">CARB AB 32 inventory · 2026 edition</a>. CO₂ only; not all greenhouse gases. Separately reported biogenic and excluded emissions are not included here.</p>
   </section></section>
-<section class="controls" aria-label="Shared period controls"><div class="toolbar"><strong class="period-label">Climate window: <output id="period-label" for="period"></output></strong><div class="shortcuts"><button type="button" data-period="0">Early · 1850–1869</button><button type="button" data-period="70">Middle · 1920–1939</button><button type="button" data-period="145">Late · 1995–2014</button></div><div class="range-wrap"><label class="sr-only" for="period">Choose a twenty-year period</label><input id="period" type="range" min="0" max="145" step="1" value="145"><div class="range-labels"><span>1850–1869</span><span>1995–2014</span></div></div><button type="button" class="primary" id="play" aria-pressed="false">▶ Play history</button><label class="speed" for="speed">Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div><p id="playback-note" class="control-note"></p></section>
-
-<section class="panel" aria-labelledby="season-title">
- <header class="panel-head"><p class="eyebrow">01 · Explain a seasonal process</p><h2 id="season-title">Follow a year of heat, water and burning.</h2><p class="subhead">Choose a month on the wheel. The comparisons beside it show how that same month differs from 1850–1869.</p></header>
- <div class="panel-body">
   <div class="season-columns">
    <div class="season-wheel">
     <div class="month-hint"><span>Selected month: <strong id="month-label"></strong></span><div class="month-step"><button id="previous-month" type="button" aria-label="Previous month">←</button><button id="next-month" type="button" aria-label="Next month">→</button></div></div>
@@ -195,7 +195,6 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
   <div class="process-strip"><div class="step heat"><strong>Air temperature</strong><span id="tas-value"></span><small id="tas-change"></small></div><div class="step water"><strong>Surface soil water</strong><span id="water-value"></span><small id="water-change"></small></div><div class="step fire"><strong>Modelled burned vegetation</strong><span id="fire-value"></span><small id="fire-change"></small></div></div>
   <p class="quiet" id="process-note"></p>
  </div>
-</section>
 
 <section class="climate-bridge" aria-labelledby="pressure-title">
  <p class="eyebrow">Why these changes matter</p><h2 id="pressure-title">Less modelled burning is not an all-clear.</h2>
@@ -204,9 +203,10 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
  <p id="climate-selection-summary"></p>
  <p class="context-source">Scientific context: <a href="https://oehha.ca.gov/climate-change/epic-2022/changes-climate/air-temperatures" target="_blank" rel="noopener">California OEHHA · air temperature</a> · <a href="https://climateresilience.ca.gov/overview/impacts.html" target="_blank" rel="noopener">California Climate Adaptation Strategy · drought and wildfire</a>. These sources provide context; they are separate from the model values above.</p>
 </section>
+</section>
 
 <section class="panel" aria-labelledby="carbon-title">
- <header class="panel-head"><p class="eyebrow">02 · Show a state transition</p><h2 id="carbon-title">A changing landscape, and the emissions we can cut.</h2><p class="subhead">Track changes in plant-carbon storage through the historical simulation. Beside it, explore California’s official annual CO₂ emissions inventory.</p></header>
+ <header class="panel-head"><p class="eyebrow">02 · Show a state transition</p><h2 id="carbon-title">A changing landscape, and the emissions we can cut.</h2><p class="subhead">Track changes in plant-carbon storage on the map and compare the statewide seasonal cycle below.</p></header>
  <div class="carbon-columns">
   <section class="map-column" aria-labelledby="map-title">
    <span class="source-label">CESM2 historical simulation · 1850–2014</span><h3 id="map-title">Where did stored plant carbon change?</h3>
@@ -633,15 +633,13 @@ $('file-input').on('change',async e=>{const file=e.currentTarget.files?.[0];if(!
 (async()=>{const r=++loadRevision,paths=part3?['./california-data.json']:['./part3/california-data.json','./california-data.json'];let found=null,where=null;for(const u of paths){try{const response=await fetch(u);if(response.ok){found=await response.json();where=u;break;}}catch{}}if(r!==loadRevision)return;if(!found){showError(Error('Could not load california-data.json. Use the matching historical JSON and save it in part3 beside california.html. Use Live Server, or choose the JSON below.'));return;}try{mount(found);$('download-data').attr('href',where);}catch(e){showError(e);}})();
 })();
 </script>
-<section id="part4" class="future-edition" data-outlook aria-labelledby="future-title">
-  <div class="future-interlude">
-    <header class="edition-chapter-head future-intro">
-      <p class="edition-label">Part 4 · The global outlook</p>
-      <h2 id="future-title">What future are we choosing for Earth?</h2>
-      <p>Pull back from any one place. Four emissions pathways let us see how much warming the planet can avoid, and where the differences are felt.</p>
-    </header>
-  </div>
-  <div class="future-body"><p class="future-loading" role="status">Loading the global outlook…</p></div>
-  <footer class="edition-footer"><a href="../index.html#part3">Choose another regional story</a><a href="#part4">Back to the global outlook ↑</a></footer>
+<section id="part4" class="future-edition" aria-labelledby="future-title">
+  <header class="edition-chapter-head future-intro">
+    <p class="edition-label">Part 4 · The global outlook</p>
+    <h2 id="future-title">What future are we choosing for Earth?</h2>
+    <p>Pull back from any one place. Four emissions pathways let us see how much warming the planet can avoid, and where the differences are felt.</p>
+    <a class="future-age-link" href="../part4/age.html">Continue to Part 4</a>
+  </header>
+  <footer class="edition-footer"><a href="../index.html#part3">Choose another regional story</a></footer>
 </section>
 </body></html>

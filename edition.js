@@ -63,7 +63,7 @@ async function mount(target) {
     await import(module);
     target.classList.add('has-figure');
     for (const el of Array.from(target.children)) {
-      if (el !== styles && el !== content) el.hidden = true;
+      if (el !== styles && el !== content && !el.matches('.edition-regions')) el.hidden = true;
     }
   } catch (error) {
     console.error('Could not open chapter figure:', error);

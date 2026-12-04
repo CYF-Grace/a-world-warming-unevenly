@@ -1,7 +1,10 @@
 const outlook = document.querySelector('[data-outlook]');
 const fragments = ['experience.html', 'outlook-details.html'];
+const selection = new URLSearchParams(window.location.search);
 
-if (outlook) {
+if (outlook && (!selection.get('birth') || !selection.get('age'))) {
+  window.location.replace(new URL('./age.html', import.meta.url));
+} else if (outlook) {
   async function load() {
     if (outlook.dataset.loading) return;
     outlook.dataset.loading = 'true';
