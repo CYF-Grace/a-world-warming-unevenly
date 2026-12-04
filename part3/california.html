@@ -44,27 +44,193 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .metric-tabs button:hover{background:#f4f3ed}
 .metric-tabs button[aria-pressed=true]{background:var(--metric-color,#688875);border-color:var(--metric-color,#688875);color:white}
 </style>
-<link rel="stylesheet" href="reading-layout.css"><link rel="stylesheet" href="../edition.css"><link rel="stylesheet" href="../part4/future.css"><script type="module" src="../part4/embed.js"></script></head><body data-reading-region="california" data-edition-region="california">
-<nav><a class="brand" href="../index.html">A World Warming Unevenly</a><small>Part 3 · California</small></nav><main><a class="back" href="../index.html#part3">← Back to world map</a>
-<header class="hero"><h1>California: seasons of stress, changing carbon</h1><p class="intro">Follow the seasonal pattern. Then explore how stored plant carbon changes across the state.</p><p class="scope">CESM2 · historical simulation · 1850–2014 · not direct observations · California-wide averages and model cells, not a forest-only mask</p></header>
-<p id="status" class="status" role="status">Loading california-data.json…</p><details class="file-picker" id="local-data"><summary>Choose a downloaded California JSON instead</summary><label>Open california-data.json<input id="file-input" type="file" accept=".json,application/json"></label></details>
+<link rel="stylesheet" href="reading-layout.css"><link rel="stylesheet" href="../edition.css"><link rel="stylesheet" href="../part4/future.css"><script type="module" src="../part4/embed.js"></script><style id="california-story-layout">/* Scoped California layout; shared navigation and other regions are untouched. */
+main.california-story{max-width:1440px;margin:auto;padding:1.4rem clamp(18px,3vw,44px) 2.5rem}
+body[data-reading-region=california]>nav small{color:var(--region-muted)}
+body[data-reading-region=california] main.california-story>header.hero{max-width:none;margin:0 0 1.2rem;padding:.6rem 0 1rem;background:transparent;border:0}
+body[data-reading-region=california] main.california-story>header.hero h1{color:var(--region-strong)}
+.california-story .hero h1{font-size:clamp(34px,4vw,56px);max-width:1000px;line-height:1.08}
+.california-story .intro{font-size:18px;max-width:850px}
+.california-story .scope{font-size:12px;max-width:1000px}
+.california-story .panel{border:0;border-radius:0;background:transparent;overflow:visible;margin:2rem 0}
+.california-story .panel-head{padding:0 0 1rem;background:none;border:0}
+.california-story .panel-body{padding:0}
+.california-story h2{font-size:clamp(27px,2.6vw,38px);line-height:1.16;max-width:1000px}
+.california-story h3{font:700 22px/1.25 Georgia,serif;color:var(--region-strong);margin:.25rem 0 .65rem}
+.california-story .controls{padding:.48rem .7rem;border:0;border-radius:5px;margin:.8rem 0 1.4rem;background:#f7ecd9;box-shadow:none}
+.california-story .toolbar{gap:.35rem .65rem}
+.california-story .toolbar strong{font-size:13px}
+.california-story .shortcuts button,.california-story .toolbar button,.california-story .speed select{font-size:11px;padding:.22rem .42rem}
+.california-story .shortcuts button{max-width:none;white-space:nowrap}
+.california-story .range-wrap{min-width:180px}
+.california-story .range-labels{font-size:9px}
+.california-story .control-note{font-size:10px;line-height:1.4;margin:.3rem 0 0}
+.california-story input[type=range]{height:6px;margin:8px 0 0}
+.california-story .season-columns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,42px);align-items:center}
+.california-story .season-columns>*{min-width:0}
+.california-story .month-hint{margin:0 0 .5rem;font-size:13px}
+.california-story .month-step button{padding:.12rem .5rem}
+.california-story .comparison{border:0;background:transparent;padding:0;margin:0}
+.california-story .comparison .key{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;font-size:12px;margin:.5rem 0 1rem;border:0!important;background:none!important;padding:0}
+.california-story #wheel-chart,.california-story #compare-chart{display:block;width:100%;height:auto}
+.california-story .burn-guide{font-size:11px;line-height:1.5;max-width:620px;margin:.4rem 0 0}
+.california-story .process-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0 .6rem}
+.california-story .step{border:0!important;background:transparent!important;padding:.3rem 0!important;border-radius:0}
+.california-story .step strong{font-size:12px;display:block;letter-spacing:.01em}
+.california-story .step span{font-size:23px;display:block;margin:.12rem 0}
+.california-story .step small{font-size:11px}
+.california-story #process-note{font-size:12px;margin:.6rem 0}
+.california-story .climate-bridge{padding:1.8rem 0 2rem;margin:1rem 0 1.5rem;border-top:1px solid #dfc7aa;border-bottom:1px solid #dfc7aa}
+.california-story .climate-bridge h2{max-width:950px;font-size:clamp(26px,2.7vw,38px)}
+.california-story .climate-bridge>p{max-width:1060px;font-size:16px;line-height:1.8}
+.california-story .causal-route{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:1.3rem 0;font-size:15px}
+.california-story .causal-route strong{font-size:16px;color:#92431f}
+.california-story .causal-route .route-arrow{color:#be8b4c;font-size:23px}
+.california-story .context-source{font-size:11px!important;margin:.5rem 0 0;line-height:1.6!important;color:var(--region-muted)}
+.california-story #climate-selection-summary{font-size:12px;line-height:1.7;color:var(--region-muted);margin:.7rem 0 0}
+.california-story .carbon-columns{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(28px,4vw,60px);align-items:start;margin-top:.4rem}
+.california-story .carbon-columns>*{min-width:0}
+.california-story .map-layout{display:grid;grid-template-columns:minmax(220px,1.15fr) minmax(180px,1fr);gap:1rem;align-items:center}
+.california-story .map-wrap{max-width:330px;width:100%;margin:0 auto}
+.california-story .selected-card{border:0;background:transparent;padding:0;border-radius:0;min-width:0}
+.california-story .selected-card h3{font:700 17px/1.3 system-ui,sans-serif}
+.california-story .stock-pair{font-size:11px;gap:.25rem;margin:.5rem 0}
+.california-story .stock-pair strong{font-size:19px}
+.california-story .selected-card .delta{font-size:20px;margin:.5rem 0}
+.california-story .coordinates,.california-story .map-notes{font-size:11px;line-height:1.55}
+.california-story .map-notes{margin:.4rem 0}
+.california-story #cell-context{font-size:10px}
+.california-story .stock-chart{margin:.4rem 0;max-width:285px}
+.california-story .legend-head{font-size:11px;line-height:1.6;margin:.8rem 0 .5rem}
+.california-story .color-strip{height:9px;border:0;border-radius:2px}
+.california-story .color-ticks{font-size:10px;margin-bottom:1.1rem}
+.california-story .area-shares{gap:1rem;margin:.85rem 0 .4rem}
+.california-story .area-shares>div{background:transparent!important;border:0;border-radius:0;padding:0;min-width:100px;flex:1}
+.california-story .area-shares strong{font-size:23px}
+.california-story .area-shares span{font-size:10px}
+.california-story #map-summary{font-size:11px;line-height:1.6;margin-top:.7rem}
+.california-story .source-label{display:block;font-size:11px;letter-spacing:.035em;text-transform:uppercase;color:var(--region-muted);margin:0 0 .6rem}
+.california-story .emissions-topline{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;min-height:74px;margin:.8rem 0 .3rem}
+.california-story .emissions-readout-year{display:block;font-size:12px;font-weight:650;color:var(--region-muted)}
+.california-story .emissions-readout-value{font-size:33px;font-weight:750;line-height:1.2;color:#a34c21;font-variant-numeric:tabular-nums}
+.california-story .emissions-unit{font-size:11px;display:block;margin-top:.2rem;color:var(--region-muted)}
+.california-story .emissions-change{text-align:right;max-width:210px;font-size:12px;line-height:1.5;color:var(--region-muted)}
+.california-story #emissions-chart{display:block;width:100%;height:auto;overflow:visible;outline-offset:5px}
+.california-story #emissions-chart text{font-size:12px}
+.california-story #emissions-chart .axis text{font-size:11px}
+.california-story .inventory-note{font-size:11px;line-height:1.65;color:var(--region-muted);margin:.4rem 0}
+.california-story #inventory-window-note{font-size:11px;line-height:1.6;color:#8a6d40;min-height:3.2em;margin:.5rem 0}
+.california-story .action-ending{border:0;background:transparent;border-radius:0;padding:1.8rem 0 .5rem;margin:2rem 0 1rem;border-top:1px solid #dfc7aa}
+.california-story .action-ending h2{font-size:clamp(28px,3.2vw,45px);max-width:1000px}
+.california-story .action-ending p{max-width:1000px;font-size:17px;line-height:1.8}
+.california-story .methods{font-size:12px;line-height:1.75;max-width:1100px}
+.california-story .methods summary{font-size:13px}
+.california-story .methods p{margin:.8rem 0}
+.california-story .footer{font-size:11px;gap:1rem;flex-wrap:wrap;border:0;margin-top:1.5rem}
+@media(max-width:900px){
+ .california-story .season-columns,.california-story .carbon-columns{grid-template-columns:1fr;gap:1.7rem}
+ .california-story .season-columns>*,.california-story .carbon-columns>*{max-width:760px;width:100%;margin:auto}
+ .california-story .map-layout{grid-template-columns:minmax(220px,1.1fr) minmax(180px,1fr)}
+ .california-story .map-wrap{max-width:330px}
+ .california-story .comparison{padding:.5rem 0 0}
+ .california-story .comparison h3{font-size:22px}
+}
+@media(max-width:570px){
+ main.california-story{padding:1rem 16px 2rem}
+ .california-story .hero h1{font-size:35px}
+ .california-story .intro{font-size:16px}
+ .california-story .scope{font-size:11px}
+ .california-story .controls{position:static}
+ .california-story .process-strip{gap:.55rem}
+ .california-story .step span{font-size:18px}
+ .california-story .step strong,.california-story .step small{font-size:10px}
+ .california-story .chart-scroll{overflow-x:auto;padding-bottom:.5rem}
+ .california-story #wheel-chart{min-width:540px}
+ .california-story #compare-chart{min-width:590px}
+ .california-story .map-layout{grid-template-columns:1fr}
+ .california-story .map-wrap{max-width:300px}
+ .california-story .selected-card{max-width:440px;width:100%;margin:auto}
+ .california-story .selected-card .stock-pair{display:grid;grid-template-columns:1fr 1fr;align-items:baseline}
+ .california-story .stock-chart{max-width:285px;margin:auto}
+ .california-story .emissions-topline{min-height:65px}
+ .california-story .emissions-readout-value{font-size:29px}
+ .california-story .emissions-change{font-size:11px;max-width:150px}
+ .california-story .climate-bridge>p{font-size:15px}
+ .california-story .action-ending p{font-size:16px}
+ .california-story .causal-route{gap:.5rem;font-size:13px}
+ .california-story .causal-route strong{font-size:14px}
+}
+</style></head><body data-reading-region="california" data-edition-region="california">
+<nav><a class="brand" href="../index.html">A World Warming Unevenly</a><small>Part 3 · California</small></nav><main class="california-story"><a class="back" href="../index.html#part3">← Back to world map</a>
+<header class="hero"><h1>California: rising heat, changing carbon</h1><p class="intro">Follow heat and water through the seasons, explore a changing landscape, and see the emissions we can reduce.</p><p class="scope">CESM2 · historical simulation · 1850–2014 · not direct observations · California-wide averages and model cells, not a forest-only mask · CO₂ inventory: CARB, 2000–2024</p></header>
+<p id="status" class="status" role="status">Loading california-data.json…</p><details class="file-picker" id="local-data" hidden><summary>Choose a downloaded California JSON instead</summary><label>Open california-data.json<input id="file-input" type="file" accept=".json,application/json"></label></details>
 <div id="explorer" hidden>
-<section class="controls" aria-label="Shared period controls"><div class="toolbar"><strong class="period-label">20-year period: <output id="period-label" for="period"></output></strong><div class="shortcuts"><button type="button" data-period="0">Early · 1850–1869</button><button type="button" data-period="70">Middle · 1920–1939</button><button type="button" data-period="145">Late · 1995–2014</button></div><div class="range-wrap"><label class="sr-only" for="period">Choose a twenty-year period</label><input id="period" type="range" min="0" max="145" step="1" value="145"><div class="range-labels"><span>1850–1869</span><span>1995–2014</span></div></div><button type="button" class="primary" id="play" aria-pressed="false">▶ Play history</button><label class="speed" for="speed">Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div><p id="playback-note" class="control-note"></p></section>
-<div class="panels">
-<section class="panel" aria-labelledby="season-title"><header class="panel-head"><p class="eyebrow">01 · Explain a seasonal process</p><h2 id="season-title">A year of heat, water and burning</h2><p class="subhead">Go clockwise through the months. Colors emphasize change since the same month in 1850–1869; center values and the comparison below show actual amounts.</p></header><div class="panel-body"><div class="month-hint"><span>Selected month: <strong id="month-label"></strong></span><div class="month-step"><button id="previous-month" type="button" aria-label="Previous month">←</button><button id="next-month" type="button" aria-label="Next month">→</button></div></div>
-<div class="chart-scroll"><svg id="wheel-chart" class="chart" viewBox="0 0 700 455" role="group" aria-label="Interactive seasonal wheel of temperature, surface soil water and monthly burned-vegetation percentage"><title></title></svg></div>
-<p class="quiet burn-guide"><strong>Burned vegetation:</strong> the dashed outline is the early amount (1850–1869); the filled bar is the selected-period amount. A shorter filled bar means less burned vegetation; a longer one means more.</p>
-<div id="fire-warning" class="warning" hidden></div>
-<div class="process-strip"><div class="step heat"><strong>Air temperature</strong><span id="tas-value"></span><small id="tas-change"></small></div><div class="step water"><strong>Surface soil water</strong><span id="water-value"></span><small id="water-change"></small></div><div class="step fire"><strong>Burned vegetation</strong><span id="fire-value"></span><small id="fire-change"></small></div></div><p class="quiet">Hotter, drier conditions can favor burning; ignition, vegetation and management also matter. Follow the months to examine when heat, low surface water and modelled burning occur together.</p><p class="quiet" id="process-note"></p>
-<div class="comparison"><h3 id="compare-title"></h3><div class="key"><span><i class="early"></i>Hollow point: early amount = 0 change</span><span><i class="selected"></i>Solid point: selected change</span></div><div class="chart-scroll"><svg id="compare-chart" class="chart" viewBox="0 0 700 240" role="img" aria-label="Three quantitative early-versus-selected-period comparisons, each in its own units"><title></title></svg></div><p class="quiet">Zero means the early amount for that month. Each row uses its own units and a fixed monthly difference scale; the amounts under its label show early → selected.</p></div>
-</div></section>
-<section class="panel" aria-labelledby="map-title"><header class="panel-head"><p class="eyebrow">02 · Show a state transition</p><h2 id="map-title">Where does stored plant carbon change?</h2><p class="subhead">Move through decades to see local changes relative to 1850–1869. Purple squares lose plant carbon; green squares gain it. Click a square to compare its amount in 1850–1869 with the selected period. A gold dot marks your choice.</p></header><div class="panel-body">
-<div class="map-layout"><div class="map-wrap"><svg id="map-chart" class="chart" viewBox="0 0 320 435" role="group" aria-label="California map of interpolated plant-carbon change, with selectable display squares"><title></title></svg><p class="map-notes">Hover over a square to read its values; click to keep them in the card. Arrow keys move your selection.</p></div><section class="selected-card" aria-labelledby="cell-title"><h3 id="cell-title">California average</h3><p class="coordinates" id="cell-coordinates"></p><p class="quiet">Carbon held in plant material</p><div class="stock-pair"><span>Early · 1850–1869</span><strong id="cell-early"></strong><span id="cell-period"></span><strong id="cell-current"></strong></div><p id="cell-delta" class="delta"></p><svg id="stock-chart" class="chart stock-chart" viewBox="0 0 285 155" role="img" aria-label="Early and selected plant-carbon amounts on a shared zero-based scale"><title></title></svg><button type="button" id="clear-cell" hidden>Return to state average</button><p class="map-notes" id="cell-context"></p></section></div>
-<p class="legend-head">Change in plant carbon · kg C/m² · purple: decrease / green: increase</p><div class="color-strip" aria-hidden="true"></div><div class="color-ticks"><span id="legend-low"></span><span>0 · No change</span><span id="legend-high"></span></div><p class="map-notes"><strong>What does a square mean?</strong> Its color shows the change in carbon stored in plants per square meter of land, compared with 1850–1869. Values are estimated between the original, coarser model cells. Darker color makes change easier to see; hover for the exact amount.</p>
-<div class="distribution"><h3>How common is each carbon change?</h3><p class="quiet">Each bar groups map squares with a similar change. <strong>Taller bars mean more of the mapped area</strong> has that change: 50% means half the area shown on the map.</p><div class="area-shares" aria-label="Share of mapped area by direction of carbon change"><div class="loss"><strong id="loss-share"></strong><span>of mapped area loses carbon</span></div><div class="gain"><strong id="gain-share"></strong><span>of mapped area gains carbon</span></div><div class="same" id="same-share-card" hidden><strong id="same-share"></strong><span>of mapped area has no change</span></div></div><p class="quiet" id="distribution-period"></p><div class="chart-scroll"><svg id="hist-chart" class="chart" viewBox="0 0 700 540" role="group" aria-label="Carbon-change distribution: an overview from zero to 100 percent of mapped area, and the same bars enlarged from zero to 10 percent"><title></title></svg></div><p class="quiet scale-guide"><strong>Read the x-axis numbers:</strong> negative = less carbon, 0 = no change, positive = more carbon. The spacing is stretched near 0 so small changes remain visible; equal gaps do not mean equal changes. Units are kilograms of carbon per square meter (kg C/m²).</p><p class="quiet" id="hist-example"></p><div class="filter-status"><span id="filter-message"></span><button id="clear-filter" type="button" hidden>Show all estimates</button></div><p class="quiet">Click a bar in either chart to highlight matching squares on the map. Click it again to show all squares. The gold dot and line show the change at your selected map square.</p></div><p class="quiet" id="map-summary"></p>
-</div></section></div>
-<section class="takeaway"><h2>The same state can contain different futures.</h2><p id="takeaway-text"></p></section>
-<details class="methods"><summary>Data, methods and how to read the charts</summary><p id="methods-text"></p><p>The wheel describes the seasonal cycle, not the annual progression of a fire or the history of a single forest. Each sector is a calendar month averaged over the selected twenty years. Click a month to read all three quantities together. The comparison below draws the difference from the same month in 1850–1869, with the early amount at zero. Each variable and month has a symmetric linear difference axis, fixed across all periods for that month; the actual early and selected amounts are also listed. These are differences, not bars of the total stored amount, and their axes do not need to start at the zero amount. Colors show signed change relative to the same calendar month in the early period: warmer/cooler air, more/less surface soil water, and more/less burned vegetation. Burned-bar length still shows the actual monthly percentage. Thin neutral companion bands and outlined bars show the early reference. Color intensity uses the sign-preserving power 0.42 of normalized absolute change, fixed across all periods, to reveal small differences. This is a visual transform only; numbers and comparison positions are unchanged.</p><p>These seasonal indicators describe conditions and burning that may coincide; they do not establish a complete causal mechanism or prove that heat or dry soil caused a specific fire. BurntFractionAll is the modelled monthly time-mean percentage of burned vegetation across multiple fire classes. It is not a number of fires or a wildfire-only measure. Monthly percentages are never summed into unique annual burned area.</p><p>Surface soil water (mrsos) is kg water/m²; it is not all-layer soil water, plant-available water or soil saturation. Temperature (tas) is converted from kelvin to °C. Vegetation carbon (cVeg) is stored carbon in plant material, including roots, stems and leaves. It is a stock in kg C/m², not a carbon-uptake rate or a direct measure of forest health. The early-versus-selected stock bars share a zero-based scale fitted to the selected cell or statewide scope, fixed across all periods within that scope. In the carbon panel, both tile and statewide figures are estimates from the interpolated surface.</p><p>The right-hand panel uses a single interpolated display surface. Each retained original model cell is divided into four rows and four columns, clipped to its actual California geometry. At each display tile’s center, early and selected-period plant-carbon stocks are bilinear weighted averages of available source-cell centers. Missing neighbors are omitted and the remaining weights normalized; at an outer edge the nearest available source value is used if necessary. Change is selected minus early, from those same two interpolated amounts. No parent-cell sign override, original-value substitution or separately calculated display change is applied.</p><p>Map colors, hover and click readouts, stock comparisons, histogram bins, selected-bin highlighting and statewide summaries all use this same tile table. There is no original-cell hover frame. Within one small display tile the estimate is constant; different tiles may legitimately have identical estimates where their source field is uniform. Pointer selection reads that tile’s stored estimate, not the value of its larger parent model cell. These derived estimates do not add climate-model resolution or independent observations. They do not resolve individual trees or properties.</p><p>“Mapped area” means the retained part of California covered by the exported source cells. Area weights partition each original clipped cell among its display tiles. Relative sub-tile areas are computed from spherical polygon areas, with holes subtracted, then normalized within the parent to its original exported equal-area weight. This preserves each original cell’s total retained area and gives a total weight of 100%. Statewide early and selected stocks are area-weighted means of the interpolated tile stocks. They need not exactly equal the unsmoothed source-grid means. Histogram percentages, increase/decrease shares and the default statewide card all describe the same interpolated surface.</p><p>The color scale is fixed across all periods, symmetric about zero, and uses a sign-preserving power 0.16 of change divided by the all-period absolute maximum. The nonlinear legend labels true changes; source amounts are not multiplied to increase contrast. The histogram has a fixed symmetric-log horizontal scale, expanding small changes while retaining the full actual range. Equal screen-width bins span unequal actual ranges; hover gives their endpoints. The scale constant is one quarter of the pooled area-weighted median nonzero absolute tile change across all periods, bounded below by one millionth of the full range. The main percent axis stays fixed at 0–100% of mapped area across all periods. The lower detail uses true 0–10% area shares; larger bins are shaded and labelled with their actual area percentage and an upward arrow, without renormalizing a subset. At the early reference all changes are zero.</p><p>Period values cover twenty consecutive model years. Adjacent slider positions share nineteen years. Annual vegetation-carbon stocks are weighted by model-month length within each year, then averaged across the twenty years. One historical simulation and one model member do not quantify all uncertainties. The graphs do not isolate effects of fire, climate, CO₂, insects, land use or management.</p><p><a href="https://oehha.ca.gov/climate-change/epic-2022/impacts-vegetation-and-wildlife/wildfires" target="_blank" rel="noopener">Background: California OEHHA wildfire indicator</a>. This background explains climate and fire conditions; the figures on this page come from the CESM2 model export.</p></details>
+<section class="controls" aria-label="Shared period controls"><div class="toolbar"><strong class="period-label">Climate window: <output id="period-label" for="period"></output></strong><div class="shortcuts"><button type="button" data-period="0">Early · 1850–1869</button><button type="button" data-period="70">Middle · 1920–1939</button><button type="button" data-period="145">Late · 1995–2014</button></div><div class="range-wrap"><label class="sr-only" for="period">Choose a twenty-year period</label><input id="period" type="range" min="0" max="145" step="1" value="145"><div class="range-labels"><span>1850–1869</span><span>1995–2014</span></div></div><button type="button" class="primary" id="play" aria-pressed="false">▶ Play history</button><label class="speed" for="speed">Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div><p id="playback-note" class="control-note"></p></section>
+
+<section class="panel" aria-labelledby="season-title">
+ <header class="panel-head"><p class="eyebrow">01 · Explain a seasonal process</p><h2 id="season-title">Follow a year of heat, water and burning.</h2><p class="subhead">Choose a month on the wheel. The comparisons beside it show how that same month differs from 1850–1869.</p></header>
+ <div class="panel-body">
+  <div class="season-columns">
+   <div class="season-wheel">
+    <div class="month-hint"><span>Selected month: <strong id="month-label"></strong></span><div class="month-step"><button id="previous-month" type="button" aria-label="Previous month">←</button><button id="next-month" type="button" aria-label="Next month">→</button></div></div>
+    <div class="chart-scroll"><svg id="wheel-chart" class="chart" viewBox="0 0 700 455" role="group" aria-label="Interactive seasonal wheel of temperature, surface soil water and monthly modelled burned fraction"><title></title></svg></div>
+    <p class="quiet burn-guide">Burning: the dashed outline is the early amount; the filled bar is the selected amount. Colors show change from the same early calendar month.</p>
+   </div>
+   <div class="comparison">
+    <h3 id="compare-title"></h3><div class="key"><span><i class="early"></i>Hollow point: early reference</span><span><i class="selected"></i>Solid point: selected change</span></div>
+    <div class="chart-scroll"><svg id="compare-chart" class="chart" viewBox="0 0 700 240" role="img" aria-label="Dumbbell comparisons of selected month versus early period for temperature, surface soil water and modelled burned fraction"><title></title></svg></div>
+    <p class="quiet">Each row uses its own units. Zero marks the early reference; the values on the left show actual early → selected amounts.</p>
+   </div>
+  </div>
+  <div id="fire-warning" class="warning" hidden></div>
+  <div class="process-strip"><div class="step heat"><strong>Air temperature</strong><span id="tas-value"></span><small id="tas-change"></small></div><div class="step water"><strong>Surface soil water</strong><span id="water-value"></span><small id="water-change"></small></div><div class="step fire"><strong>Modelled burned vegetation</strong><span id="fire-value"></span><small id="fire-change"></small></div></div>
+  <p class="quiet" id="process-note"></p>
+ </div>
+</section>
+
+<section class="climate-bridge" aria-labelledby="pressure-title">
+ <p class="eyebrow">Why these changes matter</p><h2 id="pressure-title">Less modelled burning is not an all-clear.</h2>
+ <div class="causal-route" aria-label="Carbon dioxide traps heat; warming can increase water stress"><strong>CO₂ traps heat</strong><span class="route-arrow" aria-hidden="true">→</span><strong>Warming raises evaporative demand</strong><span class="route-arrow" aria-hidden="true">→</span><strong>Drought can intensify</strong></div>
+ <p>CO₂ and other greenhouse gases trap extra heat. Warmer air increases evaporative demand, which can dry soils and intensify drought when water is limited, putting pressure on California’s water supplies and ecosystems. This CESM2 run shows a lower average burned fraction in 1995–2014 than in 1850–1869, but that is not evidence of declining real-world wildfire risk: it measures burned vegetation across several fire classes, not wildfire counts. Rainfall, vegetation and management also matter. Warming and water stress remain serious concerns.</p>
+ <p id="climate-selection-summary"></p>
+ <p class="context-source">Scientific context: <a href="https://oehha.ca.gov/climate-change/epic-2022/changes-climate/air-temperatures" target="_blank" rel="noopener">California OEHHA · air temperature</a> · <a href="https://climateresilience.ca.gov/overview/impacts.html" target="_blank" rel="noopener">California Climate Adaptation Strategy · drought and wildfire</a>. These sources provide context; they are separate from the model values above.</p>
+</section>
+
+<section class="panel" aria-labelledby="carbon-title">
+ <header class="panel-head"><p class="eyebrow">02 · Show a state transition</p><h2 id="carbon-title">A changing landscape, and the emissions we can cut.</h2><p class="subhead">Track changes in plant-carbon storage through the historical simulation. Beside it, explore California’s official annual CO₂ emissions inventory.</p></header>
+ <div class="carbon-columns">
+  <section class="map-column" aria-labelledby="map-title">
+   <span class="source-label">CESM2 historical simulation · 1850–2014</span><h3 id="map-title">Where did stored plant carbon change?</h3>
+   <div class="map-layout"><div class="map-wrap"><svg id="map-chart" class="chart" viewBox="0 0 320 435" role="group" aria-label="Selectable California map of changes in stored plant carbon versus 1850–1869"><title></title></svg><p class="map-notes">Hover for a value; click to keep a location selected. Arrow keys move the selection.</p></div>
+   <section class="selected-card" aria-labelledby="cell-title"><h3 id="cell-title">California average</h3><p class="coordinates" id="cell-coordinates"></p><p class="quiet">Carbon held in plant material</p><div class="stock-pair"><span>Early · 1850–1869</span><strong id="cell-early"></strong><span id="cell-period"></span><strong id="cell-current"></strong></div><p id="cell-delta" class="delta"></p><svg id="stock-chart" class="chart stock-chart" viewBox="0 0 285 155" role="img" aria-label="Early and selected plant-carbon stocks on a shared zero-based scale"><title></title></svg><button type="button" id="clear-cell" hidden>Return to state average</button><p class="map-notes" id="cell-context"></p></section></div>
+   <p class="legend-head">Plant-carbon change · kg C/m² · purple: decrease / green: increase</p><div class="color-strip" aria-hidden="true"></div><div class="color-ticks"><span id="legend-low"></span><span>0 · No change</span><span id="legend-high"></span></div>
+   <p class="map-notes">Change is relative to 1850–1869. Small display squares are interpolated estimates from the coarser CESM2 grid; they do not resolve individual trees or properties.</p>
+   <div class="area-shares" aria-label="Share of mapped area by direction of plant-carbon change"><div class="loss"><strong id="loss-share"></strong><span>of mapped area loses plant carbon</span></div><div class="gain"><strong id="gain-share"></strong><span>of mapped area gains plant carbon</span></div><div class="same" id="same-share-card" hidden><strong id="same-share"></strong><span>of mapped area has no change</span></div></div>
+   <p class="quiet" id="map-summary"></p>
+  </section>
+  <section class="emissions-column" aria-labelledby="emissions-title">
+   <span class="source-label">CARB inventory estimates · 2000–2024</span><h3 id="emissions-title">California’s annual CO₂ emissions</h3>
+   <p class="inventory-note">Statewide included CO₂ emissions, including imported electricity. This is an emissions flow, separate from the map’s stored plant carbon.</p>
+   <div class="emissions-topline"><div><span class="emissions-readout-year" id="emissions-year"></span><strong class="emissions-readout-value" id="emissions-value"></strong><span class="emissions-unit">million metric tons CO₂ / year</span></div><p class="emissions-change" id="emissions-change"></p></div>
+   <svg id="emissions-chart" role="group" tabindex="0" aria-label="Interactive statewide CO2 inventory line chart"><title></title></svg>
+   <p class="inventory-note">Hover or tap to read a year. Keyboard: left/right arrows. The line remains statewide when you select a map square.</p>
+   <p id="inventory-window-note"></p>
+   <p class="inventory-note">Annual emissions have fallen, but continued cuts are needed to limit additional warming. Local temperatures reflect global accumulated emissions, not California’s emissions in one year alone.</p>
+   <p class="context-source">Source: <a href="https://ww2.arb.ca.gov/ghg-inventory-data" target="_blank" rel="noopener">CARB AB 32 inventory · 2026 edition</a>. CO₂ only; not all greenhouse gases. Separately reported biogenic and excluded emissions are not included here.</p>
+  </section>
+ </div>
+</section>
+
+<section class="action-ending" aria-labelledby="action-title"><p class="eyebrow">The response is still ours to shape</p><h2 id="action-title">Cut emissions. Protect water. Prepare for heat.</h2><p>California’s climate risks cannot be judged by one fire metric or one green map. Cutting CO₂ emissions limits further warming; protecting ecosystems, using water wisely and preparing for heat help communities face the changes already underway. Progress is possible, but it takes sustained collective action.</p></section>
+
+<details class="methods"><summary>Data, methods and how to read these charts</summary><p id="methods-text"></p>
+<p><strong>Two independent records.</strong> The wheel, dumbbells and plant-carbon map use CESM2 historical r1i1p1f1, 1850–2014, with 1850–1869 as the reference. They are model simulations, not direct observations. Each slider position averages twenty consecutive model years; adjacent positions share nineteen years. The CO₂ line is a separate CARB inventory estimate for 2000–2024. The gold band shows calendar-year overlap only; it does not identify causation or turn inventory estimates into model output. No emissions are inferred before 2000.</p>
+<p><strong>Seasonal quantities.</strong> The wheel shows twelve calendar-month means. Temperature is in °C; mrsos is surface-layer soil water in kg water/m², not all-layer water or saturation. burntFractionAll is the modelled monthly mean percentage of burned vegetation across several fire classes. It is not a wildfire count, and monthly percentages are not added to produce a unique annual burned area. Each dumbbell row uses a symmetric linear change axis fixed across all periods for that calendar month, with the early amount at zero. Actual amounts are listed beside the row. Colors use a fixed sign-preserving power transform to reveal small changes without changing numeric values.</p>
+<p><strong>Map and amounts.</strong> cVeg is a stock of carbon stored in roots, stems and leaves (kg C/m²), not a carbon-emissions rate or an overall ecosystem-health score. Each retained original model cell is subdivided into four by four display tiles and clipped to its California geometry. Display-tile values are bilinear interpolations of available original cell-center stocks; missing neighbors are omitted and remaining weights renormalized. Near an outer edge the nearest available source is used if necessary. Tile areas partition each source cell’s original clipped area weight. Map colors, selections, area shares and displayed statewide stocks use this one interpolated table; displayed statewide means can differ from the unsmoothed source-grid average. Interpolation adds no independent model resolution.</p>
+<p><strong>Map scales.</strong> Colors are symmetric around zero with a fixed, all-period range and a sign-preserving power of 0.16. The legend shows actual changes. All map grid lines and both histogram charts have been removed. Stock bars share a zero-based amount scale fixed across periods for the selected map location or statewide scope. Annual stock values use model-month-length weights before twenty-year averaging.</p>
+<p><strong>CO₂ inventory.</strong> The line uses only the CO₂ row under “Included Emissions” in CARB’s 2026 Inventory by Gas workbook, updated September 21, 2026. Its gas-specific CO₂-equivalent values equal million metric tons CO₂ because CO₂ has a factor of one. Separately reported biogenic CO₂, excluded emissions, other greenhouse gases and CESM2 nbp are not added. It follows AB 32 inventory scope, including imported electricity. The fixed annual axis covers 2000–2024; the vertical axis starts at zero. Downloaded JSON contains full precision, source links, scope and source-workbook SHA-256.</p>
+<p><strong>Interpretation.</strong> This single CESM2 member includes multiple historical forcings and internal variability. These charts do not isolate effects of climate, CO₂, land use, vegetation or management. A lower modelled burned fraction does not demonstrate lower real-world wildfire risk, and map color does not rank overall environmental health. Scientific context on warming, drought and wildfire is linked above; it is not a causal estimate fitted from these plots.</p>
+</details>
 </div><footer class="footer"><span>California · CESM2 · historical · D3.js</span><a id="download-data" href="./california-data.json" download>Download source data and methods</a></footer><p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p><noscript>Enable JavaScript to explore these visualizations.</noscript></main><div class="tooltip" id="tooltip" hidden></div>
 <!-- D3 v7.9.0
 Copyright 2010-2023 Mike Bostock
@@ -155,6 +321,7 @@ function sphericalGeometry(g){
  return g.type==='Polygon'?{type:g.type,coordinates:polygon(g.coordinates)}:g.type==='MultiPolygon'?{type:g.type,coordinates:g.coordinates.map(polygon)}:g;
 }
 function validate(d){
+ if(!d.emissions_inventory||d.emissions_inventory.years?.length!==25||d.emissions_inventory.years.some((r,i)=>r.year!==2000+i||!Number.isFinite(r.co2)||r.co2<0))throw Error('Use the matching historical JSON with the CARB CO₂ inventory included.');
  if(d.schema_version!==2||d.region!=='California'||d.model!=='CESM2'||d.scenario!=='historical')throw Error('This historical page needs its matching historical California JSON (schema 2), including original spatial cells.');
  if(d.periods?.length!==146||!d.reference||!d.methods||!d.boundary)throw Error('Expected 146 complete twenty-year periods, an early reference and boundary.');
  for(const [k,v] of Object.entries({tas:'°C',mrsos:'kg water/m²',burntFractionAll:'%',cVeg:'kg C/m²'}))if(d.units?.[k]!==v)throw Error('Unexpected units for '+k+'.');
@@ -175,10 +342,10 @@ function validate(d){
 function mount(data){
  validate(data);stopCurrent();hideTip();
  const periods=data.periods,ref=data.reference,sp=data.spatial,cells=sp.cells,N=cells.length,lastIndex=periods.length-1;
- let index=lastIndex,month=6,selected=null,selectedPoint=null,filter=null,rate=1,timer=null,playing=false,disposed=false;
+ let index=lastIndex,month=6,selected=null,selectedPoint=null,rate=1,timer=null,playing=false,disposed=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const wheel=$('wheel-chart'),compare=$('compare-chart'),map=$('map-chart'),hist=$('hist-chart'),stock=$('stock-chart');
- [wheel,compare,map,hist,stock].forEach(s=>{s.selectAll('*').remove();s.attr('data-renderer','D3 '+d3.version).append('title');});
+ const wheel=$('wheel-chart'),compare=$('compare-chart'),map=$('map-chart'),stock=$('stock-chart');
+ [wheel,compare,map,stock].forEach(s=>{s.selectAll('*').remove();s.attr('data-renderer','D3 '+d3.version).append('title');});
  const values=periods.flatMap(p=>p.months);
  const metrics=[{key:'tas',name:'Temperature',unit:'°C',color:'#ce6b4e',colors:['#fce7dc','#c54635'],r0:150,r1:171,ref0:144,ref1:148},
  {key:'mrsos',name:'Surface soil water',unit:'kg/m²',color:'#38815e',colors:['#e0f1f6','#388daf'],r0:120,r1:141,ref0:114,ref1:118},
@@ -279,8 +446,8 @@ function mount(data){
  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d'),rasterCache=new Map();
  if(!ctx)throw Error('A 2D canvas is needed to display the interpolated map in this browser.');
  function raster(i){
-  const cacheKey=i+':'+(filter===null?'all':filter);if(rasterCache.has(cacheKey))return rasterCache.get(cacheKey);
-  const colors=tiles.map(t=>{const v=changes[i][t.id],base=mapColor(v);return d3.rgb(filter===null||binIndex(v)===filter?base:d3.interpolateRgb(base,'#faf8ef')(.86));});
+  const cacheKey=i;if(rasterCache.has(cacheKey))return rasterCache.get(cacheKey);
+  const colors=tiles.map(t=>d3.rgb(mapColor(changes[i][t.id])));
   const image=ctx.createImageData(W,H);for(const p of pixels){const c=colors[p.id],o=p.offset;image.data[o]=Math.round(c.r);image.data[o+1]=Math.round(c.g);image.data[o+2]=Math.round(c.b);image.data[o+3]=255;}
   ctx.putImageData(image,0,0);const url=canvas.toDataURL('image/png');rasterCache.set(cacheKey,url);if(rasterCache.size>12)rasterCache.delete(rasterCache.keys().next().value);return url;
  }
@@ -291,57 +458,6 @@ function mount(data){
  stockGroups.append('text').attr('class','stock-number').attr('y',d=>d.y-15).attr('font-weight',700);
  stock.append('g').attr('class','axis').attr('transform','translate(0 115)').call(d3.axisBottom(stockScale).ticks(3).tickSizeOuter(0));
  stock.append('text').attr('x',160).attr('y',145).attr('class','axis-title').attr('text-anchor','middle').text('Plant carbon · kg C/m²');
- // Area-weighted pooled median absolute change calibrates a fixed near-zero
- // expansion. Every period uses these same thresholds and symlog x positions.
- const weighted=[];changes.forEach(delta=>tiles.forEach(c=>{const v=Math.abs(delta[c.id]);if(v>1e-12)weighted.push({v,w:c.weight/changes.length});}));weighted.sort((a,b)=>a.v-b.v);
- let cumulative=0,median=limit/100;const half=d3.sum(weighted,d=>d.w)/2;for(const v of weighted){cumulative+=v.w;if(cumulative>=half){median=v.v;break;}}
- const nearZero=Math.max(limit*1e-6,median/4),hx=d3.scaleSymlog().constant(nearZero).domain([-limit,limit]).range([64,681]);
- const binCount=20,edges=d3.range(binCount+1).map(i=>hx.invert(64+617*i/binCount));edges[0]=-limit;edges[binCount]=limit;edges[binCount/2]=0;
- const binIndex=v=>clamp(d3.bisectRight(edges,v)-1,0,binCount-1);
- const bins=changes.map(delta=>{
-  const out=d3.range(binCount).map(i=>({index:i,x0:edges[i],x1:edges[i+1],ids:[],percent:0}));
-  for(const t of tiles){const b=out[binIndex(delta[t.id])];b.ids.push(t.id);b.percent+=100*t.weight;}
-  if(Math.abs(d3.sum(out,b=>b.percent)-100)>1e-7)throw Error('Interpolated distribution does not sum to 100% of retained area.');
-  return out;
- });
- // Both vertical scales stay fixed as the period changes.
- const topY0=218,topY1=75,detailY0=440,detailY1=356;
- const hy=d3.scaleLinear([0,100],[topY0,topY1]),detailY=d3.scaleLinear([0,10],[detailY0,detailY1]);
- const xTickValues=d3.range(7).map(i=>i===3?0:i===0?-limit:i===6?limit:Math.sign(i-3)*Number(d3.format('.2~g')(Math.abs(hx.invert(64+617*i/6)))));
- const xNumber=v=>v===0?'0':(v>0?'+':'−')+d3.format('.3~g')(Math.abs(v));
- function chartText(x,y,text,size=12,anchor='start',color){const t=hist.append('text').attr('x',x).attr('y',y).attr('font-size',size).attr('text-anchor',anchor).text(text);if(color)t.style('fill',color);return t;}
- chartText(64,18,'1 · All mapped area',15).attr('font-weight',750);
- chartText(681,18,'Vertical scale: 0–100%',12,'end');
- hist.append('rect').attr('x',64).attr('y',36).attr('width',hx(0)-64).attr('height',24).attr('fill','#f1e5f3');
- hist.append('rect').attr('x',hx(0)).attr('y',36).attr('width',681-hx(0)).attr('height',24).attr('fill','#e5efdf');
- chartText((64+hx(0))/2,53,'← LESS plant carbon',12,'middle','#713785').attr('font-weight',700);
- chartText((681+hx(0))/2,53,'MORE plant carbon →',12,'middle','#35622e').attr('font-weight',700);
- hist.append('g').attr('class','grid hist-grid').attr('transform','translate(58 0)').call(d3.axisLeft(hy).tickValues([0,25,50,75,100]).tickSize(-624).tickFormat(''));
- hist.append('g').attr('class','axis hist-y-axis').attr('transform','translate(58 0)').call(d3.axisLeft(hy).tickValues([0,25,50,75,100]).tickFormat(v=>v+'%').tickSizeOuter(0));
- hist.append('g').attr('class','axis').attr('transform','translate(0 '+topY0+')').call(d3.axisBottom(hx).tickValues(xTickValues).tickFormat(xNumber).tickSizeOuter(0));
- hist.append('line').attr('x1',hx(0)).attr('x2',hx(0)).attr('y1',topY1).attr('y2',topY0).attr('stroke','#71836a').attr('stroke-dasharray','3 4');
- chartText(hx(0),260,'0 = same as 1850–1869',12,'middle').attr('font-weight',650);
- chartText(370,281,'Change in plant carbon (kg C/m²)',13,'middle').attr('font-weight',700);
- hist.append('text').attr('font-size',12).attr('transform','translate(15 147) rotate(-90)').attr('text-anchor','middle').text('% of mapped area');
- const histogramBars=hist.append('g').selectAll('.hist-bin').data(d3.range(binCount)).join('rect').attr('class','hist-bin').attr('data-bin',i=>i).attr('data-low',i=>edges[i]).attr('data-high',i=>edges[i+1]).attr('x',i=>hx(edges[i])+.5).attr('width',i=>Math.max(1,hx(edges[i+1])-hx(edges[i])-1)).attr('role','button').attr('tabindex',0);
- const peakLabel=chartText(0,0,'',12,'middle').attr('font-weight',750).attr('pointer-events','none');
- // Transparent targets allow selecting ranges whose bars are very short.
- const histHits=hist.append('g').selectAll('.bin-hit').data(d3.range(binCount)).join('rect').attr('class','bin-hit').attr('x',i=>hx(edges[i])).attr('width',i=>hx(edges[i+1])-hx(edges[i])).attr('y',topY1).attr('height',topY0-topY1).attr('fill','transparent').style('cursor','pointer').attr('aria-hidden','true');
- hist.append('rect').attr('x',45).attr('y',304).attr('width',645).attr('height',196).attr('rx',7).attr('fill','#f4f3e8').attr('stroke','#d1dac5');
- chartText(62,326,'2 · Same bars, zoomed in vertically',14).attr('font-weight',750);
- chartText(62,346,'Only the height scale changes: 0–10% of mapped area.',12);
- hist.append('g').attr('class','axis detail-y-axis').attr('transform','translate(58 0)').call(d3.axisLeft(detailY).tickValues([0,5,10]).tickFormat(v=>v+'%').tickSizeOuter(0));
- hist.append('g').attr('class','axis').attr('transform','translate(0 '+detailY0+')').call(d3.axisBottom(hx).tickValues(xTickValues).tickFormat(xNumber).tickSizeOuter(0));
- hist.append('line').attr('x1',hx(0)).attr('x2',hx(0)).attr('y1',detailY1).attr('y2',detailY0).attr('stroke','#71836a').attr('stroke-dasharray','3 4');
- const detailGroups=hist.append('g').selectAll('.detail-group').data(d3.range(binCount)).join('g').attr('class','detail-group');
- detailGroups.append('rect').attr('class','detail-bin').attr('data-bin',i=>i).attr('x',i=>hx(edges[i])+.5).attr('width',i=>Math.max(1,hx(edges[i+1])-hx(edges[i])-1));
- detailGroups.append('text').attr('class','detail-overflow').attr('font-size',10).attr('x',i=>(hx(edges[i])+hx(edges[i+1]))/2).attr('y',397).attr('text-anchor','middle').attr('transform',i=>'rotate(-90 '+((hx(edges[i])+hx(edges[i+1]))/2)+' 397)');
- const detailHits=hist.append('g').selectAll('.detail-hit').data(d3.range(binCount)).join('rect').attr('class','detail-hit').attr('x',i=>hx(edges[i])).attr('width',i=>hx(edges[i+1])-hx(edges[i])).attr('y',detailY1).attr('height',detailY0-detailY1).attr('fill','transparent').style('cursor','pointer').attr('tabindex',0).attr('role','button');
- chartText(370,486,'Gray bars go above 10%: read their full height in chart 1.',12,'middle');
- const selectedMarker=hist.append('g').attr('class','selected-hist-marker').attr('pointer-events','none');
- selectedMarker.append('line').attr('stroke','#ae7a24').attr('stroke-width',1.8);
- selectedMarker.append('circle').attr('r',5).attr('fill','#c48c28').attr('stroke','#fffdf5').attr('stroke-width',1.5);
- selectedMarker.append('text').attr('x',64).attr('y',526).attr('font-size',12).attr('font-weight',700).style('fill','#8b611b');
  function period(){return periods[index];}
  function monthDescription(i){const m=period().months[i],r=ref.months[i];return months[i]+' · '+label(period())+'\nTemperature: '+fmt(m.tas)+'°C (early '+fmt(r.tas)+'°C)\nSurface soil water: '+fmt(m.mrsos)+' kg/m² (early '+fmt(r.mrsos)+')\nBurned vegetation: '+precise(m.burntFractionAll)+'% (early '+precise(r.burntFractionAll)+'%)';}
  function chooseMonth(i,announce=false){month=(i+12)%12;hideTip();renderSeason();if(announce)$('announcement').text(monthDescription(month));}
@@ -351,7 +467,7 @@ function mount(data){
  let focusTile=0;
  function tilePoint(t){const g=sphericalGeometry(t.geometry),center=projection([t.lon,t.lat]);if(d3.geoContains(g,[t.lon,t.lat]))return center;const centroid=path.centroid(g);if(d3.geoContains(g,projection.invert(centroid)))return centroid;return projection(t.geometry.coordinates[0][0][0]);}
  function pointerTile(e){const point=d3.pointer(e,map.node()),ll=projection.invert(point);if(!ll)return null;const t=surface.tileAt(ll[0],ll[1]);return t?{t,point}:null;}
- function selectTile(i,point){selected=i;focusTile=i;selectedPoint=point||tilePoint(tiles[i]);hideTip();renderMapSelection();renderStock();renderHistogram();$('announcement').text(tileDescription(i));}
+ function selectTile(i,point){selected=i;focusTile=i;selectedPoint=point||tilePoint(tiles[i]);hideTip();renderMapSelection();renderStock();$('announcement').text(tileDescription(i));}
  mapSurface.on('pointermove',e=>{const found=pointerTile(e);if(found){focusTile=found.t.id;showTip(e,tileDescription(found.t.id));}else hideTip();}).on('pointerleave',hideTip).on('click',e=>{const found=pointerTile(e);if(found)selectTile(found.t.id,found.point);}).on('focus',e=>showTip(e,tileDescription(selected??focusTile))).on('blur',hideTip).on('keydown',e=>{
   if(!['Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();let id=selected??focusTile;
   if(e.key==='Home')id=0;else if(e.key==='End')id=tiles.length-1;else if(e.key.startsWith('Arrow')){
@@ -360,12 +476,7 @@ function mount(data){
   }
   selectTile(id);
  });
- $('clear-cell').on('click',()=>{selected=null;selectedPoint=null;renderMapSelection();renderStock();renderHistogram();hideTip();});
- const binDescription=i=>{const b=bins[index][i];return signedPrecise(b.x0)+' to '+signedPrecise(b.x1)+' kg C/m²'+(i===binCount-1?' (upper edge included)':' (upper edge excluded)')+'\n'+fmt(b.percent,2)+'% of mapped California area\n'+b.ids.length+' map squares in this range\nClick to '+(filter===i?'clear':'highlight')+' this range.';};
- function chooseBin(i){filter=filter===i?null:i;renderMapSelection();renderHistogram();hideTip();}
- function attachBins(s){s.on('pointermove',(e,i)=>showTip(e,binDescription(i))).on('pointerleave',hideTip).on('click',(e,i)=>chooseBin(i));}
- attachBins(histogramBars);attachBins(histHits);attachBins(detailHits);detailHits.on('focus',(e,i)=>showTip(e,binDescription(i))).on('blur',hideTip).on('keydown',(e,i)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseBin(i);}});histogramBars.on('focus',(e,i)=>showTip(e,binDescription(i))).on('blur',hideTip).on('keydown',(e,i)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseBin(i);}});
- $('clear-filter').on('click',()=>{filter=null;renderMapSelection();renderHistogram();hideTip();});
+ $('clear-cell').on('click',()=>{selected=null;selectedPoint=null;renderMapSelection();renderStock();hideTip();});
  function renderSeason(){
   const m=period().months[month],r=ref.months[month];
   wheel.attr('data-selected-month',month+1).attr('data-period',index);wheel.select('title').text(monthDescription(month));
@@ -403,7 +514,7 @@ function mount(data){
   $('cell-coordinates').text(selected===null?'Area-weighted mean of the interpolated surface.':'Estimate for the selected map square.');
   $('cell-early').text(stockNumber(r)+' kg C/m²').attr('data-value',r);$('cell-current').text(stockNumber(v)+' kg C/m²').attr('data-value',v);$('cell-period').text('Selected · '+label(period()));
   $('cell-delta').text(changeNumber(delta)+' kg C/m²').attr('data-value',delta).style('color',delta<0?'#783b94':delta>0?'#477739':'#6a7054');$('clear-cell').property('hidden',selected===null);
-  $('cell-context').text('Interpolated from CESM2’s coarser grid. The map, these amounts and the distribution use the same estimates; smaller tiles are not additional model observations.');
+  $('cell-context').text('Interpolated from CESM2’s coarser grid. The map and these amounts use the same estimates; smaller tiles are not additional model observations.');
   stock.attr('data-selected-tile',selected===null?'state':selected);stock.select('title').text('Interpolated early '+stockNumber(r)+'; selected '+stockNumber(v)+' kg C/m².');
   stockGroups.select('.stock-bar').attr('data-value',d=>d.key==='early'?r:v).attr('width',d=>Math.max(0,stockScale(d.key==='early'?r:v)-stockScale(0))).attr('fill',d=>d.key==='early'?'#c3cda4':delta<0?'#a378b2':delta>0?'#719e60':'#b6bd98');
   stockGroups.select('.stock-number').attr('x',d=>Math.max(59,stockScale(d.key==='early'?r:v))).attr('text-anchor',d=>stockScale(d.key==='early'?r:v)>250?'end':'middle').text(d=>stockNumber(d.key==='early'?r:v));
@@ -413,35 +524,79 @@ function mount(data){
   locationMarker.attr('cx',selectedPoint?.[0]??0).attr('cy',selectedPoint?.[1]??0).attr('display',selected===null?'none':null).attr('data-tile',selected===null?'':selected);
   map.attr('data-selected-tile',selected===null?'state':selected).attr('data-value',selected===null?stateStocks[index]-stateStocks[0]:changes[index][selected]).attr('data-color',selected===null?null:mapColor(changes[index][selected]));
   mapSurface.attr('aria-label',selected===null?'Interpolated California map. Click to pin an estimate; use arrow keys to move between small tiles.':tileDescription(selected)+' Use arrow keys to move between small tiles.');
-  $('clear-filter').property('hidden',filter===null);
-  $('filter-message').text(filter===null?'All map squares are shown. No range is highlighted.':fmt(bins[index][filter].percent,1)+'% of mapped area has a change from '+signedPrecise(edges[filter])+' to '+signedPrecise(edges[filter+1])+' kg C/m² · other ranges dimmed.'+(selected!==null&&binIndex(changes[index][selected])!==filter?' Your selected square is outside this range.':''));
  }
- function renderHistogram(){
-  hist.attr('data-period',index);hist.select('title').text('Area-weighted plant-carbon change distribution, '+label(period())+'.');
-  histogramBars.attr('y',i=>hy(bins[index][i].percent)).attr('height',i=>Math.max(0,hy(0)-hy(bins[index][i].percent))).attr('fill',i=>{const b=bins[index][i],total=d3.sum(b.ids,j=>tiles[j].weight);return mapColor(total?d3.sum(b.ids,j=>changes[index][j]*tiles[j].weight)/total:(edges[i]+edges[i+1])/2);}).attr('stroke',i=>i===filter?'#a97823':'none').attr('stroke-width',2).attr('data-percent',i=>bins[index][i].percent).attr('aria-label',i=>binDescription(i)).attr('aria-pressed',i=>String(i===filter));
-  detailGroups.select('.detail-bin').attr('y',i=>detailY(Math.min(10,bins[index][i].percent))).attr('height',i=>Math.max(0,detailY0-detailY(Math.min(10,bins[index][i].percent)))).attr('fill',i=>bins[index][i].percent>10?'#dce1d2':histogramBars.filter(j=>j===i).attr('fill')).attr('stroke',i=>i===filter?'#aa7a20':'none').attr('stroke-width',2).attr('data-percent',i=>bins[index][i].percent);
-  detailGroups.select('.detail-overflow').attr('display',i=>bins[index][i].percent>10?null:'none').text(i=>fmt(bins[index][i].percent,1)+'% ↑');
-   const peak=d3.greatest(bins[index],b=>b.percent);peakLabel.attr('x',(hx(peak.x0)+hx(peak.x1))/2).attr('y',hy(peak.percent)-7).text(fmt(peak.percent,1)+'%');
-   $('hist-example').text(index===0?'In the early period, every square has 0 change because it is compared with itself.':'How to read a bar: '+fmt(peak.percent,1)+'% of mapped area falls between '+xNumber(peak.x0)+' and '+xNumber(peak.x1)+' kg C/m² of change (the tallest bar).');
-  detailHits.attr('aria-label',i=>binDescription(i)).attr('aria-pressed',i=>String(i===filter));
-  selectedMarker.attr('display',selected===null?'none':null);
-  if(selected!==null){const x=hx(changes[index][selected]);selectedMarker.attr('data-value',changes[index][selected]);selectedMarker.select('line').attr('x1',x).attr('x2',x).attr('y1',topY0+3).attr('y2',topY0-18);selectedMarker.select('circle').attr('cx',x).attr('cy',topY0-18);selectedMarker.select('text').text('● Selected map square: '+changeNumber(changes[index][selected])+' kg C/m²');}
- }
+  // Official CARB inventory is separate from the CESM2 climate simulation.
+  const inventory=data.emissions_inventory,emissionRows=inventory.years;
+  let emissionYear=emissionRows.at(-1).year,emissionObserver=null;
+  const emissionSvg=$('emissions-chart');
+  let ex,ey,emissionBand,emissionFocus;
+  function inventoryDescription(row){return row.year+' · '+fmt(row.co2,1)+' million metric tons CO₂\nCARB AB 32 inventory: included CO₂ emissions.\nSeparate from CESM2 plant-carbon stocks and land carbon exchange.';}
+  function showEmissionYear(year,announce=false){
+    const row=emissionRows.find(d=>d.year===year)||emissionRows.at(-1);emissionYear=row.year;
+    $('emissions-year').text(String(row.year));$('emissions-value').text(fmt(row.co2,1));
+    const percent=100*(row.co2/emissionRows[0].co2-1);
+    $('emissions-change').text((Math.abs(percent)<1e-8?'Same as ':percent<0?fmt(-percent,1)+'% below ':fmt(percent,1)+'% above ')+emissionRows[0].year+' annual CO₂ emissions');
+    emissionSvg.attr('data-selected-year',row.year).attr('data-value',row.co2).attr('aria-label','California annual CO₂ emissions, 2000–2024. '+inventoryDescription(row)+' Use left and right arrow keys to read each year.');
+    if(emissionFocus){
+      emissionFocus.attr('transform','translate('+ex(row.year)+',0)');
+      emissionFocus.select('line').attr('y1',ey(row.co2)).attr('y2',ey(0));
+      emissionFocus.select('circle').attr('cy',ey(row.co2));
+    }
+    if(announce)$('announcement').text(inventoryDescription(row));
+  }
+  function renderEmissionsWindow(){
+    if(!emissionBand)return;
+    const first=emissionRows[0].year,last=emissionRows.at(-1).year;
+    const left=Math.max(period().start,first),right=Math.min(period().end,last),overlap=left<=right;
+    emissionBand.attr('display',overlap?null:'none');
+    if(overlap)emissionBand.attr('x',ex(Math.max(first,left-.5))).attr('width',Math.max(2,ex(Math.min(last,right+.5))-ex(Math.max(first,left-.5))));
+    $('inventory-window-note').text(overlap?'Gold shading marks '+left+'–'+right+', the years shared with the selected '+label(period())+' climate window. The inventory continues to 2024.':'The selected '+label(period())+' climate window predates this inventory. The CO₂ record below is still 2000–2024; earlier emissions are not estimated.');
+  }
+  function drawEmissionsChart(){
+    const width=Math.max(300,Math.min(700,emissionSvg.node().parentElement.clientWidth||(innerWidth<900?innerWidth-64:640))),height=width<450?320:370;
+    const margin={left:48,right:20,top:35,bottom:45},bottom=height-margin.bottom;
+    ex=d3.scaleLinear().domain(d3.extent(emissionRows,d=>d.year)).range([margin.left,width-margin.right]);
+    ey=d3.scaleLinear().domain([0,d3.max(emissionRows,d=>d.co2)*1.08]).nice(4).range([bottom,margin.top]);
+    emissionSvg.attr('viewBox','0 0 '+width+' '+height).attr('data-renderer','D3 '+d3.version);
+    emissionSvg.selectAll('*').remove();
+    emissionSvg.append('title').text('California statewide annual CO₂ emissions, CARB inventory estimates, 2000–2024. Not a climate-model projection.');
+    emissionSvg.append('g').attr('class','grid').attr('transform','translate('+margin.left+',0)').call(d3.axisLeft(ey).ticks(4).tickSize(-(width-margin.left-margin.right)).tickFormat('')).call(g=>g.select('.domain').remove());
+    emissionBand=emissionSvg.append('rect').attr('class','inventory-climate-window').attr('y',margin.top).attr('height',bottom-margin.top).attr('fill','#e7c38c').attr('opacity',.24).attr('pointer-events','none');
+    emissionSvg.append('g').attr('class','axis').attr('transform','translate('+margin.left+',0)').call(d3.axisLeft(ey).ticks(4).tickSizeOuter(0));
+    emissionSvg.append('g').attr('class','axis').attr('transform','translate(0,'+bottom+')').call(d3.axisBottom(ex).tickValues(width<450?[2000,2010,2020,2024]:[2000,2005,2010,2015,2020,2024]).tickFormat(d3.format('d')).tickSizeOuter(0));
+    emissionSvg.append('text').attr('x',margin.left).attr('y',16).attr('font-weight',650).text('Million metric tons CO₂ / year');
+    emissionSvg.append('text').attr('x',width-margin.right).attr('y',height-5).attr('text-anchor','end').text('Inventory year');
+    const line=d3.line().x(d=>ex(d.year)).y(d=>ey(d.co2)).curve(d3.curveLinear);
+    emissionSvg.append('path').datum(emissionRows).attr('class','emissions-line').attr('d',line).attr('fill','none').attr('stroke','#ba5d2d').attr('stroke-width',2.6).attr('stroke-linejoin','round');
+    emissionSvg.append('g').selectAll('circle').data(emissionRows).join('circle').attr('class','emissions-point').attr('cx',d=>ex(d.year)).attr('cy',d=>ey(d.co2)).attr('r',2.5).attr('fill','#ba5d2d').attr('data-year',d=>d.year).attr('data-value',d=>d.co2);
+    emissionFocus=emissionSvg.append('g').attr('class','emissions-focus').attr('pointer-events','none');
+    emissionFocus.append('line').attr('stroke','#a86736').attr('stroke-width',1).attr('stroke-dasharray','3 4');
+    emissionFocus.append('circle').attr('r',5).attr('fill','#ba5d2d').attr('stroke','#fff9ef').attr('stroke-width',2);
+    const nearest=e=>{const [x]=d3.pointer(e,emissionSvg.node());return emissionRows[clamp(Math.round(ex.invert(x))-emissionRows[0].year,0,emissionRows.length-1)];};
+    emissionSvg.append('rect').attr('class','emissions-hit').attr('x',margin.left).attr('y',margin.top).attr('width',width-margin.left-margin.right).attr('height',bottom-margin.top).attr('fill','transparent').style('cursor','crosshair')
+      .on('pointermove',e=>{const row=nearest(e);showEmissionYear(row.year);showTip(e,inventoryDescription(row));})
+      .on('pointerleave',()=>{hideTip();showEmissionYear(emissionRows.at(-1).year);})
+      .on('click',e=>showEmissionYear(nearest(e).year,true));
+    showEmissionYear(emissionYear);renderEmissionsWindow();
+  }
+  emissionSvg.on('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const first=emissionRows[0].year,last=emissionRows.at(-1).year;showEmissionYear(e.key==='Home'?first:e.key==='End'?last:clamp(emissionYear+(e.key==='ArrowLeft'?-1:1),first,last),true);}}).on('blur',()=>{hideTip();showEmissionYear(emissionRows.at(-1).year);});
+  drawEmissionsChart();
+  if(typeof ResizeObserver!=='undefined'){emissionObserver=new ResizeObserver(drawEmissionsChart);emissionObserver.observe(emissionSvg.node().parentElement);}
+
  function renderPeriod(){
   if(disposed)return;hideTip();$('period-label').text(label(period()));$('period').property('value',index).attr('aria-valuetext',label(period())).style('--progress',100*index/lastIndex+'%');d3.selectAll('[data-period]').filter(function(){return this.tagName==='BUTTON';}).attr('aria-pressed',function(){return String(+this.dataset.period===index);});
-  renderSeason();map.attr('data-period',index);map.select('title').text('Interpolated plant-carbon changes, '+label(period())+' vs 1850–1869. Colors, estimates and area shares use the same display tiles.');renderMapSelection();renderStock();renderHistogram();
+  renderSeason();map.attr('data-period',index);map.select('title').text('Interpolated plant-carbon changes, '+label(period())+' vs 1850–1869. Colors, estimates and area shares use the same display tiles.');renderMapSelection();renderStock();
   let up=0,down=0,unchanged=0;for(const c of tiles){const v=changes[index][c.id];if(v>1e-9)up+=c.weight;else if(v< -1e-9)down+=c.weight;else unchanged+=c.weight;}
    $('loss-share').text(fmt(down*100,1)+'%');$('gain-share').text(fmt(up*100,1)+'%');$('same-share-card').property('hidden',unchanged<1e-9);$('same-share').text(fmt(unchanged*100,1)+'%');
-   $('distribution-period').text('Selected period: '+label(period())+' · compared with 1850–1869.');
   const avg=stateStocks[index]-stateStocks[0];
   $('map-summary').text(index===0?'At the early reference, every interpolated tile has zero change. Move the period slider to reveal the simulated historical transition.':fmt(up*100,1)+'% of the interpolated surface area has increased plant carbon; '+fmt(down*100,1)+'% has decreased'+(unchanged>1e-9?'; '+fmt(unchanged*100,1)+'% is unchanged.':'.')+' The interpolated statewide mean change is '+signed(avg)+' kg C/m².');
-  $('takeaway-text').text('The wheel shows the seasonal cycle averaged over '+label(period())+'. The map compares that period’s interpolated stored plant carbon with 1850–1869, tile by tile. '+(index===0?'Choose a later period to compare the model’s historical changes.':'The interpolated statewide mean changes by '+signed(avg)+' kg C/m²; explore the map to see which places share that direction and which differ.')+' More stored carbon alone does not establish healthier forests, and these charts do not isolate the causes of change.');
+  $('climate-selection-summary').text('Selected '+label(period())+' vs 1850–1869 · annual mean temperature '+signed(period().annual.tas-ref.annual.tas,2)+'°C · surface soil water '+signed(period().annual.mrsos-ref.annual.mrsos,2)+' kg/m² · modelled burned fraction '+signedPrecise(period().annual.burntFractionAll-ref.annual.burntFractionAll)+' percentage points.');renderEmissionsWindow();
   updatePlayback();
  }
- function updatePlayback(){$('play').text(playing?'Ⅱ Pause history':index===lastIndex?'↻ Play history':'▶ Play history').attr('aria-pressed',String(playing));$('playback-note').text((playing?'Playing historical periods. ':'Paused. ')+'The slider updates both panels. Click a month on the wheel to explore the seasonal cycle. '+fmt(1000/rate/1000,2)+' seconds per one-year shift of the twenty-year window.');}
+ function updatePlayback(){$('play').text(playing?'Ⅱ Pause history':index===lastIndex?'↻ Play history':'▶ Play history').attr('aria-pressed',String(playing));$('playback-note').text((playing?'Playing historical periods. ':'Paused. ')+'The slider updates the wheel, dumbbells and map. CARB emissions use their own annual time axis. '+fmt(1000/rate/1000,2)+' seconds per one-year shift of the twenty-year window.');}
  function pause(){playing=false;if(timer){timer.stop();timer=null;}updatePlayback();}
  function startTimer(){if(timer)timer.stop();timer=d3.interval(()=>{if(index>=lastIndex){pause();return;}index++;renderPeriod();if(index===lastIndex)pause();},1000/rate);}
- function setIndex(i,announce=false){pause();index=clamp(Math.round(i),0,lastIndex);renderPeriod();if(announce)$('announcement').text('Both charts now show '+label(period())+'.');}
+ function setIndex(i,announce=false){pause();index=clamp(Math.round(i),0,lastIndex);renderPeriod();if(announce)$('announcement').text('Climate charts now show '+label(period())+'.');}
  $('play').on('click',()=>{if(playing){pause();return;}if(index===lastIndex){index=0;renderPeriod();}playing=true;updatePlayback();startTimer();});
  $('speed').property('value','1').on('change',e=>{const n=Number(e.currentTarget.value);rate=[.25,.5,1,2,4].includes(n)?n:1;if(playing)startTimer();updatePlayback();});
  d3.selectAll('button[data-period]').on('click',function(){setIndex(+this.dataset.period,true);});
@@ -449,13 +604,13 @@ function mount(data){
  function scrub(event){const source=event.sourceEvent;if(source?.cancelable)source.preventDefault();const point=source?.changedTouches?.[0]||source;if(!point)return;const b=range.node().getBoundingClientRect(),x=clamp(point.clientX-b.left-11,0,Math.max(1,b.width-22));setIndex(x/Math.max(1,b.width-22)*lastIndex);}
  range.call(d3.drag().touchable(()=>true).container(()=>document.documentElement).on('start',scrub).on('drag',scrub));
  d3.select(document).on('visibilitychange.california',()=>{if(document.hidden)pause();}).on('keydown.california',e=>{if(e.key==='Escape'){pause();hideTip();}});d3.select(window).on('pagehide.california',pause);
- stopCurrent=()=>{disposed=true;if(timer)timer.stop();hideTip();d3.select(window).on('.california',null);d3.select(document).on('.california',null);};
+ stopCurrent=()=>{disposed=true;if(emissionObserver)emissionObserver.disconnect();if(timer)timer.stop();hideTip();d3.select(window).on('.california',null);d3.select(document).on('.california',null);};
  const positions=[-1,-.05,-.001,0,.001,.05,1];
  d3.select('.color-strip').style('background','linear-gradient(to right,'+d3.range(0,1.001,.025).map(t=>{const u=t*2-1;return mapColor(Math.sign(u)*Math.pow(Math.abs(u),1/power)*limit)+' '+(t*100)+'%';}).join(',')+')');
  d3.select('.color-ticks').selectAll('*').remove();
  d3.select('.color-ticks').selectAll('span').data(positions).join('span').style('left',v=>(50+50*Math.sign(v)*Math.pow(Math.abs(v),power))+'%').style('transform',v=>v===-1?'none':v===1?'translateX(-100%)':'translateX(-50%)').text(v=>v===0?'0':signedPrecise(v*limit));
  const methods=data.methods;$('methods-text').text('CESM2 · '+data.scenario.toUpperCase()+' · member '+data.member+' · '+data.calendar+' calendar. '+N+' original cells supply '+tiles.length+' clipped interpolated display tiles. '+fmt(methods.retained_area_percent,2)+'% of the state boundary area is retained. '+(reduced?'Reduced-motion preference detected; no decorative animation is used. ':'')+'Source variables: tas, mrsos, burntFractionAll and cVeg. '+Object.entries(methods.sources||{}).map(([k,v])=>k+': '+v).join(' · '));
- $('explorer').property('hidden',false);$('status').property('hidden',true);$('local-data').property('open',false);renderPeriod();
+ $('explorer').property('hidden',false);$('status').property('hidden',true);$('local-data').property('open',false).property('hidden',true);renderPeriod();
 }
 function showError(error){stopCurrent();$('explorer').property('hidden',true);$('status').property('hidden',false).classed('error',true).text(error.message+' No substitute climate data have been displayed.');$('local-data').property('hidden',false).property('open',true);console.error(error);}
 $('file-input').on('change',async e=>{const file=e.currentTarget.files?.[0];if(!file)return;const r=++loadRevision;try{const data=JSON.parse(await file.text());if(r!==loadRevision)return;validate(data);mount(data);if(blobURL)URL.revokeObjectURL(blobURL);blobURL=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));$('download-data').attr('href',blobURL);}catch(error){if(r===loadRevision)showError(error);}});
