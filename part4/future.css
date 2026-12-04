@@ -10,10 +10,6 @@
 }
 .edition-masthead + main > .future-edition { margin-top: 0; border-top: 0; }
 .future-intro { min-height: clamp(285px, 52svh, 485px); }
-.future-edition .future-interlude { min-height: 108svh; }
-.future-interlude .future-intro {
-  position: sticky; top: 9svh; min-height: 67svh; align-content: center; row-gap: .7rem;
-}
 .future-edition .future-intro p { margin-bottom: 0; }
 .future-edition .future-intro .future-age-link { margin-top: .85rem; }
 .future-edition .future-age-link {
