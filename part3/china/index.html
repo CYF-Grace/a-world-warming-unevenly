@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Carbon Uptake in the Yangtze River Basin</title>
-  <link rel="stylesheet" href="yangtze.css">
+  <link rel="stylesheet" href="yangtze.css?v=4">
   <script src="d3.min.js" defer></script>
-  <script type="module" src="yangtze.js"></script>
+  <script type="module" src="yangtze.js?v=4"></script>
 </head>
 <body>
 <header class="site-header"><a href="../../index.html#part3" target="_top">Part 3 · Regional stories</a><span>Yangtze River Basin</span></header>
@@ -42,10 +42,16 @@
             <div><dt>Leaf area index</dt><dd id="lai-change"></dd></div>
           </dl>
           <p class="caption">Basin averages, 1850–1879 compared with 1986–2015. Gross uptake counts carbon taken in through photosynthesis before respiration and other losses.</p>
-          <button type="button" id="reveal-co2" aria-expanded="false" aria-controls="co2-reveal">What drove the increase?</button>
+          <fieldset class="greening-guess">
+            <legend>Is the increase good news or bad news?</legend>
+            <div class="options">
+              <button type="button" data-guess="good" aria-controls="co2-reveal" aria-expanded="false">Good news</button>
+              <button type="button" data-guess="bad" aria-controls="co2-reveal" aria-expanded="false">Bad news</button>
+            </div>
+          </fieldset>
           <div id="co2-reveal" hidden>
             <h3>More CO₂ can fuel more photosynthesis</h3>
-            <p>As emissions raised atmospheric CO₂, plants had more of it available for photosynthesis. This effect can increase carbon uptake when plants have enough water, light, and nutrients. The historical run combines changes in CO₂, weather, and land use.</p>
+            <p>As emissions raised atmospheric CO₂, plants had more of it available for photosynthesis. This can increase carbon uptake when plants have enough water, light, and nutrients. The same extra CO₂ also traps heat, so a greener basin can still face greater heat and water stress. This historical run combines changes in CO₂, weather, and land use.</p>
             <figure class="trajectory-figure">
               <svg id="co2-uptake" viewBox="0 0 396 221" role="group" aria-label="Trajectory of atmospheric carbon dioxide and Yangtze gross summer carbon uptake"></svg>
               <figcaption id="trajectory-year" aria-live="polite">Each dot is one summer, 1979–2015. Select a dot to show that summer on the map.</figcaption>
@@ -61,105 +67,101 @@
   <section class="chapter" id="mechanisms" aria-labelledby="mechanisms-title">
     <div class="section-heading">
       <h2 id="mechanisms-title">One change in the air, two effects on land</h2>
-      <p>CO₂ also traps heat. Follow the global concentration and Yangtze summer air temperature on the same time scale, then explore how heat and water move through the basin.</p>
+      <p>More atmospheric CO₂ also warms the air. Follow that heat through the soil, the river, and the habitats they support.</p>
     </div>
     <div class="instrument climate-context">
       <div class="toolbar">
         <label for="context-year">Summer <output id="context-year-label" for="context-year"></output></label>
-        <input id="context-year" type="range" list="wildlife-dates" aria-label="Summer shown on the carbon dioxide and temperature charts">
+        <input id="context-year" type="range" list="wildlife-dates" aria-label="Summer shown on the atmospheric carbon dioxide chart">
         <datalist id="wildlife-dates"><option value="1979"><option value="2002"><option value="2003"><option value="2015"></datalist>
       </div>
       <div class="context-charts">
         <figure>
-          <figcaption><h3>Global atmospheric CO₂</h3><output id="context-co2"></output></figcaption>
+          <figcaption>
+            <h3>Global atmospheric CO₂</h3><output id="context-co2"></output>
+            <div class="line-key"><span>5-year rolling mean</span><span>Individual years</span></div>
+          </figcaption>
           <svg id="co2-trend" viewBox="0 0 525 156" role="img" aria-label="NOAA annual atmospheric carbon dioxide, 1979–2015"></svg>
         </figure>
-        <figure>
-          <figcaption><h3>Yangtze summer air temperature</h3><output id="context-temperature"></output></figcaption>
-          <svg id="temperature-trend" viewBox="0 0 525 156" role="img" aria-label="Modeled Yangtze summer air temperature, 1979–2015"></svg>
-        </figure>
+        <section class="wildlife-panel" aria-labelledby="wildlife-title">
+          <div class="wildlife-heading"><h3 id="wildlife-title">Wildlife in the river and wetlands</h3><output id="wildlife-year" aria-label="Wildlife display year"></output></div>
+          <table class="wildlife-table">
+            <thead><tr><th scope="col">Species</th><th scope="col" class="wildlife-habitat">Habitat</th><th scope="col">Record</th><th scope="col">In the scene</th></tr></thead>
+            <tbody id="wildlife-rows"></tbody>
+          </table>
+          <p class="caption">Baiji and paddlefish icons remain through their last confirmed records. The crane represents a winter visitor.</p>
+        </section>
       </div>
-      <p class="caption context-span" id="context-span">The paired charts cover 1979–2015, when the NOAA record overlaps the historical simulation.</p>
     </div>
-
-    <section class="instrument wildlife-panel" aria-labelledby="wildlife-title">
-      <div class="wildlife-heading"><h3 id="wildlife-title">Wildlife in the river and wetlands</h3><output id="wildlife-year" aria-label="Wildlife display year"></output></div>
-      <table class="wildlife-table">
-        <thead><tr><th scope="col">Species</th><th scope="col" class="wildlife-habitat">Habitat</th><th scope="col">Record</th><th scope="col">In the scene</th></tr></thead>
-        <tbody id="wildlife-rows"></tbody>
-      </table>
-      <p class="caption">Baiji and paddlefish icons remain through their last confirmed record. The crane represents a winter visitor. These are separate wildlife records; the climate simulation tracks land and water, and the illustration shows examples of habitat.</p>
-    </section>
 
     <div class="instrument field-instrument">
       <div class="toolbar field-toolbar">
         <label for="field-year">Summer <output id="field-year-label" for="field-year"></output></label>
         <input id="field-year" type="range" aria-label="Summer shown in the river cross-section">
-        <p class="caption scene-instructions">Select the soil, water, or arrows in the drawing to see the data.</p>
+        <p class="caption scene-instructions">Select a feature or a sentence below to see what happens next.</p>
       </div>
       <div class="field-grid">
         <figure class="field-figure">
-          <svg id="cross-section" viewBox="0 0 720 420" role="group" aria-label="Interactive river cross-section showing modeled runoff, land-surface temperature, soil moisture, and transpiration"></svg>
-          <figcaption>Each mark shows a modeled basin mean for June–August. Water height is an index of runoff. It does not measure river depth or discharge at a gauge.</figcaption>
+          <svg id="cross-section" viewBox="0 0 720 420" role="group" aria-label="Interactive river cross-section showing atmospheric CO₂, summer air temperature, plant transpiration, soil moisture, runoff, and wildlife"></svg>
+          <figcaption>Land and water marks show modeled June–August basin averages. The waterline illustrates runoff as a proxy for water supply to rivers.</figcaption>
         </figure>
-        <aside class="metric-detail" aria-labelledby="metric-title">
+        <aside class="metric-detail" id="effect-panel" aria-labelledby="metric-title">
           <div class="metric-head">
             <h3 id="metric-title"></h3><output id="metric-value"></output>
           </div>
           <p id="metric-copy"></p>
-          <p class="caption" id="metric-period"></p>
-          <figure>
-            <figcaption class="history-controls">
-              <span id="metric-average-caption">Mean by five-summer period</span>
-              <label>Average <select id="metric-average"><option value="3">3 years</option><option value="5" selected>5 years</option></select></label>
+          <figure id="metric-trend-panel" hidden>
+            <figcaption class="line-key">
+              <span>5-year rolling mean</span><span>Individual years</span>
             </figcaption>
-            <svg id="metric-history" viewBox="0 0 365 146" role="img"></svg>
+            <svg id="metric-history" viewBox="0 0 450 232" role="img"></svg>
           </figure>
-          <svg id="metric-map" viewBox="0 0 365 155" role="img"></svg>
-          <p id="metric-map-note" class="caption"></p>
+          <figure id="metric-outcome-panel" hidden>
+            <svg id="metric-outcome" viewBox="0 0 470 228" role="group"></svg>
+            <p class="caption" id="metric-outcome-summary"></p>
+            <figcaption id="metric-outcome-detail" aria-live="polite"></figcaption>
+          </figure>
+          <figure id="metric-wildlife-panel" hidden>
+            <svg id="metric-wildlife" viewBox="0 0 450 160" role="group" aria-label="Timeline of the last verified Baiji and Chinese paddlefish records"></svg>
+            <figcaption class="caption">Two documented last sightings. See the wildlife table for sources.</figcaption>
+          </figure>
         </aside>
+      </div>
+      <div class="cause-chain" aria-labelledby="cause-chain-title">
+        <h3 id="cause-chain-title">How heat and drought reinforce each other</h3>
+        <ol>
+          <li><button type="button" data-effect="co2" aria-pressed="false">Burning fossil fuels adds CO₂ to the atmosphere.</button></li>
+          <li><button type="button" data-effect="temperature" aria-pressed="false">As CO₂ builds up, the atmosphere traps more heat.</button></li>
+          <li><button type="button" data-effect="transpiration" aria-pressed="false">Warmer air can draw more water through leaves while plants still have water to lose.</button></li>
+          <li><button type="button" data-effect="soil" aria-pressed="false">With little rain to replace that water, soils dry out and plants come under stress.</button></li>
+          <li><button type="button" data-effect="runoff" aria-pressed="false">During drought, drier soils and less rain can leave less runoff to feed rivers and lakes.</button></li>
+          <li><button type="button" data-effect="wildlife" aria-pressed="false">Low water can shrink or disconnect habitat, putting aquatic wildlife at greater risk.</button></li>
+          <li><button type="button" data-effect="feedback" aria-pressed="false">As the land dries, less water evaporates to cool it. More energy heats the surface and the nearby air, worsening the drought.</button></li>
+        </ol>
+        <p class="caption">Research on the upper Yangtze’s 2022 drought documented this heat–soil feedback. <a href="https://doi.org/10.1029/2024GL114165">An et al. · Geophysical Research Letters</a></p>
       </div>
     </div>
   </section>
 
   <section class="chapter" id="consequences" aria-labelledby="consequences-title">
     <div class="section-heading">
-      <h2 id="consequences-title">When hot and dry happen together</h2>
-      <p>Each basin cell shows heat and dry soil independently. Height shows heat above a local threshold; deeper reds show a larger soil-water deficit. A dry cell can be flat, and a hot cell can stay pale.</p>
+      <h2 id="consequences-title">What the Yangtze has already seen</h2>
     </div>
-    <div class="instrument stress-view">
-      <div class="toolbar stress-toolbar">
-        <label for="stress-year">Summer <output id="stress-year-label" for="stress-year"></output></label>
-        <input id="stress-year" type="range" aria-label="Summer shown on the heat and drought map">
-        <label class="threshold">Air temperature above <select id="hot-threshold"></select></label>
-        <label class="threshold">Soil moisture below <select id="dry-threshold"></select></label>
-        <output id="stress-summary" aria-live="polite"></output>
-      </div>
-      <figure>
-        <svg id="stress-map" viewBox="0 0 800 415" role="group" aria-label="Three-dimensional map showing summer heat by height and soil-water deficit by red intensity"></svg>
-        <figcaption id="stress-detail" aria-live="polite">Select a cell to read temperature, soil moisture, and both local thresholds.</figcaption>
-      </figure>
-    </div>
-
-    <div class="impact-heading">
-      <h3>What the 2022 drought meant on the ground</h3>
-      <p>Separate observations from after the model record ends in 2015. A study of the Yangtze River Valley found that summer 2022 was 2.0 °C warmer and received 24.8% less rain than its 1961–2020 average. <a href="https://doi.org/10.1175/BAMS-D-23-0258.1">BAMS · 2022 event study</a></p>
-    </div>
-    <div class="impact-grid">
+    <div class="impact-grid photo-briefs">
       <article>
-        <h4>Porpoises lost a route to deeper water</h4>
-        <p>As Poyang Lake shrank, shallow connections to deeper channels became harder to cross. The Chinese Academy of Sciences reported that more than 30 Yangtze finless porpoises in the Songmenshan area could not return to deeper water. Researchers moved two females to another part of the lake.</p>
-        <a href="https://english.ihb.cas.cn/sy/202302/t20230220_327445.html">Chinese Academy of Sciences · Poyang Lake field response</a> · <a href="https://doi.org/10.1016/j.scitotenv.2022.155954">Li et al. · Porpoise habitat</a>
+        <img src="https://www.ecns.cn/hd/2022/08/18/8a752bf040ab46c08e0c0a3022bab659.jpg" alt="Pedestrians shelter under umbrellas on a sunlit street in Chongqing" loading="lazy" referrerpolicy="no-referrer">
+        <h3>Heat in Chongqing</h3>
+        <p>On August 17, 2022, pedestrians used umbrellas to escape the sun as Chongqing reached 44.6 °C. Across the Yangtze River Valley, that summer averaged 2.0 °C above the 1961–2020 mean. <a href="https://www.ecns.cn/hd/2022-08-18/detail-ihccfwfs9790248.shtml">He Penglei · China News Service photo report</a> · <a href="https://doi.org/10.1175/BAMS-D-23-0258.1">BAMS event study</a></p>
       </article>
       <article>
-        <h4>Water for farms and households tightened</h4>
-        <p>Prolonged heat and scarce rain reduced river inflow while households and farms still needed water. Upstream reservoirs released water to support irrigation and drinking-water supplies in the middle and lower basin.</p>
-        <a href="https://english.www.gov.cn/statecouncil/ministries/202208/18/content_WS62fd7de2c6d02e533532f56f.html">China Daily · Reservoir releases</a>
+        <img src="photos/poyang-landsat.jpg" alt="Landsat view of the exposed Poyang Lake bed and remaining narrow water channels in August 2022" loading="lazy">
+        <h3>Poyang Lake runs low</h3>
+        <p>Poyang Lake entered its 2022 dry season about 100 days earlier than usual, disrupting irrigation, shipping, and drinking-water systems. This August 27 Landsat image records the exposed lakebed. <a href="https://science.nasa.gov/earth/earth-observatory/parched-poyang-lake-150285/">Joshua Stevens · NASA Earth Observatory / USGS</a></p>
       </article>
       <article>
-        <h4>Hydropower fell as cooling demand rose</h4>
-        <p>Lower flows strained hydropower while extreme heat increased cooling demand. The same hot, dry conditions contributed to power shortages and ecosystem damage along the valley.</p>
-        <a href="https://doi.org/10.1175/BAMS-D-23-0258.1">BAMS · 2022 event study</a>
+        <img src="photos/chinese-paddlefish.jpg" alt="A preserved Chinese paddlefish specimen at the Museum of Hydrobiological Sciences in Wuhan" loading="lazy">
+        <h3>A species lost</h3>
+        <p>The last confirmed Chinese paddlefish was seen in 2003. Overfishing and dams that blocked migration were major drivers of its extinction. Low water today adds a separate pressure on the habitats of surviving species. <a href="https://www.nationalgeographic.com/animals/fish/facts/chinese-paddlefish">National Geographic</a> · <a href="https://commons.wikimedia.org/wiki/File:A_specimen_of_Psephurus_gladius,_Museum_of_Hydrobiological_Sciences,_Wuhan_Institute_of_Hydrobiology_(3).jpg">Specimen photo by Alneth</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</p>
       </article>
     </div>
     <p class="closing">More carbon taken up by leaves is one response to rising CO₂. It cannot tell us whether a river can supply a town, whether a lake still connects a refuge, or whether another hot summer will overwhelm them. The atmosphere carrying those emissions is shared.</p>
@@ -168,8 +170,9 @@
   <details class="methods">
     <summary>Data and methods</summary>
     <p>Yangtze panels use the NCAR CESM2 LS3MIP <code>land-hist</code> experiment, member <code>r1i1p1f1</code>, for June–August 1850–2015. The record uses a no-leap calendar, monthly means weighted by month length and fluxes integrated over the 92-day summer. Basin means are weighted by grid-cell area using cosine latitude. The map includes land grid cells with centers inside the basin. CO₂ is NOAA’s observed annual global mean for the overlap with the model record, independent of the simulated basin variables.</p>
-    <p>Model variables include near-surface air temperature (<code>tas</code>), land-surface skin temperature (<code>ts</code>), total runoff leaving the land grid cell (<code>mrro</code>), surface soil moisture (<code>mrsos</code>), transpiration (<code>tran</code>), leaf area index (<code>lai</code>) and gross primary productivity (<code>gpp</code>). The cross-section uses fixed scales across all available years. The diagram is schematic; the animal illustrates a species that depends on connected water habitat.</p>
-    <p>The 3D map uses independent local thresholds based on grid-cell summers from 1981–2010. Height shows positive air-temperature exceedance. The red scale shows positive soil-moisture shortfall, with values at or above 8 kg/m² using the deepest red. The legend and height scale stay fixed for all years. The wildlife illustration follows the published records in the table; disappearance of an icon marks the end of verified records, rather than an annual population estimate or a climate attribution.</p>
+    <p>Displayed variables include near-surface air temperature (<code>tas</code>), total runoff leaving the land grid cell (<code>mrro</code>), surface soil moisture (<code>mrsos</code>), transpiration (<code>tran</code>), leaf area index (<code>lai</code>) and gross primary productivity (<code>gpp</code>). The cross-section uses fixed scales across all available years. The habitat drawing is schematic.</p>
+    <p>The three 3D maps use each cell’s 1981–2010 summer distribution. Heat is the amount above the local 60th percentile. Soil drying and low runoff are the amounts below the local 40th percentile. Taller, darker red marks represent a larger exceedance or shortfall. Each map uses a fixed scale across years and shows the selected summer. Runoff is measured for land grid cells, which supply water to the river network. The model output here contains no routed river discharge.</p>
+    <p>Trend lines show the individual years and centered five-year means, with shorter windows at the ends of the record. The wildlife table follows published records. An icon disappears after the last verified observation, and the timeline records sightings rather than estimating annual populations.</p>
     <p class="sources"><a href="https://gmd.copernicus.org/articles/9/2809/2016/">LS3MIP experiment design</a> · <a href="https://datacatalog.worldbank.org/search/dataset/0041426/major-river-basins-of-the-world">World Bank · Major River Basins of the World</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · <a href="https://doi.org/10.15138/9N0H-ZH07">Lan, Tans and Thoning · Global CO₂</a></p>
   </details>
 </main>

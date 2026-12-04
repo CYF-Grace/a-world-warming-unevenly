@@ -1,11 +1,11 @@
 const d3 = window.d3;
 
 export function drawTrend(svg, points, settings) {
-  const { color, unit, focus, onYear, years, smooth = false } = settings;
+  const { color, unit, focus, onYear, annual = [], smooth = false } = settings;
   const [, , width, height] = svg.attr('viewBox').split(/\s+/).map(Number);
   const margin = { top: 23, right: 12, bottom: 22, left: 39 };
-  const finite = points.filter(d => Number.isFinite(d.value));
-  const x = d3.scaleLinear(years ?? d3.extent(points, d => d.year), [margin.left, width - margin.right]);
+  const finite = [...points, ...annual].filter(d => Number.isFinite(d.value));
+  const x = d3.scaleLinear(d3.extent(points, d => d.year), [margin.left, width - margin.right]);
   const y = d3.scaleLinear(d3.extent(finite, d => d.value), [height - margin.bottom, margin.top]).nice(3);
   svg.selectAll('*').remove();
   svg.append('g').attr('class', 'grid-axis').attr('transform', `translate(${margin.left},0)`)
@@ -15,10 +15,14 @@ export function drawTrend(svg, points, settings) {
   svg.append('text').attr('class', 'plot-unit').attr('x', width - margin.right).attr('y', 13)
     .attr('text-anchor', 'end').text(unit);
   const line = d3.line().defined(d => Number.isFinite(d.value)).x(d => x(d.year)).y(d => y(d.value));
+  if (annual.length) {
+    svg.append('path').datum(annual).attr('d', line).attr('class', 'series-line annual-line')
+      .attr('stroke', color).attr('stroke-width', 1.2).attr('opacity', 0.32);
+  }
   if (smooth) line.curve(d3.curveMonotoneX);
   svg.append('path').datum(points).attr('d', line).attr('class', 'series-line')
     .attr('stroke', color).attr('stroke-width', 2.4);
-  const point = Number.isFinite(focus) ? points.find(d => d.year === focus || (d.first <= focus && focus <= d.last)) : null;
+  const point = points.find(d => d.year === focus);
   if (point && Number.isFinite(point.value)) {
     const markerX = x(focus);
     svg.append('line').attr('class', 'chart-focus').attr('x1', markerX).attr('x2', markerX)
@@ -36,22 +40,13 @@ export function drawTrend(svg, points, settings) {
   }
 }
 
-export function fiveSummerMean(points) {
-  return points.map((point, i) => ({
-    year: point.year,
-    value: d3.mean(points.slice(Math.max(0, i - 2), i + 3), item => item.value),
-  }));
-}
-
-export function periodMeans(points, length) {
-  const periods = [];
-  for (let i = 0; i < points.length; i += length) {
-    const group = points.slice(i, i + length);
-    const first = group[0].year;
-    const last = group.at(-1).year;
-    periods.push({ year: (first + last) / 2, first, last, value: d3.mean(group, d => d.value) });
-  }
-  return periods;
+export function centeredSummerMean(points, length) {
+  const offset = Math.floor(length / 2);
+  return points.map((point, i) => {
+    const window = points.slice(Math.max(0, i - offset), i + offset + 1);
+    const value = window.every(item => Number.isFinite(item.value)) ? d3.mean(window, item => item.value) : null;
+    return { year: point.year, value };
+  });
 }
 
 export function setupUptakeTrajectory(svg, points, onYear) {

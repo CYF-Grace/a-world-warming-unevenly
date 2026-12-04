@@ -81,3 +81,29 @@ export function setupWildlife(water, bank, onYear) {
     d3.select('#wildlife-year').text(year);
   };
 }
+
+export function setupWildlifeTimeline(svg, years, onYear) {
+  const x = d3.scaleLinear(years, [151, 426]);
+  const records = species.filter(item => item.last !== null);
+  const y = d3.scalePoint(records.map(item => item.id), [48, 92]);
+  svg.append('g').attr('class', 'axis').attr('transform', 'translate(0,122)')
+    .call(d3.axisBottom(x).ticks(4).tickFormat(d3.format('d')).tickSizeOuter(0));
+  const guide = svg.append('line').attr('class', 'chart-focus').attr('y1', 23).attr('y2', 122);
+  const rows = svg.selectAll('g.wildlife-milestone').data(records).join('g')
+    .attr('class', 'wildlife-milestone').attr('transform', item => `translate(0,${y(item.id)})`)
+    .attr('role', 'button').attr('tabindex', 0).attr('aria-label', item => `${item.name}, last verified in ${item.last}`)
+    .on('click', (_, item) => onYear(item.last))
+    .on('keydown', (event, item) => {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        onYear(item.last);
+      }
+    });
+  rows.append('rect').attr('class', 'chart-hitbox').attr('x', 6).attr('y', -16).attr('width', 426).attr('height', 32);
+  rows.append('text').attr('x', 12).attr('dy', '.35em').text(item => item.name);
+  rows.append('line').attr('x1', 151).attr('x2', 426).attr('stroke', '#dedfd3');
+  rows.append('circle').attr('cx', item => x(item.last)).attr('r', 5).attr('fill', '#a64830');
+  rows.append('text').attr('x', item => x(item.last) - 8).attr('y', -7)
+    .attr('class', 'hydro-year').attr('text-anchor', 'end').text(item => item.last);
+  return year => guide.attr('x1', x(year)).attr('x2', x(year));
+}

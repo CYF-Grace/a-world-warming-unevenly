@@ -1,10 +1,10 @@
-import { setupWildlife } from './yangtze-wildlife.js';
+import { setupWildlife } from './yangtze-wildlife.js?v=4';
 
 const d3 = window.d3;
 const fixed = d3.format('.1f');
 
 const fields = [
-  { key: 'surfaceTemperature', short: 'Ground heat', unit: '°C', low: '#ddc294', high: '#a04626' },
+  { key: 'temperature', short: 'Near-surface air temperature', unit: '°C', low: '#ddc294', high: '#a04626' },
   { key: 'runoff', short: 'Runoff', unit: 'mm/JJA', high: '#32788f' },
   { key: 'soil', short: 'Surface soil water', unit: 'kg/m²', high: '#147d81' },
   { key: 'transpiration', short: 'Transpiration', unit: 'mm/JJA', high: '#397351' },
@@ -14,7 +14,7 @@ function legendScale(group, field, scale, index, defs) {
   const gradientId = `section-${field.key}`;
   const row = group.append('g').attr('transform', `translate(0,${35 + index * 41})`);
   row.append('text').attr('class', 'key-label').attr('y', 0).text(field.short);
-  if (field.key === 'surfaceTemperature') {
+  if (field.key === 'temperature') {
     const ramp = defs.append('linearGradient').attr('id', gradientId);
     ramp.append('stop').attr('stop-color', field.low);
     ramp.append('stop').attr('offset', '100%').attr('stop-color', field.high);
@@ -47,7 +47,7 @@ export function setupCrossSection(svg, ranges, onChoose, onYear) {
 
   function interactive(key, label) {
     const group = svg.append('g').attr('class', 'scene-target').attr('data-scene-key', key)
-      .attr('role', 'button').attr('tabindex', 0).attr('aria-label', `See model data for ${label}`)
+      .attr('role', 'button').attr('tabindex', 0).attr('aria-label', `Explore ${label}`).attr('aria-controls', 'effect-panel')
       .on('click', () => onChoose(key))
       .on('keydown', event => {
         if (event.key === ' ' || event.key === 'Enter') {
@@ -55,17 +55,19 @@ export function setupCrossSection(svg, ranges, onChoose, onYear) {
           onChoose(key);
         }
       });
-    group.append('title').text(`See model data for ${label}`);
+    group.append('title').text(`Explore ${label}`);
     return group;
   }
 
   svg.append('rect').attr('x', 12).attr('y', 10).attr('width', 697).attr('height', 399).attr('rx', 5)
     .attr('fill', '#f4f4eb');
-  const ground = interactive('surfaceTemperature', 'land-surface temperature');
+  const ground = interactive('temperature', 'near-surface air temperature');
   const groundFill = ground.append('path').attr('d', groundPath).attr('class', 'scene-focus');
   ground.append('path').attr('d', 'M14,385 H706 M14,360 H706').attr('fill', 'none')
     .attr('stroke', '#654223').attr('opacity', 0.16);
   const groundLabel = ground.append('text').attr('x', 493).attr('y', 347).attr('class', 'ground-label');
+  ground.append('path').attr('d', 'M536,223 h148').attr('class', 'heat-highlight').attr('stroke-width', 9);
+  const airLabel = ground.append('text').attr('x', 542).attr('y', 241).attr('class', 'scene-label');
 
   const root = svg.append('g').attr('class', 'diagram-tree').attr('aria-hidden', 'true');
   root.append('path').attr('class', 'tree-roots').attr('d',
@@ -87,8 +89,12 @@ export function setupCrossSection(svg, ranges, onChoose, onYear) {
   const fill = runoff.append('g').attr('clip-path', 'url(#section-channel)');
   const water = fill.append('rect').attr('x', 260).attr('width', 295).attr('fill', '#4e91a1');
   const waterline = fill.append('path').attr('d', 'M260,0 H555').attr('class', 'waterline');
-  const wildlife = setupWildlife(fill.append('g').attr('class', 'river-species'),
-    svg.append('g').attr('class', 'bank-species'), onYear);
+  const swimming = fill.append('g').attr('class', 'river-species')
+    .on('click', event => { event.stopPropagation(); onChoose('wildlife'); });
+  const habitat = interactive('wildlife', 'river wildlife records');
+  habitat.append('rect').attr('class', 'mark-hit').attr('x', 385).attr('y', 126).attr('width', 143).attr('height', 30);
+  habitat.append('text').attr('x', 394).attr('y', 144).attr('class', 'scene-label').text('River wildlife');
+  const wildlife = setupWildlife(swimming, habitat.append('g').attr('class', 'bank-species'), onYear);
   const runoffLabel = runoff.append('text').attr('class', 'scene-label').attr('x', 398).attr('y', 175)
     .attr('text-anchor', 'middle');
 
@@ -117,8 +123,12 @@ export function setupCrossSection(svg, ranges, onChoose, onYear) {
   vessels.filter(d => d.root).append('path').attr('class', 'root-tip').attr('d', d => d.root);
   const soilLabel = soil.append('text').attr('x', 27).attr('y', 346).attr('class', 'ground-label');
 
+  const atmosphere = interactive('co2', 'atmospheric carbon dioxide');
+  atmosphere.append('rect').attr('class', 'mark-hit').attr('x', 317).attr('y', 29).attr('width', 215).attr('height', 40);
+  const co2Label = atmosphere.append('text').attr('x', 325).attr('y', 53).attr('class', 'scene-label');
+
   const scales = {
-    surfaceTemperature: scale('surfaceTemperature', [fields[0].low, fields[0].high]),
+    temperature: scale('temperature', [fields[0].low, fields[0].high]),
     runoff: scale('runoff', [301, 206]),
     soil: scale('soil', [0, 1]),
     transpiration: scale('transpiration', [12, 54]),
@@ -133,8 +143,11 @@ export function setupCrossSection(svg, ranges, onChoose, onYear) {
     svg.selectAll('.scene-target').attr('aria-pressed', function () {
       return String(this.dataset.sceneKey === selected);
     });
-    groundFill.attr('fill', scales.surfaceTemperature(values.surfaceTemperature));
-    groundLabel.text(`Ground ${fixed(values.surfaceTemperature)} °C`);
+    groundFill.attr('fill', scales.temperature(values.temperature));
+    ground.select('.heat-highlight').attr('stroke', d3.color(scales.temperature(values.temperature)).darker(0.45));
+    groundLabel.text('Color shows air temperature');
+    airLabel.text(`Air ${fixed(values.temperature)} °C`);
+    co2Label.text(Number.isFinite(values.co2) ? `Global CO₂ ${fixed(values.co2)} ppm` : 'Global atmospheric CO₂');
     const top = scales.runoff(values.runoff);
     water.attr('y', top).attr('height', 326 - top);
     waterline.attr('transform', `translate(0,${top})`);
