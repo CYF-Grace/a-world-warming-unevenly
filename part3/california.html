@@ -66,8 +66,8 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 .california-story .range-labels{font-size:9px}
 .california-story .control-note{font-size:10px;line-height:1.4;margin:.3rem 0 0}
 .california-story input[type=range]{height:6px;margin:8px 0 0}
-.california-story .season-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:1.7rem}
-.california-story .season-columns>*,.california-story .carbon-columns>*{min-width:0;max-width:860px;width:100%;margin-inline:auto}
+.california-story .season-columns,.california-story .carbon-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,42px);align-items:start}
+.california-story .season-columns>*,.california-story .carbon-columns>*{min-width:0;width:100%}
 .california-story .month-hint{margin:0 0 .5rem;font-size:13px}
 .california-story .month-step button{padding:.12rem .5rem}
 .california-story .comparison{border:0;background:transparent;padding:0;margin:0}
@@ -88,7 +88,7 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 .california-story .causal-route .route-arrow{color:#be8b4c;font-size:23px}
 .california-story .context-source{font-size:11px!important;margin:.5rem 0 0;line-height:1.6!important;color:var(--region-muted)}
 .california-story #climate-selection-summary{font-size:12px;line-height:1.7;color:var(--region-muted);margin:.7rem 0 0}
-.california-story .carbon-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:1.7rem;margin-top:.4rem}
+.california-story .carbon-columns{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);margin-top:.4rem}
 .california-story .map-layout{display:grid;grid-template-columns:minmax(220px,1.15fr) minmax(180px,1fr);gap:1rem;align-items:center}
 .california-story .map-wrap{max-width:330px;width:100%;margin:0 auto}
 .california-story .selected-card{border:0;background:transparent;padding:0;border-radius:0;min-width:0}
@@ -126,7 +126,8 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 .california-story .methods summary{font-size:13px}
 .california-story .methods p{margin:.8rem 0}
 .california-story .footer{font-size:11px;gap:1rem;flex-wrap:wrap;border:0;margin-top:1.5rem}
-@media(max-width:900px){
+@media(max-width:940px){
+ .california-story .season-columns,.california-story .carbon-columns{grid-template-columns:minmax(0,1fr);gap:1.7rem}
  .california-story .season-columns>*,.california-story .carbon-columns>*{max-width:760px;width:100%;margin:auto}
  .california-story .map-layout{grid-template-columns:minmax(220px,1.1fr) minmax(180px,1fr)}
  .california-story .map-wrap{max-width:330px}
@@ -167,7 +168,7 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 <section class="controls" aria-label="Shared period controls"><div class="toolbar"><strong class="period-label">Climate window: <output id="period-label" for="period"></output></strong><div class="shortcuts"><button type="button" data-period="0">Early · 1850–1869</button><button type="button" data-period="70">Middle · 1920–1939</button><button type="button" data-period="145">Late · 1995–2014</button></div><div class="range-wrap"><label class="sr-only" for="period">Choose a twenty-year period</label><input id="period" type="range" min="0" max="145" step="1" value="145"><div class="range-labels"><span>1850–1869</span><span>1995–2014</span></div></div><button type="button" class="primary" id="play" aria-pressed="false">▶ Play history</button><label class="speed" for="speed">Speed<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div><p id="playback-note" class="control-note"></p></section>
 
 <section class="panel" aria-labelledby="season-title">
- <header class="panel-head"><p class="eyebrow">01 · Explain a seasonal process</p><h2 id="season-title">Follow a year of heat, water and burning.</h2><p class="subhead">Choose a month on the wheel. The comparisons below show how that same month differs from 1850–1869.</p></header>
+ <header class="panel-head"><p class="eyebrow">01 · Explain a seasonal process</p><h2 id="season-title">Follow a year of heat, water and burning.</h2><p class="subhead">Choose a month on the wheel to see how that same month differs from 1850–1869.</p></header>
  <div class="panel-body">
   <section class="top-inventory">  <section class="emissions-column" aria-labelledby="emissions-title">
    <span class="source-label">CARB inventory estimates · 2000–2024</span><h3 id="emissions-title">California’s annual CO₂ emissions</h3>
@@ -206,7 +207,7 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
 </section>
 
 <section class="panel" aria-labelledby="carbon-title">
- <header class="panel-head"><p class="eyebrow">02 · Show a state transition</p><h2 id="carbon-title">A changing landscape, and the emissions we can cut.</h2><p class="subhead">Track changes in plant-carbon storage on the map and compare the statewide seasonal cycle below.</p></header>
+ <header class="panel-head"><p class="eyebrow">02 · Show a state transition</p><h2 id="carbon-title">A changing landscape, and the emissions we can cut.</h2><p class="subhead">Track changes in plant-carbon storage on the map and explore the statewide seasonal cycle.</p></header>
  <div class="carbon-columns">
   <section class="map-column" aria-labelledby="map-title">
    <span class="source-label">CESM2 historical simulation · 1850–2014</span><h3 id="map-title">Where did stored plant carbon change?</h3>
@@ -398,7 +399,7 @@ function mount(data){
   g.append('text').attr('class','small-label').attr('y',61).text('−'+precise(m.changeLimit));
   g.append('text').attr('class','small-label').attr('x',113.5).attr('text-anchor','middle').attr('y',61).text('0 '+unit);
   g.append('text').attr('class','small-label').attr('x',227).attr('text-anchor','end').attr('y',61).text('+'+precise(m.changeLimit));
-  g.append('text').attr('class','small-label').attr('y',81).text(m.key==='burntFractionAll'?'Bar length = actual monthly burned %.':'Actual amounts: center + comparison below.');
+  g.append('text').attr('class','small-label').attr('y',81).text(m.key==='burntFractionAll'?'Bar length = actual monthly burned %.':'Actual amounts: center and comparison chart.');
  });
  const burnKey=wheel.append('g').attr('class','burn-reference-legend').attr('transform','translate(442 384)').attr('aria-label','Burned vegetation: dashed outline is the early period; filled bar is the selected period.');
  burnKey.append('rect').attr('class','burn-key-early').attr('width',18).attr('height',14).attr('fill','none').attr('stroke','#86682f').attr('stroke-width',1.2).attr('stroke-dasharray','2 2');
