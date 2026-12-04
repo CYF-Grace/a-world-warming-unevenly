@@ -42,6 +42,7 @@ let current = 'ssp585';
 let selected = 'california';
 let year = 2070;
 let cityScenario;
+let comparisonScenario;
 let indicator = 'temperature';
 let activeGrid = null;
 let cellNodes = null;
@@ -256,11 +257,13 @@ function renderStory() {
 
 function renderGap() {
   gap.selectAll('*').remove();
-  const record = metric(frame(current));
+  const scenario = scenarios.find(item => item.id === (comparisonScenario ?? current));
+  const record = metric(frame(scenario.id));
   const reference = metric(frame('ssp585'));
   const rows = macro.map(r => ({...r, value: record?.regions?.[r.id], high: reference?.regions?.[r.id]}))
     .filter(r => valid(r.value) && valid(r.high));
   root.select('#gap-heading').text(t(`各地区的${currentIndicator().name}变化`, `${currentIndicator().name} by region`));
+  root.select('#gap-context').text(`${scenario.code} · ${year}`);
   const summary = root.select('#gap-summary');
   if (!rows.length) {
     summary.text(t('没有可比较的区域数据。', 'No comparable regional data.'));
@@ -281,14 +284,15 @@ function renderGap() {
   }
   row.append('line').attr('x1', d => x(d.value)).attr('x2', d => x(d.high)).attr('stroke', '#acc7c0').attr('stroke-width', 3);
   row.append('circle').attr('cx', d => x(d.high)).attr('r', 5).attr('fill', 'none').attr('stroke', '#758382').attr('stroke-width', 2);
-  row.append('circle').attr('cx', d => x(d.value)).attr('r', 4).attr('fill', scenarios.find(s => s.id === current).color);
+  row.append('circle').attr('cx', d => x(d.value)).attr('r', 4).attr('fill', scenario.color);
   row.append('title').text(d => t(`${d.name}：当前 ${fmt(d.value)}，SSP5-8.5 ${fmt(d.high)}`, `${d.name} · Selected ${fmt(d.value)} · SSP5-8.5 ${fmt(d.high)}`));
-  if (!regional && indicator === 'temperature') {
-    summary.text('Values at right show warming avoided compared with SSP5-8.5.');
-    return;
-  }
   const spread = d3.max(rows, r => r.value) - d3.min(rows, r => r.value);
-  summary.text(rows.length > 1 ? t(`地区最大差距 ${fmt(spread, false)}`, `Difference between the highest and lowest regional values: ${fmt(spread, false)}`) : t('只有一个地区有有效数据。', 'One region has valid data.'));
+  const spreadNote = rows.length > 1
+    ? t(`地区最大差距 ${fmt(spread, false)}`, `Difference between the highest and lowest regional values: ${fmt(spread, false)}.`)
+    : t('只有一个地区有有效数据。', 'One region has valid data.');
+  summary.text(!regional && indicator === 'temperature'
+    ? spreadNote + ' Values at right show warming avoided compared with SSP5-8.5.'
+    : spreadNote);
 }
 
 function render() {
@@ -354,10 +358,16 @@ function render() {
 if (!regional) {
   const sections = root.selectAll('.pathway-rail [data-scenario]').nodes();
   const switchCityPathway = root.select('#city-pathway');
-  const narrow = matchMedia('(max-width: 620px), (max-height: 560px)');
-  const setComparison = () => root.select('#regional-comparison').property('open', !narrow.matches);
-  setComparison();
-  narrow.addEventListener('change', setComparison);
+  const cityPanel = root.select('#cities').node();
+  const stage = root.select('.pathway-stage').node();
+  const steps = root.select('#steps').node();
+  const compact = matchMedia('(max-width: 820px)');
+  function placeCityPanel() {
+    if (compact.matches) stage.after(cityPanel);
+    else steps.before(cityPanel);
+  }
+  placeCityPanel();
+  compact.addEventListener('change', placeCityPanel);
   root.select('#projection-year').on('input', event => {
     year = Number(event.target.value);
     render();
@@ -365,6 +375,10 @@ if (!regional) {
   switchCityPathway.on('change', event => {
     cityScenario = event.target.value;
     cityClimate?.update(scenarios.find(item => item.id === cityScenario), year);
+  });
+  root.select('#regional-pathway').on('change', event => {
+    comparisonScenario = event.target.value || undefined;
+    renderGap();
   });
 
   let queued = false;

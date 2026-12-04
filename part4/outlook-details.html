@@ -1,0 +1,66 @@
+<section class="city-section" id="cities" aria-labelledby="cities-title">
+  <div class="city-heading">
+    <h3 id="cities-title">How cities warm</h3>
+    <p class="caption">Select a dot to compare four pathways in that city.</p>
+  </div>
+  <label class="city-pathway">Emissions pathway <select id="city-pathway">
+    <option value="ssp585">SSP5-8.5 · Very high</option>
+    <option value="ssp370">SSP3-7.0 · High</option>
+    <option value="ssp245">SSP2-4.5 · Intermediate</option>
+    <option value="ssp126">SSP1-2.6 · Low</option>
+  </select></label>
+  <p id="city-status" class="caption" role="status">Loading city projections…</p>
+  <div class="city-layout" id="city-charts" hidden>
+    <div class="city-overview">
+      <p id="city-context" class="eyebrow"></p>
+      <div id="city-tooltip" class="city-tooltip" role="status" hidden></div>
+      <svg id="city-dots" aria-label="Cities arranged by projected warming and sized by estimated population"></svg>
+    </div>
+    <div class="city-detail" id="city-detail">
+      <h4>City temperature trends</h4>
+      <div class="city-detail-heading">
+        <select id="city-select" aria-label="Selected city"></select>
+        <p id="city-warming" aria-live="polite"></p>
+      </div>
+      <p id="city-population" class="caption"></p>
+      <svg id="city-lines" viewBox="0 0 340 180" role="img"></svg>
+      <ul id="city-key" aria-label="Temperature by pathway in the selected year"></ul>
+    </div>
+  </div>
+</section>
+  <section id="regional-comparison" class="region-comparison" aria-labelledby="gap-heading">
+    <div class="regional-heading">
+      <h3 id="gap-heading">Air temperature by region</h3>
+      <label>Emissions pathway <select id="regional-pathway">
+        <option value="">Follow the map</option>
+        <option value="ssp585">SSP5-8.5 · Very high</option>
+        <option value="ssp370">SSP3-7.0 · High</option>
+        <option value="ssp245">SSP2-4.5 · Intermediate</option>
+        <option value="ssp126">SSP1-2.6 · Low</option>
+      </select></label>
+    </div>
+    <p id="gap-context" class="eyebrow"></p>
+    <p class="caption">Open circles show the highest-emissions pathway. Filled circles show the selected pathway.</p>
+    <svg id="gap" viewBox="0 0 410 360" role="img" aria-label="Regional comparison for the selected indicator"></svg>
+    <p id="gap-summary"></p>
+  </section>
+  <section class="methods-panel">
+    <details><summary>Data and methods</summary>
+      <p>The global maps, city charts, and regional comparisons use NCAR CESM2 ScenarioMIP (r1i1p1f1). Changes use the corresponding SSP5-8.5 grid cell’s 2015–2034 mean as a shared baseline. The projections use centered 10-year averages, with shorter windows near the ends of the series. Regional means use area-weighted grid cells inside representative latitude–longitude boxes. Coastal overlays use separate IPCC AR6 relative sea-level projections and their 1995–2014 baseline.</p>
+      <p>Air temperature covers land and ocean. Surface soil moisture uses land cells. Dynamic sea level (zos) shows regional sea surface height changes. A full estimate of coastal relative sea level also needs global ocean expansion, melting land ice, and vertical land motion.</p>
+      <p>Black dashed coastal outlines are around the Manila and San Diego tide-gauge locations once the selected median reaches 30 cm of rise, a comparison benchmark. They indicate a location rather than an inundation boundary. For rainfall, black dashed outlines trace land grid cells in the four study regions whose mean annual wettest-month total exceeds the matched 2015–2034 reference by at least 15%. The calculation uses CESM2 monthly precipitation and a centered 10-year mean, shortened at the ends. Local charts compare the same scale and benchmark across pathways.</p>
+      <p>City locations and fixed approximate metropolitan populations use Natural Earth’s <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/">Populated Places (POP_MAX)</a>. City warming represents the surrounding model grid cell. The model does not resolve neighborhood conditions or urban heat islands. The pathway notes draw on the <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">IPCC AR6 Working Group I Summary for Policymakers</a>.</p>
+    </details>
+  </section>
+<dialog id="impact-detail" aria-labelledby="impact-title">
+  <div class="impact-detail-head">
+    <h2 id="impact-title"></h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <p class="impact-window" id="impact-window"></p>
+  <ul class="impact-values" id="impact-values" aria-label="Compare all four pathways in the selected year"></ul>
+  <svg id="impact-chart" viewBox="0 0 680 300" role="img"></svg>
+  <p class="caption" id="impact-method"></p>
+  <a id="impact-source" target="_blank" rel="noopener noreferrer"></a>
+</dialog>
+<div id="projection-tooltip" role="status"></div>

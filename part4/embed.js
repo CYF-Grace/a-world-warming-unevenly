@@ -1,16 +1,19 @@
 const outlook = document.querySelector('[data-outlook]');
-const source = new URL('./experience.html', import.meta.url);
+const fragments = ['experience.html', 'outlook-details.html'];
 
 if (outlook) {
   async function load() {
     if (outlook.dataset.loading) return;
     outlook.dataset.loading = 'true';
     try {
-      const response = await fetch(source);
-      if (!response.ok) throw new Error(response.statusText);
-      const template = document.createElement('template');
-      template.innerHTML = await response.text();
-      outlook.querySelector('.future-body').replaceChildren(template.content);
+      const content = await Promise.all(fragments.map(async name => {
+        const response = await fetch(new URL(name, import.meta.url));
+        if (!response.ok) throw new Error(`${name}: ${response.statusText}`);
+        const template = document.createElement('template');
+        template.innerHTML = await response.text();
+        return template.content;
+      }));
+      outlook.querySelector('.future-body').replaceChildren(...content);
       if (!window.d3) {
         await new Promise((resolve, reject) => {
           const script = document.createElement('script');
