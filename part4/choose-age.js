@@ -33,7 +33,7 @@ age.on('input', update);
 form.on('submit', event => {
   event.preventDefault();
   const from = new URLSearchParams(window.location.search).get('from');
-  const destination = new URL(regionalPages.get(from) ?? './index.html', window.location.href);
+  const destination = new URL(regionalPages.get(from) ?? './outlook.html', window.location.href);
   const selection = lifetimeYear(birth.property('value'), age.property('value'));
   destination.searchParams.set('birth', selection.birth);
   destination.searchParams.set('age', selection.age);
