@@ -1,7 +1,7 @@
 import { setupYangtzeMap } from './yangtze-map.js';
-import { drawTrend, fiveSummerMean, setupUptakeTrajectory } from './yangtze-trends.js';
+import { drawTrend, fiveSummerMean, periodMeans, setupUptakeTrajectory } from './yangtze-trends.js';
 import { setupCrossSection } from './yangtze-mechanism.js';
-import { createStressModel, setupStressMap } from './yangtze-stress.js';
+import { createStressModel, defaultCutoffs, dryPercentiles, hotPercentiles, setupStressMap } from './yangtze-stress.js';
 
 const d3 = window.d3;
 const fixed = d3.format('.1f');
@@ -149,7 +149,10 @@ function regionalContext(data, extra, geography, cells) {
   const times = Object.fromEntries(Object.keys(metrics).map(key => [
     key, series(data.frames, frame => mean(frame.year, key)),
   ]));
-  const averaged = Object.fromEntries(Object.entries(times).map(([key, points]) => [key, fiveSummerMean(points)]));
+  const averaged = new Map([3, 5].map(length => [
+    length, Object.fromEntries(Object.entries(times).map(([key, points]) => [key, periodMeans(points, length)])),
+  ]));
+  const period = d3.select('#metric-average');
   const ranges = Object.fromEntries(Object.entries(times).map(([key, values]) => [
     key, d3.scaleLinear().domain(d3.extent(values, d => d.value)).nice(3).domain(),
   ]));
@@ -162,7 +165,7 @@ function regionalContext(data, extra, geography, cells) {
 
   const stress = createStressModel(data, cells);
   const field = d3.select('#cross-section');
-  const scene = setupCrossSection(field, ranges, selectMetric);
+  const scene = setupCrossSection(field, ranges, selectMetric, selectYear);
   const mini = setupYangtzeMap(d3.select('#metric-map'), data, geography, {
     left: 2, right: 363, top: 2, bottom: 153,
   }, { mini: true });
@@ -170,19 +173,29 @@ function regionalContext(data, extra, geography, cells) {
   let year = stress.example;
   let chartYear = Math.max(firstObserved, Math.min(lastObserved, year));
 
-  const hot = d3.select('#hot-threshold');
-  const dry = d3.select('#dry-threshold');
+  function cutoff(selector, values, chosen) {
+    const select = d3.select(selector);
+    select.selectAll('option').data(values).join('option').attr('value', d => d)
+      .text(d => `${Math.round(d * 100)}th percentile`);
+    return select.property('value', chosen).on('change', renderStress);
+  }
+
+  const hot = cutoff('#hot-threshold', hotPercentiles, defaultCutoffs.hot);
+  const dry = cutoff('#dry-threshold', dryPercentiles, defaultCutoffs.dry);
   const detail = d3.select('#stress-detail');
-  const drawBars = setupStressMap(d3.select('#stress-map'), geography, data, cells, stress, item => {
-    detail.text(`${fixed(item.lat)}°N, ${fixed(item.lon)}°E · Air ${fixed(item.air)} °C (cutoff ${fixed(item.hotCutoff)} °C) · Soil water ${fixed(item.soil)} kg/m² (cutoff ${fixed(item.dryCutoff)} kg/m²)`);
+  const drawBars = setupStressMap(d3.select('#stress-map'), geography, data, stress, item => {
+    const note = {
+      neither: 'Within both thresholds', 'heat-only': 'Above heat threshold only',
+      'dry-only': 'Below moisture threshold only', compound: 'Crossed both thresholds',
+    };
+    detail.text(`${fixed(item.lat)}°N, ${fixed(item.lon)}°E · ${note[item.category]} · Air ${fixed(item.air)} °C (cutoff ${fixed(item.hotCutoff)} °C) · Soil water ${fixed(item.soil)} kg/m² (cutoff ${fixed(item.dryCutoff)} kg/m²)`);
   });
 
   d3.select('#context-year').attr('min', firstObserved).attr('max', lastObserved)
     .on('input', event => selectYear(Number(event.target.value)));
   d3.selectAll('#field-year, #stress-year').attr('min', first).attr('max', last)
     .on('input', event => selectYear(Number(event.target.value)));
-  hot.on('change', renderStress);
-  dry.on('change', renderStress);
+  period.on('change', renderField);
 
   function selectMetric(key) {
     selected = key;
@@ -215,15 +228,19 @@ function regionalContext(data, extra, geography, cells) {
   function renderField() {
     const metric = metrics[selected];
     const values = Object.fromEntries(Object.keys(metrics).map(key => [key, mean(year, key)]));
-    scene(values, selected);
+    scene(values, selected, year);
     d3.select('#metric-title').text(metric.label);
     d3.select('#metric-copy').text(metric.copy);
     d3.select('#metric-value').text(`${fixed(values[selected])} ${metric.unit}`);
-    const history = d3.select('#metric-history').attr('aria-label', `${metric.label}, centered five-summer average`);
+    const length = Number(period.property('value'));
+    const history = d3.select('#metric-history').attr('aria-label', `${metric.label}, means in ${length}-summer periods`);
+    d3.select('#metric-average-caption').text(`Means in ${length}-summer periods`);
     const early = d3.mean(times[selected].slice(0, 30), point => point.value);
     const late = d3.mean(times[selected].slice(-30), point => point.value);
     d3.select('#metric-period').text(`1850–1879 mean: ${fixed(early)} · 1986–2015 mean: ${fixed(late)} ${metric.unit}`);
-    drawTrend(history, averaged[selected], { ...metric, focus: year, onYear: selectYear });
+    drawTrend(history, averaged.get(length)[selected], {
+      ...metric, focus: year, years: [first, last], smooth: true, onYear: selectYear,
+    });
     if (!limits.has(selected)) {
       const values = Array.from(frames.keys()).flatMap(year => grid(year, selected)).filter(Number.isFinite);
       limits.set(selected, [d3.quantile(values, 0.02), d3.quantile(values, 0.98)]);
@@ -239,12 +256,12 @@ function regionalContext(data, extra, geography, cells) {
   }
 
   function renderStress() {
-    const items = stress.extremes(frames.get(year), Number(hot.property('value')), Number(dry.property('value')));
+    const items = stress.conditions(frames.get(year), Number(hot.property('value')), Number(dry.property('value')));
     drawBars(items);
-    d3.select('#stress-summary').text(`${d3.format('.1%')(stress.share(items))} of modeled basin area`);
-    detail.text(items.length
-      ? 'Select a column to read its temperature, soil moisture, and local thresholds.'
-      : 'No modeled grid cells crossed both cutoffs in this summer.');
+    const total = stress.area(items);
+    const share = category => d3.format('.1%')(total ? stress.area(items.filter(d => d.category === category)) / total : 0);
+    d3.select('#stress-summary').text(`Basin area · Heat only ${share('heat-only')} · Dry only ${share('dry-only')} · Both ${share('compound')}`);
+    detail.text('Select a cell to read temperature, soil moisture, and both local thresholds.');
   }
 
   selectYear(year);

@@ -1,3 +1,5 @@
+import { setupWildlife } from './yangtze-wildlife.js';
+
 const d3 = window.d3;
 const fixed = d3.format('.1f');
 
@@ -36,9 +38,9 @@ function legendScale(group, field, scale, index, defs) {
     .attr('text-anchor', 'end').text(`${endpoints[1]} ${field.unit}`);
 }
 
-export function setupCrossSection(svg, ranges, onChoose) {
-  const groundPath = 'M12,194 L245,187 Q276,192 300,229 L337,305 Q348,323 385,323 Q421,324 439,291 L470,233 Q487,202 519,200 L709,207 L709,409 L12,409 Z';
-  const waterPath = 'M279,178 H499 L470,233 L439,291 Q421,324 385,323 Q348,323 337,305 L300,229 Z';
+export function setupCrossSection(svg, ranges, onChoose, onYear) {
+  const groundPath = 'M12,194 L235,187 Q263,190 282,232 L301,299 Q313,326 348,327 L430,327 Q473,326 492,275 L515,226 Q530,200 549,200 L709,207 L709,409 L12,409 Z';
+  const waterPath = 'M264,178 H555 L515,226 L492,275 Q473,326 430,327 L348,327 Q313,326 301,299 L282,232 Z';
   const defs = svg.append('defs');
   defs.append('clipPath').attr('id', 'section-channel').append('path').attr('d', waterPath);
   const scale = (key, range) => d3.scaleLinear(ranges[key], range).clamp(true);
@@ -83,14 +85,11 @@ export function setupCrossSection(svg, ranges, onChoose) {
   const runoff = interactive('runoff', 'total runoff');
   runoff.append('path').attr('d', waterPath).attr('class', 'channel-bed scene-focus');
   const fill = runoff.append('g').attr('clip-path', 'url(#section-channel)');
-  const water = fill.append('rect').attr('x', 278).attr('width', 222).attr('fill', '#4e91a1');
-  const waterline = fill.append('path').attr('d', 'M278,0 H501').attr('class', 'waterline');
-  const animal = runoff.append('g').attr('class', 'porpoise').attr('aria-hidden', 'true');
-  animal.append('path').attr('d', 'M-17,1 Q-12,-10 4,-8 Q13,-8 21,-1 L29,-6 L28,0 L31,5 L21,3 Q13,9 1,6 L-5,12 L-8,7 Q-18,8 -19,4 Z');
-  animal.append('circle').attr('cx', -12).attr('cy', 0).attr('r', 1).attr('fill', '#ebf2e9');
-  runoff.append('text').attr('x', 372).attr('y', 349).attr('class', 'ground-label')
-    .attr('text-anchor', 'middle').text('Yangtze finless porpoise');
-  const runoffLabel = runoff.append('text').attr('class', 'scene-label').attr('x', 381).attr('y', 175)
+  const water = fill.append('rect').attr('x', 260).attr('width', 295).attr('fill', '#4e91a1');
+  const waterline = fill.append('path').attr('d', 'M260,0 H555').attr('class', 'waterline');
+  const wildlife = setupWildlife(fill.append('g').attr('class', 'river-species'),
+    svg.append('g').attr('class', 'bank-species'), onYear);
+  const runoffLabel = runoff.append('text').attr('class', 'scene-label').attr('x', 398).attr('y', 175)
     .attr('text-anchor', 'middle');
 
   const soil = interactive('soil', 'surface soil moisture');
@@ -124,13 +123,13 @@ export function setupCrossSection(svg, ranges, onChoose) {
     soil: scale('soil', [0, 1]),
     transpiration: scale('transpiration', [12, 54]),
   };
-  const key = svg.append('g').attr('class', 'chart-key').attr('transform', 'translate(517,20)')
+  const key = svg.append('g').attr('class', 'chart-key').attr('transform', 'translate(550,20)')
     .attr('pointer-events', 'none');
   key.append('rect').attr('x', -10).attr('y', -8).attr('width', 174).attr('height', 193).attr('rx', 5);
   key.append('text').attr('class', 'key-title').attr('y', 12).text('Cross-section scales');
   fields.forEach((field, i) => legendScale(key, field, scales[field.key], i, defs));
 
-  return (values, selected) => {
+  return (values, selected, year) => {
     svg.selectAll('.scene-target').attr('aria-pressed', function () {
       return String(this.dataset.sceneKey === selected);
     });
@@ -139,7 +138,7 @@ export function setupCrossSection(svg, ranges, onChoose) {
     const top = scales.runoff(values.runoff);
     water.attr('y', top).attr('height', 326 - top);
     waterline.attr('transform', `translate(0,${top})`);
-    animal.attr('transform', `translate(380,${top + (322 - top) * 0.56}) scale(.7)`);
+    wildlife(year, top);
     runoffLabel.text(`Runoff ${fixed(values.runoff)} mm`);
     const fillHeight = scales.soil(values.soil) * radius * 2;
     moisture.attr('y', radius - fillHeight).attr('height', fillHeight);

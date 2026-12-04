@@ -176,3 +176,37 @@ h1 { font: 700 clamp(2.65rem, 6.3vw, 5.7rem)/.98 Georgia, serif; color: #223d32;
   .toolbar { padding-inline: .55rem; }
   .site-header { font-size: .75rem; }
 }
+
+.wildlife-panel { margin-bottom: 1.15rem; padding: .7rem .85rem; }
+.wildlife-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.wildlife-heading h3 { font-size: 1.12rem; }
+.wildlife-heading output { color: var(--rust); font-weight: 750; }
+.wildlife-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: .4rem 0; font-size: .85rem; }
+.wildlife-table :is(th,td) { padding: .33rem .38rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); line-height: 1.35; }
+.wildlife-table thead th { color: var(--muted); font-weight: 650; }
+.wildlife-table thead th:first-child { width: 28%; }
+.wildlife-table thead th:nth-child(2) { width: 23%; }
+.wildlife-table thead th:last-child { width: 16%; }
+.wildlife-table tbody th { font-weight: 690; }
+.wildlife-table svg { display: inline-block; vertical-align: middle; width: 40px; height: 25px; margin-right: .48rem; }
+.wildlife-table button { margin: 0 0 0 .5rem; padding: .23rem .38rem; font-size: .75rem; white-space: nowrap; }
+.wildlife-table .record-ended svg { opacity: .44; }
+.wildlife-table .record-ended .wildlife-status { color: var(--rust); font-weight: 650; }
+.habitat-species { pointer-events: none; }
+.history-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem; align-items: center; }
+.history-controls label { display: inline-flex; align-items: center; gap: .32rem; }
+.history-controls select { font-size: .8rem; padding: .2rem .33rem; }
+.stress-basin { fill: #f5d9d5; stroke: #936c64; }
+.stress-tile { stroke: #fff2ee; stroke-width: .6; cursor: pointer; }
+.stress-tile:is(:hover,:focus-visible) { stroke: #6f2935; stroke-width: 1.2; outline: none; }
+.stress-bar path { stroke: #a16e68; stroke-width: .55; }
+.stress-bar[data-stress=compound] path { stroke: #842d39; }
+.stress-key { pointer-events: none; }
+#stress-summary { margin-left: auto; }
+@media (max-width: 670px) {
+  .wildlife-table .wildlife-habitat { display: none; }
+  .wildlife-table thead th:first-child { width: 28%; }
+  .wildlife-table thead th:last-child { width: 22%; }
+  .wildlife-table button { display: block; margin: .2rem 0 0; }
+  #stress-summary { margin-left: 0; }
+}
