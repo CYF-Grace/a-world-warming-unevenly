@@ -1,9 +1,12 @@
 import { setupCityClimate } from './city-climate.js?v=2';
 import { loadClimateImpacts, setupClimateImpacts } from './climate-impacts.js';
+import { readLifetimeYear } from './lifetime-year.js';
 
 const d3=window.d3;
 const root = d3.select(document.querySelector('[data-outlook]') ?? document.body);
 const regional = root.attr('data-page') === 'regions';
+const hasBirth = new URLSearchParams(window.location.search).has('birth');
+const lifetime = !regional && hasBirth ? readLifetimeYear(window.location.search) : null;
 const t = (chinese, english) => regional ? chinese : english;
 const scenarios=[{id:'ssp585',label:t('很高排放的未来', 'Very high emissions'),code:'SSP5-8.5',color:'#b64035'},{id:'ssp370',label:t('高排放的未来', 'High emissions'),code:'SSP3-7.0',color:'#c56d37'},{id:'ssp245',label:t('中等排放的未来', 'Intermediate emissions'),code:'SSP2-4.5',color:'#a1893a'},{id:'ssp126',label:t('低排放的未来', 'Low emissions'),code:'SSP1-2.6',color:'#087e83'}];
 const stories=[
@@ -40,7 +43,7 @@ let cityClimate;
 let climateImpacts;
 let current = 'ssp585';
 let selected = 'california';
-let year = 2070;
+let year = lifetime?.year ?? 2070;
 let cityScenario;
 let comparisonScenario;
 let indicator = 'temperature';
@@ -348,6 +351,17 @@ function render() {
   cityClimate?.update(scenarios.find(item => item.id === (cityScenario ?? current)), year);
   climateImpacts?.update(scenario, year);
   if (!regional) {
+    const age = lifetime && year - lifetime.birth;
+    const ageLabel = age < 0 ? 'Before your birth' : `Age ${age}`;
+    root.select('#projection-age').property('hidden', !lifetime).text(lifetime ? ageLabel : '');
+    root.select('#projection-year').property('value', year)
+      .attr('aria-valuetext', lifetime ? `${year} · ${ageLabel}` : year);
+    const changeAge = new URL(root.select('.future-intro .future-age-link').attr('href'), window.location.href);
+    if (lifetime) {
+      changeAge.searchParams.set('birth', lifetime.birth);
+      changeAge.searchParams.set('age', Math.max(0, age));
+    }
+    root.select('#projection-age-link').attr('href', changeAge.href).text(lifetime ? 'Change age' : 'Choose age');
     root.selectAll('.pathway-progress li')
       .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });
     root.selectAll('.step').classed('is-active', function () { return this.dataset.scenario === current; })

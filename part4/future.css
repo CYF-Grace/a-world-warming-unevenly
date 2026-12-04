@@ -15,6 +15,29 @@
   position: sticky; top: 9svh; min-height: 67svh; align-content: center; row-gap: .7rem;
 }
 .future-edition .future-intro p { margin-bottom: 0; }
+.future-edition .future-intro .future-age-link { margin-top: .85rem; }
+.future-edition .future-age-link {
+  display: inline-flex; align-items: center; min-height: 30px; padding: .24rem .55rem;
+  color: var(--future-ink); background: #fff; border: 1px solid #68716b; border-radius: 2px;
+  font: 650 .8rem/1.25 var(--edition-sans); text-decoration: none;
+}
+.future-edition .future-age-link:hover { background: #f2f3ef; }
+.future-edition .age-entry {
+  min-height: 78svh; grid-template-columns: minmax(0, 1.2fr) minmax(230px, 1fr);
+  align-items: center; gap: clamp(2rem, 7vw, 5rem);
+}
+.future-edition .age-entry h2 { margin: .7rem 0; }
+.future-edition .age-entry h2 + p { max-width: 36ch; font: 1.16rem/1.5 var(--edition-serif); color: var(--future-muted); }
+.future-edition .age-form { display: grid; width: 100%; gap: .65rem; padding-block: .85rem; border-block: 1px solid var(--future-rule); }
+.future-edition .age-field { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.future-edition .age-form #birth {
+  width: 7ch; padding: .26rem .35rem; border: 1px solid #68716b; border-radius: 2px; font: inherit;
+}
+.future-edition .age-form #age { width: 100%; margin: 0; accent-color: var(--future-accent); }
+.future-edition .age-form output { font-weight: 750; color: var(--future-accent); }
+.future-edition .age-form .age-result { margin: .2rem 0; }
+.future-edition .age-result output { font: 700 1.75rem/1 var(--edition-serif); }
+.future-edition .age-form button { justify-self: start; padding-inline: .65rem; }
 .future-body { max-width: 1410px; margin-inline: auto; padding-inline: clamp(12px, 3vw, 44px); }
 .future-loading { min-height: 250px; font-size: .85rem; color: var(--future-muted); }
 .future-edition :is(h3,h4,p) { margin: 0; }
@@ -42,7 +65,10 @@
   border: 1px solid #68716b; background: #fff; color: #242724; font: inherit;
   font-size: .79rem; min-height: 30px; border-radius: 2px; padding: .23rem .38rem; max-width: 100%;
 }
-.future-edition .future-year { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3rem .55rem; margin-right: auto; }
+.future-edition .future-year { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3rem .55rem; }
+.future-edition .projection-personal {
+  display: flex; align-items: center; gap: .45rem; margin-right: auto; color: var(--future-muted); font-size: .82rem;
+}
 .future-edition #year { font: 750 1.02rem/1 var(--edition-sans); color: var(--future-accent); }
 .future-edition #projection-year { width: clamp(70px, 14vw, 180px); margin: 0; accent-color: var(--future-accent); }
 .future-edition .pathway-progress { grid-area: progress; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
@@ -150,6 +176,7 @@
   .future-edition .city-section { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--future-rule); }
 }
 @media (max-width: 620px) {
+  .future-edition .age-entry { grid-template-columns: minmax(0, 1fr); min-height: auto; padding-block: 3.5rem; }
   .future-edition #projection-map { max-height: min(25svh, 202px); }
   .future-edition #projection-legend { height: 22px; }
   .future-edition .pathway-copy ul { grid-template-columns: 1fr; gap: 1px; }

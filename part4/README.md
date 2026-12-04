@@ -29,7 +29,7 @@ python part4/build_wet_months.py
 
 动态海平面来自 CMIP6 的 `Omon__zos`，换算成厘米。完整的沿海相对海平面预测还需加入全球热膨胀、陆地冰融化和陆地升降等分量。
 
-- `index.html` 选择出生年份和年龄。`outlook.html` 用滚动切换四种情景，年份固定。城市点群与世界地图同屏更新，窄屏时城市走势可以点开。
+- `age.html` 选择出生年份和年龄，确认后跳到 `index.html` 或进入时所在地区页的全球展望。滚动切换四种情景，拖动年份滑条会同步更新年龄、地图和城市图。
 - `cities.json` 保存 33 个城市的坐标和 Natural Earth [Populated Places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) v5.1.2 的 `POP_MAX` 都会区人口估计。点的横坐标取最近的 CESM2 气温格点，面积对应固定人口估计。
 - `manila-sea-level.json` 和 `san-diego-sea-level.json` 为 [IPCC AR6 Sea Level Projections v20210809](https://zenodo.org/records/6382554) 的两处相对海平面预测。数据为 2020–2100 年每十年的第 17、50、83 百分位，以 1995–2014 年为基准，单位厘米，跨十年插值。黑色虚线在中值达到 +30 cm 时标记潮位站附近位置。这个基准用于对比，实际淹没范围需要单独的海岸模型。
 - `wet-months.json` 比较南亚、东亚、东南亚和美国东部。降水从月均通量转换为月累计量，网格以 2×2 原生格点按陆地面积聚合。保留陆地比例至少 50%、基期最湿月平均至少 60 mm 的格点。取每年最湿月，再取选中年份前四年和后五年共十年的平均，序列端点缩短。超过同一格点 SSP5-8.5 2015–2034 基准至少 15% 的地方以黑虚线描边。打开地图上的区域，可以对比四种情景的达标陆地占比和选中窗口的平均最湿月降水。统计的是月尺度降水，洪水和单日暴雨需要额外数据。
