@@ -45,7 +45,8 @@ let current = 'ssp585';
 let selected = 'california';
 let year = lifetime?.year ?? 2070;
 let cityScenario;
-let comparisonScenario;
+let comparisonScenario = 'ssp245';
+let comparisonYear = 2070;
 let indicator = 'temperature';
 let activeGrid = null;
 let cellNodes = null;
@@ -260,21 +261,22 @@ function renderStory() {
 
 function renderGap() {
   gap.selectAll('*').remove();
-  const scenario = scenarios.find(item => item.id === (comparisonScenario ?? current));
-  const record = metric(frame(scenario.id));
-  const reference = metric(frame('ssp585'));
+  const scenario = scenarios.find(item => item.id === (regional ? current : comparisonScenario));
+  const displayYear = regional ? year : comparisonYear;
+  const record = metric(frame(scenario.id, displayYear));
+  const reference = metric(frame('ssp585', displayYear));
   const rows = macro.map(r => ({...r, value: record?.regions?.[r.id], high: reference?.regions?.[r.id]}))
     .filter(r => valid(r.value) && valid(r.high));
   root.select('#gap-heading').text(t(`各地区的${currentIndicator().name}变化`, `${currentIndicator().name} by region`));
-  root.select('#gap-context').text(`${scenario.code} · ${year}`);
+  root.select('#gap-context').text(`${scenario.code} · ${displayYear}`);
   const summary = root.select('#gap-summary');
   if (!rows.length) {
     summary.text(t('没有可比较的区域数据。', 'No comparable regional data.'));
     return;
   }
   const x = d3.scaleLinear().domain(axisDomain(indicator)).range(regional ? [145, 375] : [141, 350]);
-  const axisY = regional ? 370 : 330;
-  const y = d3.scalePoint().domain(rows.map(r => r.id)).range([19, axisY - 25]);
+  const axisY = regional ? 370 : 221;
+  const y = d3.scalePoint().domain(rows.map(r => r.id)).range([14, axisY - 16]);
   gap.append('g').attr('class', 'axis').attr('transform', `translate(0,${axisY})`)
     .call(d3.axisBottom(x).ticks(4).tickFormat(v => fmt(v, false)));
   gap.append('line').attr('class', 'zero-line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 4).attr('y2', axisY - 9);
@@ -356,13 +358,11 @@ function render() {
     root.select('#projection-age').property('hidden', !lifetime).text(lifetime ? ageLabel : '');
     root.select('#projection-year').property('value', year)
       .attr('aria-valuetext', lifetime ? `${year} · ${ageLabel}` : year);
-    const ageLink = root.select('.future-intro .future-age-link');
-    const changeAge = new URL(ageLink.attr('href'), window.location.href);
+    const changeAge = new URL(root.select('.future-intro .future-age-link').attr('href'), window.location.href);
     if (lifetime) {
       changeAge.searchParams.set('birth', lifetime.birth);
       changeAge.searchParams.set('age', Math.max(0, age));
     }
-    ageLink.attr('href', changeAge.href);
     root.select('#projection-age-link').attr('href', changeAge.href).text(lifetime ? 'Change age' : 'Choose age');
     root.selectAll('.pathway-progress li')
       .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });
@@ -393,8 +393,14 @@ if (!regional) {
     cityClimate?.update(scenarios.find(item => item.id === cityScenario), year);
   });
   root.select('#regional-pathway').on('change', event => {
-    comparisonScenario = event.target.value || undefined;
+    comparisonScenario = event.target.value;
     renderGap();
+  });
+  root.select('#regional-year').on('input', event => {
+    if (event.target.validity.valid) {
+      comparisonYear = event.target.valueAsNumber;
+      renderGap();
+    }
   });
 
   let queued = false;

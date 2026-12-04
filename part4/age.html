@@ -2,38 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Choose your age · A World Warming Unevenly</title>
-  <link rel="stylesheet" href="../edition.css">
-  <link rel="stylesheet" href="./future.css">
-  <script src="./d3.min.js" defer></script>
-  <script type="module" src="./choose-age.js"></script>
+  <script>location.replace('./index.html' + location.search);</script>
 </head>
-<body class="home-edition">
-  <header class="edition-masthead"><a href="../index.html">A World Warming Unevenly</a><span>DSC 106 · Team 404</span></header>
-  <main class="future-edition">
-    <section class="edition-chapter-head age-entry" aria-labelledby="age-title">
-      <div>
-        <p class="edition-label">Part 4 · The global outlook</p>
-        <h2 id="age-title">How old will you be?</h2>
-        <p>Pick an age to see four possible climates in the same year of your life.</p>
-      </div>
-<<<<<<< HEAD
-      <form class="age-form" action="./outlook.html#outlook" method="get">
-=======
-      <form class="age-form" action="./index.html#outlook" method="get">
->>>>>>> parent of 6cb8f87 (choose_age)
-        <label class="age-field" for="birth">Your birth year
-          <input id="birth" name="birth" type="number" min="1920" max="2026" step="1" value="2004" required>
-        </label>
-        <label class="age-field" for="age">Age to explore
-          <output id="age-label" for="age">66</output>
-        </label>
-        <input id="age" name="age" type="range" min="11" max="96" step="1" value="66">
-        <p class="age-field age-result">Projection year <output id="year" for="birth age" aria-live="polite">2070</output></p>
-        <button type="submit">Explore the four pathways</button>
-      </form>
-    </section>
-  </main>
-</body>
+<body><p><a href="./index.html">Choose your age</a></p></body>
 </html>
