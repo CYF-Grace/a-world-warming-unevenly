@@ -1,0 +1,12 @@
+/* China identity only: exact map accent #178b85; chart encodings and content stay intact. */
+body[data-edition-region="china"]{--edition-accent:#178b85;--edition-wash:#edf8f5;--green:#178b85;--deep:#0c625e;--paper:#fff;--panel:#fff;--muted:#526b66;--line:#c6ddd6}
+body[data-edition-region="china"] main :is(h1,h2){color:#178b85}
+body[data-edition-region="china"] .site-header{color:#0c625e;border-color:#c6ddd6}
+body[data-edition-region="china"] main a{color:#0c625e}
+body[data-edition-region="china"] button:is([aria-pressed="true"],.primary){background:#0c625e;border-color:#0c625e;color:#fff}
+body[data-edition-region="china"] input[type="range"]{accent-color:#178b85}
+body[data-edition-region="china"] .cause-chain{background:#edf8f5;border-color:#c6ddd6}
+body[data-edition-region="china"] .cause-chain button{border-color:#6eaba1;color:#0c625e}
+body[data-edition-region="china"] .cause-chain button[aria-pressed="true"]{background:#d9efea;border-color:#178b85;color:#0c625e}
+body[data-edition-region="china"] .impact-grid article{border-color:#c6ddd6;border-top-color:#178b85}
+body[data-edition-region="china"][data-regional-return] main .intro h1{color:#178b85}
