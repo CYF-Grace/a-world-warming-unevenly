@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="How does modeled ocean surface height change near Vietnam and the Philippines? Explore CESM2 dynamic sea-level scenarios from 2015 to 2100.">
+  <title>Vietnam & Philippines · An uneven ocean</title>
+  <link rel="stylesheet" href="../../edition.css">
+  <link rel="stylesheet" href="../../part4/future.css">
+  <link rel="stylesheet" href="../regional-reading.css">
+  <link rel="stylesheet" href="../../story-navigation.css?v=4">
+  <style>
+    body[data-story-update="southeast-asia"] { --story-accent:#3479b3; --story-wash:#e6f0fa; }
+    .coastal-process { display:block;max-width:920px;width:100%;height:auto;margin:.6rem auto; }
+    .coastal-process text { font:13px system-ui,sans-serif; fill:#294b5e; }
+    .coastal-controls { display:flex; flex-wrap:wrap;align-items:end;gap:.6rem 1rem;background:#e6f0fa;border-block:1px solid #c3d5e3;padding:.8rem;margin:.8rem 0; }
+    .coastal-controls label { display:grid;gap:.2rem;font-size:12px;font-weight:650; }
+    .coastal-controls select { min-width:155px; }
+    .coastal-controls .year-control { flex:1 1 220px; }
+    .coastal-controls input[type="range"] { width:100%;accent-color:#3479b3; }
+    .coastal-controls .time-actions { display:flex;gap:.35rem;flex-wrap:wrap;align-items:center; }
+    .coastal-controls button[aria-pressed="true"] { background:#20537d;color:#fff; }
+    .coastal-controls button:disabled,.coastal-controls input:disabled { opacity:.45;cursor:not-allowed; }
+    .coastal-summary { padding:.5rem 0;border-bottom:1px solid #d4e1e7;display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap; }
+    .coastal-summary strong { font-size:26px;color:#20537d;font-variant-numeric:tabular-nums; }
+    .coastal-map { display:block;width:100%;height:auto;max-width:800px;margin:auto;background:#f0f7fa; }
+    .coastal-map .coastal-cell { stroke:#f0f7fa;stroke-width:.8;cursor:pointer; }
+    .coastal-map .coastal-cell:hover,.coastal-map .coastal-cell:focus { stroke:#172f47;stroke-width:2.2;outline:none; }
+    .coastal-map .land { fill:#e8e6d5;stroke:#a9ab95;stroke-width:1;pointer-events:none; }
+    .coastal-map .graticule { stroke:#c6dee9;fill:none;stroke-width:1;pointer-events:none; }
+    .coastal-map .map-border { fill:none;stroke:#86a8b8;stroke-width:1;pointer-events:none; }
+    .coastal-map .map-label { font:14px system-ui,sans-serif;fill:#456273;pointer-events:none; }
+    .coastal-legend { max-width:790px;margin:.4rem auto 1rem; }
+    .coastal-legend-strip { height:13px;border-radius:3px; }
+    .coastal-legend-labels { display:flex;justify-content:space-between;font-size:12px;color:#465b65;margin:.25rem 0; }
+    .coastal-chart { width:100%;height:auto;max-width:900px;display:block;margin:0 auto; }
+    .coastal-chart .grid line { stroke:#e2e9ed; }
+    .coastal-chart .grid path { display:none; }
+    .coastal-chart .axis text { font-size:11px;fill:#425c6c; }
+    .coastal-chart .axis path,.coastal-chart .axis line { stroke:#90a7b2; }
+    .coastal-chart .trend { fill:none;stroke:#3479b3;stroke-width:2.7; }
+    .coastal-chart .reference { stroke:#697b82;stroke-dasharray:5 5;stroke-width:1.3; }
+    .coastal-note { font-size:12px;color:#53636d;line-height:1.6;max-width:1000px; }
+    .coastal-inspect { min-height:1.8em;font-size:13px;color:#2c506d; }
+    @media(max-width:650px) { .coastal-controls { gap:.5rem; } .coastal-controls label { width:100%; } .coastal-controls select { width:100%; } .coastal-process text { font-size:12px; } }
+  </style>
+
+  <style>
+    /* Style for illustration of saltwater intrusion */
+    .coast-story {
+    max-width: 1100px;
+    }
+
+    .coast-story > p {
+    max-width: 960px;
+    }
+
+    .coast-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0 12px;
+    }
+
+    .coast-controls button[aria-pressed="true"] {
+    background: #3479b3;
+    color: white;
+    border-color: #3479b3;
+    }
+
+    .coast-process {
+    display: block;
+    width: 100%;
+    max-width: 880px;
+    height: auto;
+    margin: 0 auto;
+    }
+
+    .coast-process .salt-water {
+    opacity: 0;
+    stroke-dasharray: 460;
+    stroke-dashoffset: 460;
+    transition: opacity .35s, stroke-dashoffset 1s;
+    }
+
+    .coast-process .saline-soil,
+    .coast-process .salt-label {
+    opacity: 0;
+    transition: opacity .6s;
+    }
+
+    .coast-process .coast-crops {
+    transition: stroke .6s;
+    }
+
+    .coast-process.coast-saline .salt-water {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    }
+
+    .coast-process.coast-saline .saline-soil,
+    .coast-process.coast-saline .salt-label {
+    opacity: 1;
+    }
+
+    .coast-process.coast-saline .coast-crops {
+    stroke: #b08c48;
+    }
+
+    #coast-caption {
+    max-width: 880px;
+    margin: 14px auto;
+    font-size: 15px;
+    line-height: 1.6;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+    .coast-process * {
+        transition: none !important;
+    }
+    }
+
+
+    .coast-process .canal-label text {
+    fill: #28566d;
+    font-size: 13px;
+    font-weight: 600;
+    }
+
+    .coast-process .canal-label path {
+    fill: none;
+    stroke: #47758b;
+    stroke-width: 1.5;
+    }
+
+    .coast-process .fresh-canal-label {
+    opacity: 1;
+    transition: opacity 0.3s;
+    }
+
+    .coast-process.coast-saline .fresh-canal-label {
+    opacity: 0;
+    }
+
+    .coast-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    max-width: 880px;
+    margin: 12px auto 20px;
+    font-size: 12px;
+    color: #53656b;
+    }
+
+    .coast-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    }
+
+    .coast-legend i {
+    display: inline-block;
+    width: 17px;
+    height: 13px;
+    border: 1px solid #97a9a8;
+    border-radius: 2px;
+    flex-shrink: 0;
+    }
+
+    .coast-legend .saline-key {
+    background: linear-gradient(
+        to right,
+        #c9955f,
+        #ddb17f,
+        #e8c99c
+    );
+    }
+  </style>
+       
+  <script src="../../part4/d3.min.js"></script>
+  <script src="../../story-navigation.js?v=4" defer></script>
+  <script src="./chart.js" defer></script>
+</head>
+<body data-story-update="southeast-asia" data-reading-region="southeast-asia" data-edition-region="southeast-asia" data-regional-return>
+  <nav class="regional-return" aria-label="Regional story navigation">
+    <a href="../../index.html#part3" target="_top">← Back to world map</a>
+  </nav>
+  <main class="story-reading">
+    <header>
+      <p class="eyebrow">Part 3 · Vietnam & Philippines</p>
+      <h1>An ocean that changes unevenly</h1>
+      <p class="story-intro">
+        For coastal communities in Vietnam and the Philippines,
+        warming is more than just a set of data. Rising sea level caused
+        by warming can affect the fields people farm, the freshwater 
+        they use, and the livelihoods they depend on.
+      </p>
+      <p class="scope">
+        Explore how rising seas can worsen saltwater intrusion,
+        then examine modeled changes in regional ocean height
+        through 2100.
+      </p>
+    </header>
+
+    
+    <section class="story-section coast-story"
+            aria-labelledby="coast-process-title">
+
+    <p class="eyebrow">01 · Explain a process</p>
+
+    <h2 id="coast-process-title">
+        When the sea reaches farmland
+    </h2>
+
+    <p>
+        Carbon emissions contribute to global warming.
+        As the planet warms, ocean water expands and land ice
+        melts, raising global sea level. Higher relative sea
+        levels can make it easier for salty water to reach
+        low-lying coastal farmland.
+    </p>
+
+    <div class="mechanism">
+        <div>
+        <strong>1 · A warming planet</strong>
+        <span>
+            Greenhouse gas emissions warm the atmosphere and ocean.
+        </span>
+        </div>
+        <div>
+        <strong>2 · Changing coastal water levels</strong>
+        <span>
+            Rising seas, tides, and local conditions influence
+            how far saltwater can reach.
+        </span>
+        </div>
+        <div>
+        <strong>3 · Farmland under pressure</strong>
+        <span>
+            Salty water and soil can reduce rice yields and
+            limit freshwater available for farming.
+        </span>
+        </div>
+    </div>
+
+    <h3>What happens when saltwater moves inland?</h3>
+
+    <div class="coast-controls"
+        role="group"
+        aria-label="Explore coastal farmland conditions">
+
+        <button type="button"
+                data-coast-state="fresh"
+                aria-pressed="true">
+        Freshwater conditions
+        </button>
+
+        <button type="button"
+                data-coast-state="saline"
+                aria-pressed="false">
+        Saltwater intrusion
+        </button>
+
+    </div>
+
+    <svg id="coast-process" class="coast-process"
+        viewBox="0 0 760 270"
+        role="img"
+        aria-labelledby="coast-graphic-title coast-graphic-desc">
+
+        <title id="coast-graphic-title">
+        Conceptual diagram of coastal farmland and saltwater intrusion
+        </title>
+        <desc id="coast-graphic-desc">
+        A sea connects to a canal beside rice fields.
+        The controls illustrate saline water moving inland.
+        </desc>
+
+        <rect width="760" height="270" rx="10" fill="#eaf3f8"/>
+
+        <!-- Land and sea -->
+        <path d="M300 146 L352 170 H760 V270 H300 Z"
+            fill="#c9d9af"/>
+
+        <path d="M0 146 Q150 138 300 146 L352 170
+                V270 H0 Z"
+            fill="#287eaa"/>
+
+        <!-- Soil -->
+        <path d="M352 205 H760 V270 H352 Z"
+            fill="#b5a080" opacity=".65"/>
+
+        
+        <!-- Freshwater canal: gently winding inland -->
+        <path
+        d="M350 174
+            C385 164 413 176 449 181
+            S523 189 560 182
+            S635 178 670 188
+            S700 192 718 188"
+        stroke="#94c9d9"
+        stroke-width="18"
+        fill="none"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        />
+
+        <!-- Saline water following the same canal -->
+        <path
+        class="salt-water"
+        d="M350 174
+            C385 164 413 176 449 181
+            S523 189 560 182
+            S635 178 670 188
+            S700 192 718 188"
+        stroke="#287eaa"
+        stroke-width="18"
+        fill="none"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        />
+
+        
+        <!-- Gradient for salt-affected soil -->
+        <defs>
+        <linearGradient
+            id="saline-gradient"
+            x1="0%" y1="0%"
+            x2="100%" y2="0%">
+
+            <stop offset="0%"
+                stop-color="#c9955f"
+                stop-opacity="0.85"/>
+
+            <stop offset="45%"
+                stop-color="#ddb17f"
+                stop-opacity="0.65"/>
+
+            <stop offset="100%"
+                stop-color="#e8c99c"
+                stop-opacity="0"/>
+        </linearGradient>
+        </defs>
+
+        <!-- Curved region of salt-affected soil -->
+        <path
+        class="saline-soil"
+        d="
+            M355 195
+            C420 190 470 201 520 203
+            C580 205 619 212 650 219
+            C603 235 548 232 487 225
+            C426 218 390 209 355 212
+            Z
+        "
+        fill="url(#saline-gradient)"
+        />
+
+
+        <!-- Rice plants -->
+        <g class="coast-crops" stroke="#4e9660"
+        fill="none" stroke-width="3"
+        stroke-linecap="round">
+        <path d="M465 169 v-29 m0 18 l-12 -11
+                m12 5 l12 -12"/>
+        <path d="M520 168 v-29 m0 18 l-12 -11
+                m12 5 l12 -12"/>
+        <path d="M575 168 v-29 m0 18 l-12 -11
+                m12 5 l12 -12"/>
+        <path d="M630 168 v-29 m0 18 l-12 -11
+                m12 5 l12 -12"/>
+        <path d="M685 168 v-29 m0 18 l-12 -11
+                m12 5 l12 -12"/>
+        </g>
+
+        <g fill="#304d5c" font-size="15"
+        font-family="system-ui, sans-serif"
+        font-weight="600">
+        <text x="45" y="220" fill="#ffffff">SEAWATER</text>
+        <text x="515" y="62">COASTAL FARMLAND</text>
+        <text x="465" y="241" font-size="12">
+            Underlying Soil
+        </text>
+        </g>
+
+        
+        <!-- Label visible in freshwater mode -->
+        <g class="canal-label fresh-canal-label">
+        <text x="350" y="116">Freshwater canal</text>
+        <path d="M407 124 L407 163"/>
+        </g>
+
+        <!-- Label visible in saltwater intrusion mode -->
+        <g class="canal-label salt-label">
+        <text x="350" y="116">Saltwater moving inland</text>
+        <path d="M407 124 L407 163"/>
+        </g>
+
+    </svg>
+
+    <div class="coast-legend" aria-label="Diagram color key">
+        <span>
+            <i style="background:#287eaa"></i>
+            Seawater / saline canal
+        </span>
+
+        <span>
+            <i style="background:#94c9d9"></i>
+            Freshwater canal
+        </span>
+
+        <span>
+            <i style="background:#c9d9af"></i>
+            Vegetated land
+        </span>
+
+        <span>
+            <i style="background:#b5a080"></i>
+            Underlying soil
+        </span>
+
+        <span>
+            <i class="saline-key"></i>
+            Salt-affected soil
+        </span>
+    </div>
+
+    <p id="coast-caption" aria-live="polite">
+        Freshwater conditions help support rice farming.
+        Coastal fields depend on water and soil that are
+        sufficiently low in salinity.
+    </p>
+
+    <p class="quiet">
+        Conceptual illustration, not a flood simulation.
+        Saltwater intrusion also depends on river discharge,
+        rainfall, tides, land subsidence, and local infrastructure.
+    </p>
+
+    <p class="source-links">
+        Real-world context:
+        <a href="https://www.worldbank.org/en/news/feature/2021/10/21/for-mekong-delta-farmers-diversification-is-the-key-to-climate-resilience"
+        target="_blank" rel="noopener">
+        World Bank — Mekong Delta farmers
+        </a>
+        ·
+        <a href="https://pia.gov.ph/news/govt-agencies-pool-resources-to-help-farmers-deal-with-saltwater-intrusion-into-rice-farms-in-camarines-sur/"
+        target="_blank" rel="noopener">
+        Philippine Information Agency — Camarines Sur rice farms
+        </a>
+    </p>
+
+    </section>
+
+
+    <section class="story-section" aria-labelledby="state-title">
+      <p class="eyebrow">02 · Show a state transition</p>
+      <h2 id="state-title">How does the regional ocean pattern change?</h2>
+      <p>Every colored square represents a 1° × 1° ocean-model cell. Its color shows the modeled dynamic sea-surface-height difference from that cell's <strong>2015–2034 average</strong>. Choose a late-century average or move year by year.</p>
+
+      
+    <div class="context-block">
+    <p class="eyebrow">Where are we looking?</p>
+
+    <p>
+        <strong>Southern Vietnam:</strong>
+        Our study area includes coastal waters around the
+        Mekong Delta, where farming communities depend on
+        freshwater for agriculture. The geographic selection
+        extends northeast toward the Nha Trang coast.
+    </p>
+
+    <p>
+        <strong>The Philippines:</strong>
+        Our study area covers waters around Luzon, including
+        the Manila Bay and Bicol regions, as well as waters
+        near Mindoro and parts of the Visayas.
+    </p>
+
+    <p class="quiet">
+        These landmarks provide geographic context, not
+        individual measurement locations. The CESM2 data
+        represent broad 1-degree ocean grid cells, not
+        specific bays, farms, or flooded land.
+    </p>
+    </div>
+
+
+      <div id="status" role="status">Loading climate-model data…</div>
+      <div id="explorer" hidden>
+        <div class="coastal-controls" role="group" aria-label="Map controls">
+          <label for="region">Coastal region
+            <select id="region"><option value="vietnam">Southern Vietnam coastal waters</option><option value="philippines">Selected Philippine coastal waters</option></select>
+          </label>
+          <label for="scenario">Climate scenario
+            <select id="scenario"><option value="ssp126">SSP1-2.6</option><option value="ssp245" selected>SSP2-4.5</option><option value="ssp370">SSP3-7.0</option><option value="ssp585">SSP5-8.5</option></select>
+          </label>
+          <div class="time-actions" role="group" aria-label="Comparison period">
+            <button id="future" type="button" aria-pressed="false">2081–2100 mean</button>
+            <button id="annual" type="button" aria-pressed="true">Single year</button>
+          </div>
+         <label class="year-control" for="year">
+            Year <output id="year-label" for="year">2015</output>
+            <input id="year" type="range" min="2015" max="2100" value="2015" step="1">
+        </label>
+          <button id="play" type="button" >▶ Play years</button>
+        </div>
+        <div class="coastal-summary">
+          <strong id="regional-value" aria-live="polite"></strong>
+          <span id="regional-caption"></span>
+        </div>
+        <div class="chart-scroll">
+          <svg id="sea-map" class="coastal-map" viewBox="0 0 680 510" role="group" aria-label="Map of ocean-grid cells colored by CESM2 dynamic sea-level anomaly"></svg>
+        </div>
+        <div class="coastal-legend" aria-label="Fixed map color scale">
+          <strong>Dynamic sea-level anomaly · cm vs. 2015–2034</strong>
+          <div id="sea-legend-gradient" class="coastal-legend-strip"></div>
+          <div class="coastal-legend-labels"><span id="legend-min"></span><span>0 cm</span><span id="legend-max"></span></div>
+          <p class="coastal-note">Blue = lower modeled dynamic sea level; rust = higher. The color scale remains fixed when you switch regions, years, or scenarios. Land is beige; uncolored ocean has no displayed model cell.</p>
+        </div>
+        <p id="cell-detail" class="coastal-inspect" aria-live="polite">Hover, focus or click an ocean square to read its value.</p>
+        <h3>How does dynamic sea level change relative to 2015–2034?</h3>
+        <div class="chart-scroll">
+          <svg id="sea-trend" class="coastal-chart" viewBox="0 0 900 270" role="group" aria-label="Annual regional dynamic sea-level anomaly from 2015 through 2100"></svg>
+        </div>
+        <p class="quiet">The line is an area-weighted average of ocean cells within the selected geographic box. Individual years fluctuate; the 2081–2100 mean smooths this short-term variability.</p>
+      </div>
+    </section>
+
+    
+    <section class="action-ending">
+        <p class="eyebrow">What the map can—and cannot—tell us</p>
+
+        <h2>One ocean, uneven changes, real consequences.</h2>
+
+        <p>
+            Our CESM2 simulations show that regional dynamic sea level
+            does not change uniformly. Different coastal waters and
+            emissions scenarios produce different patterns of change,
+            and some locations even show small projected decreases at 
+            certain years in this particular component of sea level.
+        </p>
+
+        <p>
+            Yet these regional differences are only part of the
+            picture. Human-caused global warming raises overall sea
+            levels through ocean thermal expansion and the melting
+            of land ice. In general, we expect to observe sea level rise
+            due to warming and its consequences for coastal neighborhoods.
+        </p>
+
+        <p>
+            For people living near the Mekong Delta in Southern Vietnam 
+            and coastal farming communities in the Philippines, rising
+            relative sea levels can have real-life consequences. 
+            Seawater can reach low-lying farmland and freshwater sources, 
+            increasing soil salinity, damaging crops, and putting agricultural
+            livelihoods at risk.
+        </p>
+
+        <p class="quiet">
+            Our map shows only modeled changes in regional dynamic
+            sea level. It cannot predict which farms will flood,
+            how far saltwater will move inland, or how much total
+            sea level will rise at a particular coastal location.
+            Those questions require additional information about
+            land elevation, subsidence, tides, and other
+            contributions to sea-level change.
+        </p>
+
+        <p>
+            The larger lesson is that climate change is global,
+            but its consequences are experienced locally, with
+            some areas experiencing more severe consequences due 
+            to geographic properties.
+            Reducing emissions can limit future sea-level rise,
+            while coastal communities must also be aware of possible
+            flooding and consider ways to adapt.
+        </p>
+
+        <p class="source-links">
+            Scientific context:
+            <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/"
+            target="_blank" rel="noopener">
+            IPCC AR6 — Ocean and Sea Level Change
+            </a>
+        </p>
+
+        <a href="../../part4/index.html" target="_top">
+            Explore the futures we can still influence →
+        </a>
+    </section>
+
+
+    <details class="story-methods">
+      <summary>Sources, processing and limitations</summary>
+      <p><strong>Source:</strong> NCAR CESM2, CMIP6 ScenarioMIP, monthly ocean <code>Omon/zos/gr</code>, member <code>r1i1p1f1</code>, versions <code>v20190730</code>. Four SSP scenarios (126, 245, 370, 585), 2015–2100. Our team's archive is <code>s3://dsc106-final-proj-189624919408-us-east-2-an/scenariomip_cesm2.npz</code>. Source units are meters.</p>
+      <p><strong>Processing:</strong> For every valid 1° ocean cell, monthly heights are averaged within each calendar year, then differenced against that cell's 2015–2034 mean and converted to centimeters. The late-period view averages annual anomalies over 2081–2100. Regional averages weight cells by cosine(latitude). Ocean cells with incomplete data are excluded. The regions are broad rectangular subsets: Vietnam 8–13°N, 104–110°E; Philippines 9–19°N, 118–125°E. These are not exact coastline boundaries.</p>
+      <p><strong>Limitations:</strong> <code>zos</code> describes dynamic sea surface height above the geoid; differences here are not global mean or total relative sea-level rise, inundation, storm surge, or exposure predictions. Only a single model and ensemble member is shown. Land outlines are simplified Natural Earth cartography, not high-resolution flood boundaries. Baseline-period averages are zero by construction; a particular early year can have a nonzero anomaly.</p>
+      <p><a href="./data.json" download>Download processed JSON</a> · <a href="https://github.com/nvkelso/natural-earth-vector" target="_blank" rel="noopener">Natural Earth coastline source (public domain)</a></p>
+    </details>
+  </main>
+
+</body>
+</html>
