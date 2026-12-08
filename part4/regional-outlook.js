@@ -19,7 +19,7 @@ const carbon = {title: 'Net land carbon exchange', unit: 'g C/m²/yr', range: 'n
   signed: true, digits: 0, zero: true, description: 'Annual net biome productivity. Positive values mean net uptake; negative values mean net release.'};
 const metrics = {
   globalCO2: {title: 'Global atmospheric CO₂', unit: 'ppm', digits: 0, description: 'Annual global mean concentration.'},
-  californiaHeat: heat, koreaHeat: heat, australiaHeat: heat,
+  californiaHeat: heat, koreaHeat: heat, australiaHeat: heat, southernAfricaHeat: heat,
   arcticHeat: {...heat, range: 'arcticHeat'},
   californiaSoil: soil, yangtzeSoil: soil, europeSoil: soil,
   usWetMonths: {title: 'Wettest-month rainfall', unit: 'mm', digits: 0, range: 'pr',
@@ -39,6 +39,8 @@ const regions = [
     link: ['Explore the Brazil analysis', '../part3/brazil.html']},
   {id: 'congo', name: 'Congo Basin', point: [22, -1], offset: [-8, 22], keys: ['congoCarbon'],
     story: 'The map shows where the modeled land takes up or releases carbon. Choose two cells to compare how those balances differ across the forest.'},
+  {id: 'southernAfrica', name: 'Southern Africa', point: [25, -26], offset: [12, 17], keys: ['southernAfricaHeat'],
+    story: 'Compare annual air temperatures in the interior and along the coast. At the same block, the distance between the four curves shows how much projected heat depends on the emissions pathway.'},
   {id: 'europe', name: 'Europe', point: [17, 49], offset: [9, 21], keys: ['europeSoil'],
     story: 'Soil water depends on both incoming precipitation and water lost to the air and plants. Use the cell colors to compare wetter and drier parts of the study area.'},
   {id: 'arctic', name: 'Arctic', point: [-26, 73], offset: [12, -10], keys: ['arcticHeat'],
@@ -47,9 +49,9 @@ const regions = [
     story: 'Surface soil water shapes the conditions plants grow in. Follow the basin from upstream to downstream and see how the projected trajectories differ.',
     link: ['Explore the basin’s historical record', '../part3/china/index.html']},
   {id: 'korea', name: 'South Korea', point: [127.8, 36.3], offset: [13, -8], keys: ['koreaHeat'],
-    story: 'Coastal and inland parts of South Korea sit in different climate grid cells. Compare them here, or click Seoul’s city dot to place its projected warming alongside other cities.'},
+    story: 'Coastal and inland parts of South Korea sit across the climate grid. Compare their temperatures here, or click Seoul’s city dot to place its projected warming alongside other cities.'},
   {id: 'manila', name: 'Manila Bay waters', point: [119.7, 14.5], offset: [15, 12], keys: ['manilaSea'],
-    story: 'Darker blues indicate higher modeled sea surface height changes in the waters around Manila Bay. The ocean grid shows offshore change at about one-degree resolution.',
+    story: 'Darker blues indicate higher modeled sea surface height changes in the waters around Manila Bay. The ocean grid shows offshore change in blocks of up to nine ocean cells.',
     link: ['Explore IPCC projections for coastal relative sea level', 'https://sealevel.nasa.gov/data_tools/17/']},
   {id: 'borneo', name: 'Borneo', point: [114, .5], offset: [-11, 19], keys: ['borneoCarbon'],
     story: 'Forest and peatland carbon exchange varies across Borneo. Use the four pathways to follow whether an individual cell gains or loses land carbon over time.'},
@@ -57,23 +59,23 @@ const regions = [
     story: 'Select interior and coastal cells to see how a shared emissions pathway plays out across different parts of Australia.'},
 ];
 const mapCityIds = new Set(['los-angeles', 'new-york', 'sao-paulo', 'london', 'lagos', 'delhi', 'seoul', 'tokyo', 'sydney']);
-const overviewStory = 'Each pathway leads to a different global CO₂ concentration. Global haze follows the selected value. Choose a region to see how the same pathway plays out in individual model cells, or select a city dot to compare local warming.';
+const overviewStory = 'Gray tiles show CO₂ above or below the global average, while overall gray deepens as that average rises. Each latitude band shares one value across its longitudes. Muted colors preview the local indicators.';
 
 const layer = get('#projection-map');
 const chart = get('#regional-chart');
 const sphere = {type: 'Sphere'};
 const projection = d3.geoNaturalEarth1();
 const geoPath = d3.geoPath(projection);
-const [data, world, index, catalog] = await Promise.all([
+const [data, world, index, catalog, co2] = await Promise.all([
   load('./regional-outlook.json'), load('./world.geojson'), load('./outlook-cells/index.json'), load('./cities.json'),
+  load('./outlook-cells/co2.json'),
 ]);
 const geography = new Map(data.geography.features.map(feature => [feature.id, feature.geometry]));
 geography.set('arctic', d3.geoCircle().center([0, 90]).radius(23.5)());
-geography.set('manila', index.manila);
+for (const [place, shape] of Object.entries(index.smallRegions)) geography.set(place, shape);
 const cities = catalog.cities.map(city => ({...city, point: [city.lon, city.lat]}));
 const globalRuns = pathways.map(pathway => ({
-  ...pathway, points: data.years.map((year, i) => ({year, value: data.series.globalCO2[pathway.id][i]}))
-    .filter(point => point.year >= FIRST_YEAR),
+  ...pathway, points: co2.years.map((year, i) => ({year, value: co2.runs[pathway.id].global[i]})),
 }));
 const gridCache = new Map();
 const makeScale = (key, [low, high]) => {
@@ -83,7 +85,9 @@ const makeScale = (key, [low, high]) => {
     .interpolate(d3.interpolateLab).clamp(true);
 };
 const scales = new Map(Object.entries(index.ranges).map(([key, domain]) => [key, makeScale(key, domain)]));
-const hazeScale = d3.scaleLinear([400, 1135], [.06, .22]).clamp(true);
+const co2Base = d3.scaleLinear([400, 1135], [.09, .17]).clamp(true);
+const co2Contrast = d3.scaleLinear([-10, 0, 10], [-.07, 0, .11]).clamp(true);
+const co2Anomaly = {unit: 'ppm', digits: 1, signed: true};
 let year = readFutureYear(location.search);
 let current = pathways[0];
 let californiaMetric = 'californiaHeat';
@@ -94,6 +98,8 @@ let cell = null;
 let hoveredCell = null;
 let zoomed = false;
 let frame = 0;
+let gridFrame = 0;
+let projectionRevision = 0;
 let scrollIndex = -1;
 let cityPromise;
 let cityClimate;
@@ -116,14 +122,28 @@ const selectedCity = () => pinned?.city;
 const metricFor = region => region.id === 'california' ? californiaMetric : region.keys[0];
 const currentValue = run => run.points[year - FIRST_YEAR].value;
 
-function geometry([west, south, east, north]) {
-  return {type: 'Polygon', coordinates: [[[west, south], [west, north], [east, north], [east, south], [west, south]]]};
+function co2Tile(west, east, south, north) {
+  // Short edges along parallels keep the globe grid aligned with the source latitude bands.
+  const longitudeStep = 5;
+  const longitudes = d3.range(west, east, longitudeStep).concat(east);
+  return {type: 'Polygon', coordinates: [[
+    ...longitudes.map(lon => [lon, north]),
+    ...longitudes.slice().reverse().map(lon => [lon, south]),
+    [west, north],
+  ]]};
 }
 
+const co2Tiles = co2.bands.flatMap(([south, north], band) =>
+  d3.range(-180, 180, 30).map(west => ({band, south, north, geometry: co2Tile(west, west + 30, south, north)}))
+);
+const describeLatitude = value => value === 0 ? '0°' : Math.abs(value) + '°' + (value < 0 ? 'S' : 'N');
 const defs = layer.append('defs');
 const globe = layer.append('path').datum(sphere).attr('class', 'outlook-ocean');
 const land = layer.append('g').selectAll('path').data(world.features).join('path').attr('class', 'outlook-land');
-const haze = layer.append('path').datum(sphere).attr('class', 'outlook-haze').attr('fill', '#777b80');
+const co2Layer = layer.append('g').attr('class', 'outlook-co2').attr('aria-label', 'Atmospheric CO₂ by latitude band');
+const co2Paths = co2Layer.selectAll('path').data(co2Tiles).join('path')
+  .attr('class', 'outlook-co2-tile').attr('fill', '#6e7278');
+co2Paths.append('title');
 const marks = layer.append('g').attr('aria-label', 'Regions').selectAll('g').data(regions).join('g')
   .attr('class', 'outlook-mark').attr('data-place', region => region.id).attr('role', 'button').attr('tabindex', 0)
   .on('pointerenter', (event, region) => {
@@ -238,7 +258,8 @@ function drawBase() {
     zoomed ? geography.get(region.id) : sphere);
   globe.attr('d', geoPath);
   land.attr('d', geoPath);
-  haze.attr('d', geoPath);
+  co2Paths.attr('d', tile => geoPath(tile.geometry));
+  projectionRevision++;
   clips.attr('d', item => geoPath(geography.get(item.id)));
   marks.attr('display', item => zoomed && item !== region ? 'none' : null);
   const regionPath = item => geoPath(geography.get(item.id));
@@ -262,25 +283,40 @@ function requestGrid(key) {
     entry.status = 'error';
     console.error('Could not load model cells:', key, error);
   }).finally(() => {
-    const region = selectedRegion();
-    if (region && metricFor(region) === key) render();
+    if (gridFrame) return;
+    gridFrame = requestAnimationFrame(() => {
+      gridFrame = 0;
+      render();
+    });
   });
   return entry;
 }
 
-function drawCells(region, entry, cellIndex, metric) {
+function drawCells(region, cellIndex) {
   marks.select('.outlook-cells').each(function(item) {
-    const show = item === region && entry?.status === 'ready';
-    d3.select(this).selectAll('path').data(show ? entry.bounds : []).join('path')
-      .attr('class', 'outlook-cell').classed('is-current', (_, i) => cellIndex === i)
+    const active = item === region;
+    const key = metricFor(item);
+    const entry = gridCache.get(key);
+    const show = entry?.status === 'ready' && (!zoomed || active);
+    const scale = scales.get(metrics[key].range);
+    d3.select(this).selectAll('path').data(show ? entry.blocks : []).join('path')
+      .attr('class', 'outlook-cell').classed('is-context', !active)
+      .classed('is-current', (_, i) => active && cellIndex === i)
       .attr('data-cell', (_, i) => i)
-      .attr('d', bounds => geoPath(geometry(bounds)))
+      .attr('d', block => {
+        if (block.projectionRevision !== projectionRevision) {
+          block.projectedPath = geoPath(block.geometry);
+          block.projectionRevision = projectionRevision;
+        }
+        return block.projectedPath;
+      })
       .attr('fill', (_, i) => {
         const value = entry.runs[current.id][i][year - FIRST_YEAR];
-        return Number.isFinite(value) ? scales.get(metric.range)(value) : '#d3d3cb';
+        const shade = Number.isFinite(value) ? scale(value) : '#d3d3cb';
+        return active ? shade : d3.interpolateLab('#eae7df', shade)(.57);
       })
       .on('pointerenter', function(event) {
-        if (pinned || event.pointerType === 'touch') return;
+        if (!active || pinned || event.pointerType === 'touch') return;
         const nextCell = Number(this.dataset.cell);
         if (hoveredCell !== nextCell) {
           hoveredCell = nextCell;
@@ -288,8 +324,9 @@ function drawCells(region, entry, cellIndex, metric) {
         }
       })
       .on('click', function(event) {
+        if (!active) return;
         event.stopPropagation();
-        pinRegion(region, Number(this.dataset.cell));
+        pinRegion(item, Number(this.dataset.cell));
       });
   });
 }
@@ -306,8 +343,8 @@ function drawLegend(metric, city) {
     const middle = metric.zero ? ' · 0 · ' : ' to ';
     label.text(`≤ ${reading(domain[0], metric)}${middle}≥ ${reading(domain[2], metric)}`);
   } else {
-    ramp.property('hidden', false).style('background', 'linear-gradient(to right, #f3f2ef, #c4c4c3)');
-    label.text('CO₂ concentration · lower to higher');
+    ramp.property('hidden', false).style('background', 'linear-gradient(to right, #f9f7f3, #e9e7e5, #cccbc9)');
+    label.text('CO₂ vs. global mean (−10 to +10 ppm) · Color previews regional indicators');
   }
 }
 
@@ -391,18 +428,24 @@ function render() {
   const entry = region ? gridCache.get(key) ?? requestGrid(key) : null;
   const ready = entry?.status === 'ready';
   const cellIndex = ready ? (pinned ? cell : hoveredCell) ??
-    d3.leastIndex(entry.centers, center => d3.geoDistance(region.point, center)) : null;
+    d3.leastIndex(entry.blocks, block => d3.geoDistance(region.point, block.center)) : null;
   const ppm = currentValue(globalRuns.find(run => run.id === current.id));
-  haze.style('opacity', region ? 0 : hazeScale(ppm));
+  const bandValues = co2.runs[current.id].bands[year - FIRST_YEAR];
+  co2Layer.classed('is-suppressed', Boolean(region)).attr('aria-hidden', region ? 'true' : null);
+  co2Paths.attr('fill-opacity', tile => co2Base(ppm) + co2Contrast(bandValues[tile.band] - ppm));
+  co2Paths.select('title').text(tile => {
+    const value = bandValues[tile.band];
+    return `${describeLatitude(tile.south)} – ${describeLatitude(tile.north)} · ${reading(value, {unit: 'ppm', digits: 1})} (${reading(value - ppm, co2Anomaly)} vs. global mean)`;
+  });
 
   marks.classed('is-active', item => item === region).attr('aria-label', item => item.name)
     .attr('aria-pressed', item => item === pinned?.region);
   marks.select('.outlook-outline').attr('visibility', item => item === region ? null : 'hidden');
   cityMarks.classed('is-active', item => item === city).attr('aria-pressed', item => item === city);
-  drawCells(region, entry, cellIndex, metric);
+  drawCells(region, cellIndex);
   get('#map-mode').text(region ? region.name + ' · ' + metric.title : 'Global CO₂ · ' + reading(ppm, metrics.globalCO2));
   get('#map-zoom').property('hidden', !pinned?.region || !ready || region?.id === 'arctic')
-    .text(zoomed ? 'Show world map' : 'Zoom to cells');
+    .text(zoomed ? 'Show world map' : 'Zoom to blocks');
   drawLegend(metric, city);
   const selectedOption = city ? 'city-' + city.id : pinned?.region?.id ?? '';
   search.property('value', city && !mapCityIds.has(city.id) ? '' : selectedOption);
@@ -414,30 +457,45 @@ function render() {
   get('#california-control').property('hidden', region?.id !== 'california');
   get('#california-metric').property('value', californiaMetric);
   if (ready && pinned?.region) {
-    get('#cell-select').selectAll('option').data(entry.centers).join('option')
-      .attr('value', (_, i) => i).text(coordinates);
+    get('#cell-select').selectAll('option').data(entry.blocks).join('option')
+      .attr('value', (_, i) => i).text(block => coordinates(block.center));
     get('#cell-select').property('value', cellIndex);
   }
 
-  const storyTitle = region?.name ?? (city ? 'Compare cities on the same temperature scale' : 'One atmosphere, different local outcomes');
+  const storyTitle = region?.name ?? (city ? 'Compare cities on the same temperature scale' : 'Reading the CO₂ map');
   get('#story-title').text(storyTitle);
   get('#story-text').text(region?.story ?? (city ?
     'Dots farther right represent more warming in the selected year and pathway. The selected city’s lines below the dots show how its temperature change evolves under all four pathways.' :
     overviewStory));
   get('#story-link').property('hidden', !region?.link).attr('href', region?.link?.[1] ?? null).text(region?.link?.[0] ?? '');
 
+  get('#story-reading').property('hidden', true).text('');
   if (city) {
     displayCity(city);
   } else {
     get('#trend-title').text(metric.title);
-    const status = entry?.status === 'error' ? 'Grid data could not load.' : 'Loading grid cells…';
-    get('#trend-description').text(region ? (ready ? `${coordinates(entry.centers[cellIndex])} · ${metric.description}` : status)
+    const status = entry?.status === 'error' ? 'Grid data could not load.' : 'Loading grid blocks…';
+    get('#trend-description').text(region ? (ready ? `${coordinates(entry.blocks[cellIndex].center)} · ${entry.blocks[cellIndex].members} model ${entry.blocks[cellIndex].members === 1 ? 'cell' : 'cells'}. ${metric.description}` : status)
       : metric.description);
     if (!region || ready) {
       const runs = region ? pathways.map(pathway => ({...pathway,
         points: index.years.map((year, i) => ({year, value: entry.runs[pathway.id][cellIndex][i]})),
       })) : globalRuns;
       drawChart(metric, runs);
+      const value = currentValue(runs.find(run => run.id === current.id));
+      const low = currentValue(runs.find(run => run.id === 'ssp126'));
+      const high = currentValue(runs.find(run => run.id === 'ssp585'));
+      if (!region) {
+        const [minimum, maximum] = d3.extent(bandValues);
+        get('#story-reading').property('hidden', false)
+          .text(`In ${year} under ${current.code}, latitude bands range from ${reading(minimum, metric)} to ${reading(maximum, metric)}.`);
+      } else if (Number.isFinite(value)) {
+        const summary = `This block is projected at ${reading(value, metric)} in ${year} under ${current.code}.`;
+        const difference = Number.isFinite(low) && Number.isFinite(high) ? high - low : 0;
+        const comparison = Math.abs(difference) >= .5 * 10 ** -(metric.digits ?? 1)
+          ? ` SSP5-8.5 is ${reading(Math.abs(difference), {...metric, signed: false})} ${difference > 0 ? 'higher' : 'lower'} than SSP1-2.6.` : '';
+        get('#story-reading').property('hidden', false).text(summary + comparison);
+      }
     }
   }
 }
@@ -477,6 +535,7 @@ get('#projection-year').attr('min', FIRST_YEAR).attr('max', LAST_YEAR).property(
   });
 get('#year').text(year);
 get('#projection-status').text('');
+for (const region of regions) requestGrid(metricFor(region));
 drawBase();
 setPathway(current);
 syncPathway();

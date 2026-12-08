@@ -11,10 +11,10 @@ import cftime
 from netCDF4 import Dataset
 from numcodecs import get_codec
 import numpy as np
-from shapely import area, box, intersects, intersection, make_valid, orient_polygons, union_all
+from shapely import area, box, intersects, intersection, make_valid, orient_polygons, transform, union_all
 from shapely.geometry import mapping, shape
 
-from build_regional_outlook import ESGF, PATHWAYS, SPAN, YEARS, fetch, read
+from build_regional_outlook import ESGF, PATHWAYS, SPAN, TO_EQUAL_AREA, YEARS, fetch, read
 
 ROOT = Path(__file__).resolve().parent
 START = 2026 - YEARS[0]
@@ -30,7 +30,8 @@ REGIONS = {
     "californiaSoil": ("california", "mrsos"),
     "koreaHeat": ("korea", "tas"),
     "australiaHeat": ("australia", "tas"),
-    "arcticHeat": ("arctic", "coarseTas"),
+    "arcticHeat": ("arctic", "tas"),
+    "southernAfricaHeat": ("southernAfrica", "tas"),
     "yangtzeSoil": ("yangtze", "mrsos"),
     "europeSoil": ("europe", "mrsos"),
     "usWetMonths": ("easternUS", "pr"),
@@ -39,6 +40,9 @@ REGIONS = {
     "congoCarbon": ("congo", "nbp"),
     "borneoCarbon": ("borneo", "nbp"),
 }
+BLOCK_SIZE = 3
+ARCTIC_BLOCK_SIZE = 12
+SOUTHERN_AFRICA = {"Namibia", "Botswana", "Zimbabwe", "Mozambique", "South Africa", "Lesotho", "Swaziland"}
 EXPECTED_DATES = [(year, month) for year in YEARS for month in range(1, 13)]
 
 
@@ -81,22 +85,29 @@ def annual_values(monthly, days, variable):
     return result - 273.15 if variable == "tas" else result * (100 if variable == "zos" else 1)
 
 
-def coordinates(lat, lon, lat_bounds=None):
+def coordinates(lat, lon, lat_bounds):
     lon = (lon + 180) % 360 - 180
-    dy = np.diff(lat).mean() / 2
     dx = np.diff(np.sort(lon)).mean() / 2
     xx, yy = np.meshgrid(lon, lat)
-    if lat_bounds is None:
-        south, north = yy - dy, yy + dy
-    else:
-        south = np.broadcast_to(lat_bounds[:, :1], yy.shape)
-        north = np.broadcast_to(lat_bounds[:, 1:], yy.shape)
+    south = np.broadcast_to(lat_bounds[:, :1], yy.shape).clip(-90, 90)
+    north = np.broadcast_to(lat_bounds[:, 1:], yy.shape).clip(-90, 90)
     bounds = np.stack([xx - dx, south, xx + dx, north], axis=-1).reshape(-1, 4)
-    return np.c_[xx.ravel(), yy.ravel()], bounds.clip([-180, -90, -180, -90], [180, 90, 180, 90])
+    rs, cs = np.meshgrid(np.arange(len(lat)), np.argsort(np.argsort(lon)), indexing="ij")
+    groups = np.c_[rs.ravel(), cs.ravel()] // BLOCK_SIZE
+    return np.c_[xx.ravel(), yy.ravel()], bounds, groups
+
+
+def grid_boxes(bounds):
+    geometries = box(*bounds.clip([-180, -90, -180, -90], [180, 90, 180, 90]).T)
+    for index in np.flatnonzero((bounds[:, 0] < -180 - 1e-8) | (bounds[:, 2] > 180 + 1e-8)):
+        west, south, east, north = bounds[index]
+        wrapped = box(west + 360, south, 180, north) if west < -180 else box(-180, south, east - 360, north)
+        geometries[index] = geometries[index].union(wrapped)
+    return geometries
 
 
 def model_selection(variable, centers, bounds, regions, cities, land):
-    geometries = box(*bounds.T)
+    geometries = grid_boxes(bounds)
     selections = {}
     for key, (place, field) in REGIONS.items():
         if field != variable:
@@ -130,7 +141,7 @@ def load_zarr(scenario, variable, cache, regions, cities, land):
     if [(date.year, date.month) for date in dates] != EXPECTED_DATES:
         raise ValueError(f"Unexpected timeline: {scenario} {variable}")
     days = np.array([date.daysinmonth for date in dates])
-    centers, bounds = coordinates(lat, lon, lat_bounds)
+    centers, bounds, groups = coordinates(lat, lon, lat_bounds)
     selections = model_selection(variable, centers, bounds, regions, cities, land)
     keys = list(selections)
     indices, positions = np.unique(np.concatenate(list(selections.values())), return_inverse=True)
@@ -143,8 +154,8 @@ def load_zarr(scenario, variable, cache, regions, cities, land):
     monthly[abs(monthly) > 1e10] = np.nan
     values = annual_values(monthly, days, variable)
     slices = np.split(positions, np.cumsum([len(selections[key]) for key in keys])[:-1])
-    return {key: (centers[selections[key]], bounds[selections[key]], values[:, pos])
-            for key, pos in zip(keys, slices)}
+    return {key: (bounds[ids], groups[ids], values[:, pos])
+            for (key, ids), pos in zip(selections.items(), slices)}
 
 
 def load_carbon(scenario, cache, regions):
@@ -158,8 +169,8 @@ def load_carbon(scenario, cache, regions):
             assert nbp.dimensions == ("time", "lat", "lon") and nbp.units == "kg m-2 s-1"
             dates = cftime.num2date(time[:], time.units, time.calendar)
             timeline.extend(dates)
-            centers, bounds = coordinates(np.asarray(dataset["lat"][:]), np.asarray(dataset["lon"][:]),
-                                          np.asarray(dataset["lat_bnds"][:]))
+            centers, bounds, groups = coordinates(np.asarray(dataset["lat"][:]), np.asarray(dataset["lon"][:]),
+                                                  np.asarray(dataset["lat_bnds"][:]))
             selections = model_selection("nbp", centers, bounds, regions, [], None)
             indices, positions = np.unique(np.concatenate(list(selections.values())), return_inverse=True)
             nbp.set_auto_mask(False)
@@ -172,7 +183,7 @@ def load_carbon(scenario, cache, regions):
         raise ValueError(f"Unexpected carbon timeline: {scenario}")
     values = annual_values(np.concatenate(months), np.array([date.daysinmonth for date in timeline]), "nbp")
     slices = np.split(positions, np.cumsum([len(ids) for ids in selections.values()])[:-1])
-    return {key: (centers[ids], bounds[ids], values[:, pos])
+    return {key: (bounds[ids], groups[ids], values[:, pos])
             for (key, ids), pos in zip(selections.items(), slices)}
 
 
@@ -190,11 +201,47 @@ def save(path, value):
     temporary.replace(path)
 
 
+def aggregate_blocks(bounds, groups, runs, region):
+    valid = np.stack([np.isfinite(values).any(axis=1) for values in runs.values()]).all(axis=0)
+    pieces = intersection(region, grid_boxes(bounds[valid]))
+    weights = area(transform(pieces, TO_EQUAL_AREA, interleaved=False))
+    _, membership = np.unique(groups[valid], axis=0, return_inverse=True)
+
+    blocks = []
+    valid_runs = {scenario: values[valid] for scenario, values in runs.items()}
+    combined = {scenario: [] for scenario in runs}
+    for group in np.unique(membership):
+        selected = (membership == group) & (weights > 0)
+        footprint = union_all(list(pieces[selected]), grid_size=1e-5)
+        if footprint.is_empty or footprint.area <= 0:
+            continue
+        if footprint.geom_type == "GeometryCollection":
+            footprint = union_all([p for p in footprint.geoms if p.area > 0])
+        point = footprint.representative_point()
+        blocks.append({
+            "center": [round(point.x, 3), round(point.y, 3)],
+            "members": int(selected.sum()),
+            "geometry": mapping(orient_polygons(footprint, exterior_cw=True)),
+        })
+        for scenario, run in valid_runs.items():
+            values = run[selected]
+            observed = np.isfinite(values)
+            sizes = weights[selected, None]
+            denominator = np.sum(np.where(observed, sizes, 0), axis=0)
+            total = np.sum(np.where(observed, values, 0) * sizes, axis=0)
+            combined[scenario].append(np.divide(total, denominator, out=np.full(total.shape, np.nan),
+                                                 where=denominator > 0))
+    return blocks, {scenario: np.stack(values) for scenario, values in combined.items()}
+
+
 def main(cache):
     outlook = read("regional-outlook.json")
     cities = read("cities.json")["cities"]
     regions = {f["id"]: make_valid(shape(f["geometry"])) for f in outlook["geography"]["features"]}
-    land_polygon = union_all([make_valid(shape(f["geometry"])) for f in read("world.geojson")["features"]])
+    countries = {f["properties"]["name"]: make_valid(shape(f["geometry"]))
+                 for f in read("world.geojson")["features"]}
+    land_polygon = union_all(list(countries.values()))
+    regions["southernAfrica"] = union_all([countries[name] for name in sorted(SOUTHERN_AFRICA)])
     regions["manila"] = box(116.8, 11.5, 123.0, 17.5).difference(land_polygon)
     regions["arctic"] = box(-180, 66.5, 180, 90)
     land_store = f"{GCS}/CMIP/NCAR/CESM2/historical/r1i1p1f1/fx/sftlf/gn/v20190308"
@@ -213,17 +260,9 @@ def main(cache):
         for scenario, values in pool.map(zarr_task, tasks):
             results[scenario].update(values)
 
-    climate = read("climate.json")
-    grid = climate["grids"]["atmosphere"]
-    centers, bounds = coordinates(np.array(grid["lat"]), np.array(grid["lon"]))
-    polar = model_selection("coarseTas", centers, bounds, regions, cities, land)["arcticHeat"]
     for scenario in PATHWAYS:
         results[scenario].update(load_carbon(scenario, cache, regions))
-        run = climate["scenarios"][scenario]
-        assert run["years"] == YEARS
-        coarse = np.array([frame["temperature"] for frame in run["frames"]], dtype=float)[:, polar]
-        results[scenario]["arcticHeat"] = (centers[polar], bounds[polar], coarse)
-        print(scenario, "nbp and Arctic temperature", flush=True)
+        print(scenario, "nbp", flush=True)
 
     target = ROOT / "outlook-cells"
     target.mkdir(exist_ok=True)
@@ -235,34 +274,37 @@ def main(cache):
 
     displayed = {}
     for key, (place, variable) in REGIONS.items():
-        centers, bounds, base = results["ssp585"][key]
+        bounds, groups, base = results["ssp585"][key]
         runs = {}
         for scenario in PATHWAYS:
-            points, edges, values = results[scenario][key]
-            np.testing.assert_array_equal(points, centers)
+            edges, memberships, values = results[scenario][key]
             np.testing.assert_array_equal(edges, bounds)
+            np.testing.assert_array_equal(memberships, groups)
             if variable == "zos":
                 values = values - base[:20].mean(axis=0)
             if variable != "nbp":
                 values = centered(values)
             runs[scenario] = values[START:].T
-        available = np.stack([np.isfinite(run).any(axis=1) for run in runs.values()]).all(axis=0)
-        if not available.any():
-            raise ValueError(f"No usable cells for {key}")
+
+        if place == "arctic":
+            groups = groups // (ARCTIC_BLOCK_SIZE // BLOCK_SIZE)
+        blocks, runs = aggregate_blocks(bounds, groups, runs, regions[place])
+        if not blocks:
+            raise ValueError(f"No usable blocks for {key}")
         digits = 0 if variable == "nbp" else 1 if variable in {"pr", "zos"} else 2
         save(target / f"{key}.json", {
-            "centers": centers[available].round(5).tolist(),
-            "bounds": bounds[available].round(5).tolist(),
-            "runs": {scenario: to_json(run[available], digits) for scenario, run in runs.items()},
+            "blocks": blocks,
+            "runs": {scenario: to_json(values, digits) for scenario, values in runs.items()},
         })
-        group = key if variable == "coarseTas" else variable
-        displayed.setdefault(group, []).extend([run[available].ravel() for run in runs.values()])
-        print(key, int(available.sum()), "grid cells", flush=True)
+        group = key if key == "arcticHeat" else variable
+        displayed.setdefault(group, []).extend([values.ravel() for values in runs.values()])
+        print(key, len(blocks), "grid blocks", flush=True)
 
     ranges = {key: np.nanpercentile(np.concatenate(values), [1, 99]).round(1).tolist()
               for key, values in displayed.items()}
     save(target / "index.json", {"years": years, "ranges": ranges,
-         "manila": mapping(orient_polygons(regions["manila"].simplify(.035), exterior_cw=True))})
+         "smallRegions": {place: mapping(orient_polygons(regions[place].simplify(.035), exterior_cw=True))
+                          for place in ("manila", "southernAfrica")}})
 
 
 if __name__ == "__main__":

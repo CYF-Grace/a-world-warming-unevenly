@@ -1,12 +1,12 @@
 [data-outlook] {
-  --map-paper: #fdfcf8;
-  --map-line: #cecbc1;
+  --map-paper: #fdfbf5;
+  --map-line: #cbc8bb;
 }
 
 [data-outlook] .future-body { max-width: 1760px; }
 [data-outlook] .pathway-layout {
   grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
-  grid-template-areas: 'controls controls' 'world trend' 'copy copy';
+  grid-template-areas: 'controls controls' 'world trend';
   align-items: start;
   top: 3px;
   gap: .55rem clamp(.75rem, 2vw, 1.7rem);
@@ -30,18 +30,24 @@
 [data-outlook] #projection-status { position: absolute; top: 2.8rem; left: .6rem; }
 [data-outlook] #projection-map { max-height: none; overflow: hidden; }
 .outlook-ocean { fill: var(--map-paper); }
-.outlook-land { fill: #efede6; stroke: var(--map-line); stroke-width: .65; stroke-linejoin: round; }
-.outlook-haze { pointer-events: none; transition: opacity 200ms ease; }
+.outlook-land { fill: #efebdf; stroke: var(--map-line); stroke-width: .65; stroke-linejoin: round; }
+.outlook-co2 { transition: opacity 200ms ease; }
+.outlook-co2.is-suppressed { opacity: 0; pointer-events: none; }
+.outlook-co2-tile { stroke: #fffefa; stroke-opacity: .48; stroke-width: .55; vector-effect: non-scaling-stroke; }
+.outlook-co2-tile:hover { stroke: #777a7c; stroke-opacity: .6; }
 .outlook-mark, .outlook-city, .outlook-cell { cursor: pointer; outline: none; }
 .outlook-shape {
-  fill: #dedbd1; fill-opacity: .35; stroke: #888981; stroke-width: .65;
+  fill: #dedbd1; fill-opacity: .17; stroke: #8e8c81; stroke-width: .65;
   vector-effect: non-scaling-stroke;
 }
 .outlook-mark.is-active .outlook-shape { fill: transparent; }
 .outlook-outline { fill: none; pointer-events: none; stroke: #373c35; stroke-width: .9; vector-effect: non-scaling-stroke; }
 .outlook-target { fill: transparent; }
 .outlook-cell { stroke: #fffdf4; stroke-width: .45; vector-effect: non-scaling-stroke; }
-.outlook-cell:hover, .outlook-cell.is-current { stroke: #252b28; stroke-width: 1.2; }
+.outlook-cell.is-context { stroke: none; pointer-events: none; }
+.outlook-mark:not(.is-active) .outlook-outline { visibility: hidden; }
+.outlook-mark.is-active .outlook-outline { visibility: visible; }
+.outlook-mark.is-active .outlook-cell:hover, .outlook-cell.is-current { stroke: #252b28; stroke-width: 1.2; }
 .outlook-cell.is-current { stroke-width: 1.75; }
 .outlook-mark:focus-visible .mark-name, .outlook-city:focus-visible .city-label { text-decoration: underline; }
 .outlook-mark .mark-name, .outlook-city .city-label {
@@ -79,9 +85,11 @@
 .trend-key li strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
 [data-outlook] #city-dots { height: clamp(107px, 17svh, 156px); }
 [data-outlook] #city-lines { height: clamp(110px, 19svh, 160px); }
+#city-charts { margin-top: .45rem; }
 #city-context { font-size: .79rem; }
-.outlook-copy { grid-area: copy; border-top: 1px solid #dfded5; padding: .5rem 0 .3rem; }
-.outlook-copy p { max-width: 96ch; color: #444944; font-size: .86rem; margin-top: .15rem; }
+.outlook-copy { border-top: 1px solid #dfded5; margin-top: .75rem; padding: .58rem 0 .3rem; }
+.outlook-copy p { color: #444944; font-size: .83rem; line-height: 1.45; margin-top: .2rem; }
+#story-reading { color: #333a35; font-weight: 650; }
 .outlook-copy a { font-size: .79rem; display: inline-block; margin-top: .18rem; }
 [data-outlook] [hidden] { display: none !important; }
 
@@ -91,13 +99,14 @@
 }
 @media (max-width: 780px) {
   [data-outlook] .pathway-layout {
-    grid-template-columns: minmax(0, 1fr); grid-template-areas: 'controls' 'world' 'trend' 'copy';
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: 'controls' 'world' 'trend';
   }
   [data-outlook] .outlook-trend { margin-top: .4rem; }
   [data-outlook] #regional-chart { height: 200px; }
   .outlook-mark .mark-name, .outlook-city .city-label { font-size: 18px; }
+  .outlook-mark[data-place=southernAfrica] .mark-name { font-size: 16px; }
   .outlook-city .city-target { r: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .outlook-haze { transition: none; }
+  .outlook-co2 { transition: none; }
 }

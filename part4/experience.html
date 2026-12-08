@@ -28,15 +28,15 @@
           <select id="region-search"><option value="">World overview</option></select>
         </div>
         <p id="projection-status" class="caption" role="status">Loading projections…</p>
-        <svg id="projection-map" viewBox="0 0 1000 520" role="group" aria-label="Choose a region, grid cell, or city on the world map"></svg>
+        <svg id="projection-map" viewBox="0 0 1000 520" role="group" aria-label="Choose a region, grid block, or city on the world map"></svg>
         <div class="map-footer">
           <div id="map-key" class="map-key">
             <span class="map-ramp" aria-hidden="true"></span>
             <span id="map-key-label"></span>
           </div>
-          <button type="button" id="map-zoom" hidden>Zoom to cells</button>
+          <button type="button" id="map-zoom" hidden>Zoom to blocks</button>
         </div>
-        <p class="caption map-hint">Hover a region to preview a cell. Click to pin it, or click a city dot to compare warming. Click blank map space to reset.</p>
+        <p class="caption map-hint">Hover a region to preview a block. Click to pin it, or click a city dot to compare warming. Click blank map space to reset.</p>
       </section>
       <section class="outlook-trend" aria-labelledby="trend-title">
         <header class="trend-header">
@@ -49,12 +49,18 @@
           <label id="california-control" hidden>Indicator
             <select id="california-metric"><option value="californiaHeat">Air temperature</option><option value="californiaSoil">Surface soil moisture</option></select>
           </label>
-          <label>Grid cell <select id="cell-select"></select></label>
+          <label>Grid block <select id="cell-select"></select></label>
         </div>
         <div id="outlook-lines">
           <svg id="regional-chart" role="img" aria-label="Four emissions pathways over time"></svg>
           <ul class="trend-key" id="regional-values" aria-label="Values for the selected year"></ul>
         </div>
+        <section class="outlook-copy" aria-labelledby="story-title">
+          <h4 id="story-title"></h4>
+          <p id="story-text"></p>
+          <p id="story-reading" hidden></p>
+          <a id="story-link" hidden></a>
+        </section>
         <div id="city-charts" hidden>
           <div class="city-overview">
             <h4 id="city-context"></h4>
@@ -69,11 +75,6 @@
             <ul id="city-key" aria-label="City warming under all four pathways"></ul>
           </div>
         </div>
-      </section>
-      <section class="outlook-copy" aria-labelledby="story-title">
-        <h4 id="story-title"></h4>
-        <p id="story-text"></p>
-        <a id="story-link" hidden></a>
       </section>
     </div>
   </div>
