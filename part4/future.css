@@ -207,3 +207,20 @@
   }
   .future-edition .pathway-copy ul { font-size: .68rem; }
 }
+
+/* Project video below the closing call to action, on both Part 4 views. */
+.project-video {
+  box-sizing: border-box;
+  width: min(960px, calc(100% - 40px));
+  margin: 48px auto;
+  padding: 0;
+  color: #242823;
+}
+.project-video-label { font: 700 12px/1.5 system-ui, sans-serif; letter-spacing: .08em; }
+.project-video h2 { font: 700 clamp(26px, 4vw, 40px)/1.15 Georgia, serif; margin: 8px 0 20px; }
+.project-video-player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #111; }
+.project-video-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.project-video > p:last-child { margin: 12px 0 0; font: 15px/1.6 system-ui, sans-serif; }
+.project-video a { color: inherit; text-underline-offset: 3px; }
+.project-video a:focus-visible { outline: 3px solid #166d75; outline-offset: 4px; }
+@media (max-width: 600px) { .project-video { width: calc(100% - 28px); margin: 32px auto; } }
