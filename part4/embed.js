@@ -31,14 +31,16 @@ if (outlook) {
   }
 
   async function loadEnding() {
-    const url = new URL('./ending.html', import.meta.url);
+    const url = new URL('./ending.html?v=project-video-1', import.meta.url);
     try {
       const response = await fetch(url);
       if (!response.ok) throw new Error(response.statusText);
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       const ending = doc.querySelector('#take-action');
+      const video = doc.querySelector('#project-video');
+      if (!ending || !video) throw new Error('The closing page is incomplete.');
       ending.querySelector('.action-return').setAttribute('href', '#outlook');
-      outlook.querySelector(':scope > footer').before(ending);
+      outlook.querySelector(':scope > footer').before(ending, video);
     } catch (error) {
       console.error('Could not load the ending:', error);
       outlook.querySelector(':scope > footer').insertAdjacentHTML('afterbegin', `<a href="${url.href}">Continue to the closing page</a>`);
