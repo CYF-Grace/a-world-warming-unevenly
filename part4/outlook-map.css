@@ -33,18 +33,18 @@
 .outlook-land { fill: #efebdf; stroke: var(--map-line); stroke-width: .65; stroke-linejoin: round; }
 .outlook-co2 { transition: opacity 200ms ease; }
 .outlook-co2.is-suppressed { opacity: 0; pointer-events: none; }
-.outlook-co2-tile { stroke: #fffefa; stroke-opacity: .48; stroke-width: .55; vector-effect: non-scaling-stroke; }
-.outlook-co2-tile:hover { stroke: #777a7c; stroke-opacity: .6; }
+.outlook-co2-tile { stroke: #fffefa; stroke-opacity: .62; stroke-width: .5; vector-effect: non-scaling-stroke; }
+.outlook-co2-tile:hover { stroke: #5f6268; stroke-opacity: .82; }
 .outlook-mark, .outlook-city, .outlook-cell { cursor: pointer; outline: none; }
 .outlook-shape {
-  fill: #dedbd1; fill-opacity: .17; stroke: #8e8c81; stroke-width: .65;
+  fill: #dedbd1; fill-opacity: .10; stroke: #8e8c81; stroke-width: .65;
   vector-effect: non-scaling-stroke;
 }
 .outlook-mark.is-active .outlook-shape { fill: transparent; }
 .outlook-outline { fill: none; pointer-events: none; stroke: #373c35; stroke-width: .9; vector-effect: non-scaling-stroke; }
 .outlook-target { fill: transparent; }
 .outlook-cell { stroke: #fffdf4; stroke-width: .45; vector-effect: non-scaling-stroke; }
-.outlook-cell.is-context { stroke: none; pointer-events: none; }
+.outlook-cell.is-context { fill-opacity: .62; stroke: none; pointer-events: none; }
 .outlook-mark:not(.is-active) .outlook-outline { visibility: hidden; }
 .outlook-mark.is-active .outlook-outline { visibility: visible; }
 .outlook-mark.is-active .outlook-cell:hover, .outlook-cell.is-current { stroke: #252b28; stroke-width: 1.2; }
@@ -54,12 +54,14 @@
   fill: #34382f; font-size: 15px; font-weight: 700; pointer-events: none;
   paint-order: stroke; stroke: var(--map-paper); stroke-width: 4px; stroke-linejoin: round;
 }
-.outlook-mark .mark-name { pointer-events: auto; }
+.outlook-mark .mark-name { pointer-events: auto; pointer-events: bounding-box; }
 .outlook-mark.is-active .mark-name { font-weight: 800; }
 .outlook-city .city-pin { fill: #434a47; stroke: var(--map-paper); stroke-width: 1.4; pointer-events: none; }
-.outlook-city:is(:hover,:focus-visible,.is-active) .city-pin { fill: #9b342c; r: 5.7px; }
+.outlook-city.is-active .city-pin,
+.outlook-cities:not(.has-selection) .outlook-city:is(:hover,:focus-visible) .city-pin { fill: #9b342c; r: 5.7px; }
 .outlook-city .city-label { display: none; }
-.outlook-city:is(:hover,:focus-visible,.is-active) .city-label { display: initial; }
+.outlook-city:is(:focus-visible,.is-active) .city-label,
+.outlook-cities:not(.has-selection) .outlook-city:hover .city-label { display: initial; }
 .map-footer { border-top: 1px solid #eae8e0; justify-content: space-between; }
 .map-key { display: flex; flex-wrap: wrap; align-items: center; gap: .28rem .48rem; font-size: .74rem; color: #444944; }
 .map-ramp { display: block; width: 92px; height: 8px; box-shadow: inset 0 0 0 1px #0002; }
@@ -109,3 +111,48 @@
 @media (prefers-reduced-motion: reduce) {
   .outlook-co2 { transition: none; }
 }
+
+.outlook-city-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  max-width: 100%;
+}
+.outlook-city-search input {
+  border: 1px solid #68716b;
+  border-radius: 2px;
+  width: 10rem;
+  max-width: calc(100vw - 6rem);
+  min-height: 30px;
+  padding: .25rem .4rem;
+  background: #fff;
+  color: #242724;
+  font: inherit;
+  font-size: .79rem;
+}
+#city-search-results, #city-search-empty {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + 3px) 0 auto auto;
+  width: min(16rem, calc(100vw - 2.4rem));
+  margin: 0;
+  border: 1px solid #bcbcb2;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 .3rem .75rem #25262024;
+  font-size: .78rem;
+}
+#city-search-results {
+  max-height: 15rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .15rem 0;
+  list-style: none;
+}
+#city-search-results li { display: grid; gap: .08rem; padding: .36rem .55rem; cursor: pointer; }
+#city-search-results li span { color: #565a51; font-size: .71rem; }
+#city-search-results li:is(:hover,[aria-selected=true]) { background: #edeee6; }
+#city-search-empty { padding: .45rem .55rem; }
+#city-extra, #city-charts .city-overview { border-top: 1px solid #dfded5; margin-top: .65rem; padding-top: .52rem; }
+[data-outlook] #city-extra-chart { height: clamp(135px, 21svh, 175px); }

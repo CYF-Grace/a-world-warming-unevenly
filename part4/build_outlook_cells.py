@@ -112,6 +112,14 @@ def region_indices(region, geometries):
     return candidates[area(intersection(region, geometries[candidates])) > 1e-8]
 
 
+def nearest_city_cells(centers, cities):
+    return np.array([
+        np.argmin(((centers[:, 0] - city["lon"] + 180) % 360 - 180) ** 2 +
+                  (centers[:, 1] - city["lat"]) ** 2)
+        for city in cities
+    ])
+
+
 def model_selection(variable, centers, bounds, regions, cities, land):
     geometries = grid_boxes(bounds)
     selections = {}
@@ -122,15 +130,11 @@ def model_selection(variable, centers, bounds, regions, cities, land):
     if variable == "pr":
         selections = {key: indices[land[indices] >= 50] for key, indices in selections.items()}
     if variable == "tas":
-        selections["cities"] = np.array([
-            np.argmin(((centers[:, 0] - city["lon"] + 180) % 360 - 180) ** 2 +
-                      (centers[:, 1] - city["lat"]) ** 2)
-            for city in cities
-        ])
+        selections["cities"] = nearest_city_cells(centers, cities)
     return selections
 
 
-def load_zarr(scenario, variable, cache, regions, cities, land):
+def load_zarr(scenario, variable, cache, regions, cities, land, *, city_monthly=False):
     table, grid, units = VARIABLES[variable]
     store = f"{GCS}/ScenarioMIP/NCAR/CESM2/{scenario}/r1i1p1f1/{table}/{variable}/{grid}/v20190730"
     meta = json.loads(request(f"{store}/.zmetadata"))["metadata"]
@@ -145,7 +149,11 @@ def load_zarr(scenario, variable, cache, regions, cities, land):
         raise ValueError(f"Unexpected timeline: {scenario} {variable}")
     days = np.array([date.daysinmonth for date in dates])
     centers, bounds, groups = coordinates(lat, lon, lat_bounds)
-    selections = model_selection(variable, centers, bounds, regions, cities, land)
+    if city_monthly:
+        indices = nearest_city_cells(centers, cities)
+        selections = {"cities": indices}
+    else:
+        selections = model_selection(variable, centers, bounds, regions, cities, land)
     keys = list(selections)
     indices, positions = np.unique(np.concatenate(list(selections.values())), return_inverse=True)
     block_size = info["chunks"][0]
@@ -155,20 +163,22 @@ def load_zarr(scenario, variable, cache, regions, cities, land):
         block = chunk(store, variable, f"{index}.0.0", meta, cache / f"{scenario}-{variable}")
         monthly[start:stop] = block.reshape(block_size, -1)[:stop-start, indices]
     monthly[abs(monthly) > 1e10] = np.nan
+    if city_monthly:
+        return monthly[:, positions], days, centers[selections["cities"]]
     values = annual_values(monthly, days, variable)
     slices = np.split(positions, np.cumsum([len(selections[key]) for key in keys])[:-1])
     return {key: (bounds[ids], groups[ids], values[:, pos])
             for (key, ids), pos in zip(selections.items(), slices)}
 
 
-def fetch_forest_segment(cache, scenario, table, variable, span):
+def fetch_land_segment(cache, scenario, table, variable, span):
     member = "r4i1p1f1"
     name = f"{variable}_{table}_CESM2_{scenario}_{member}_gn_{span}.nc"
     url = f"{ESGF}/{scenario}/{member}/{table}/{variable}/gn/v20200528/{name}"
     return fetch(cache, name, url)
 
 
-def forest_monthly(files, variable, region):
+def land_monthly(files, variable, region):
     timeline, chunks = [], []
     for path in files:
         with Dataset(path) as dataset:
@@ -201,7 +211,7 @@ def forest_monthly(files, variable, region):
     return bounds[indices], groups[indices], np.concatenate(chunks).T, np.array([d.daysinmonth for d in timeline])
 
 
-def forest_annual(block_monthly, days, variable):
+def land_annual(block_monthly, days, variable):
     values = block_monthly.reshape(-1, len(YEARS), 12)
     if variable == "burntFractionAll":
         # Find the peak month for the whole displayed block.
@@ -210,20 +220,20 @@ def forest_annual(block_monthly, days, variable):
     return np.einsum("bym,ym->by", values, weights) / weights.sum(axis=1)
 
 
-def write_forest_metrics(cache, regions, target):
+def write_land_metrics(cache, regions, target, metrics):
     jobs = {}
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for key, (_, table, variable, spans) in FOREST_METRICS.items():
-            jobs[key] = {scenario: [pool.submit(fetch_forest_segment, cache, scenario, table, variable, span)
+        for key, (_, table, variable, spans) in metrics.items():
+            jobs[key] = {scenario: [pool.submit(fetch_land_segment, cache, scenario, table, variable, span)
                                     for span in spans] for scenario in PATHWAYS}
 
     ranges = {}
-    for key, (place, _, variable, _) in FOREST_METRICS.items():
+    for key, (place, _, variable, _) in metrics.items():
         region = regions[place]
         runs = {}
         expected_grid = None
         for scenario, segments in jobs[key].items():
-            bounds, groups, monthly, days = forest_monthly([segment.result() for segment in segments], variable, region)
+            bounds, groups, monthly, days = land_monthly([segment.result() for segment in segments], variable, region)
             if expected_grid is None:
                 expected_grid = (bounds, groups, days)
             else:
@@ -234,7 +244,7 @@ def write_forest_metrics(cache, regions, target):
         blocks, monthly_by_block = aggregate_blocks(bounds, groups, runs, region)
         if not blocks:
             raise ValueError(f"No valid model blocks for {key}")
-        annual = {scenario: centered(forest_annual(monthly, days, variable).T)[START:].T
+        annual = {scenario: centered(land_annual(monthly, days, variable).T)[START:].T
                   for scenario, monthly in monthly_by_block.items()}
         save(target / f"{key}.json", {
             "blocks": blocks,
@@ -299,7 +309,7 @@ def main(cache, forest_only=False):
     regions = {f["id"]: make_valid(shape(f["geometry"])) for f in outlook["geography"]["features"]}
     target = ROOT / "outlook-cells"
     target.mkdir(exist_ok=True)
-    forest_ranges = write_forest_metrics(cache, regions, target)
+    forest_ranges = write_land_metrics(cache, regions, target, FOREST_METRICS)
     if forest_only:
         index = read("outlook-cells/index.json")
         index["ranges"].update(forest_ranges)

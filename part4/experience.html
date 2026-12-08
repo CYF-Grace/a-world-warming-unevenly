@@ -24,8 +24,13 @@
       <section class="world-card" aria-label="World map">
         <div class="map-header">
           <p id="map-mode">Global atmospheric CO₂</p>
-          <label for="region-search">Find a place</label>
-          <select id="region-search"><option value="">World overview</option></select>
+          <div class="outlook-city-search">
+            <label for="city-search-input">City</label>
+            <input type="search" id="city-search-input" role="combobox" autocomplete="off"
+              aria-autocomplete="list" aria-controls="city-search-results" aria-expanded="false" placeholder="Search cities">
+            <ul id="city-search-results" role="listbox" aria-label="Matching cities" hidden></ul>
+            <div id="city-search-empty" role="status" hidden>No matching cities</div>
+          </div>
         </div>
         <p id="projection-status" class="caption" role="status">Loading projections…</p>
         <svg id="projection-map" viewBox="0 0 1000 520" role="group" aria-label="Choose a region, grid block, or city on the world map"></svg>
@@ -36,7 +41,7 @@
           </div>
           <button type="button" id="map-zoom" hidden>Zoom to blocks</button>
         </div>
-        <p class="caption map-hint">Hover a region to preview a block. Click to pin it, or click a city dot to compare warming. Click blank map space to reset.</p>
+        <p class="caption map-hint">Hover a region to preview and click it to pin. Search for a city or select a map dot. Click blank map space to reset.</p>
       </section>
       <section class="outlook-trend" aria-labelledby="trend-title">
         <header class="trend-header">
@@ -55,26 +60,32 @@
           <svg id="regional-chart" role="img" aria-label="Four emissions pathways over time"></svg>
           <ul class="trend-key" id="regional-values" aria-label="Values for the selected year"></ul>
         </div>
+        <div id="city-charts" hidden>
+          <div class="city-detail">
+            <h4>Temperature projections</h4>
+            <p class="caption" id="city-population"></p>
+            <p id="city-warming"></p>
+            <svg id="city-lines" viewBox="0 0 340 177" role="img"></svg>
+            <ul id="city-key" aria-label="City warming under all four pathways"></ul>
+          </div>
+          <section id="city-extra" aria-labelledby="city-extra-title" hidden>
+            <h4 id="city-extra-title"></h4>
+            <p class="caption" id="city-extra-description"></p>
+            <svg id="city-extra-chart" role="img"></svg>
+            <ul class="trend-key" id="city-extra-values"></ul>
+          </section>
+          <div class="city-overview">
+            <h4 id="city-context"></h4>
+            <svg id="city-dots" role="group" aria-label="City warming comparison"></svg>
+            <p class="city-tooltip" id="city-tooltip" hidden></p>
+          </div>
+        </div>
         <section class="outlook-copy" aria-labelledby="story-title">
           <h4 id="story-title"></h4>
           <p id="story-text"></p>
           <p id="story-reading" hidden></p>
           <a id="story-link" hidden></a>
         </section>
-        <div id="city-charts" hidden>
-          <div class="city-overview">
-            <h4 id="city-context"></h4>
-            <svg id="city-dots" role="group" aria-label="City warming comparison"></svg>
-            <p class="city-tooltip" id="city-tooltip" hidden></p>
-          </div>
-          <div class="city-detail">
-            <div class="city-detail-heading"><label for="city-select">City</label><select id="city-select"></select></div>
-            <p class="caption" id="city-population"></p>
-            <p id="city-warming"></p>
-            <svg id="city-lines" viewBox="0 0 340 177" role="img"></svg>
-            <ul id="city-key" aria-label="City warming under all four pathways"></ul>
-          </div>
-        </div>
       </section>
     </div>
   </div>

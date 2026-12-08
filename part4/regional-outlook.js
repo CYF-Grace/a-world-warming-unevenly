@@ -1,5 +1,6 @@
 import { FIRST_YEAR, LAST_YEAR, readFutureYear } from './future-year.js';
 import { setupCityClimate } from './city-climate.js';
+import { setupCitySearch } from './city-search.js';
 
 const d3 = window.d3;
 const root = d3.select('[data-outlook]');
@@ -15,6 +16,17 @@ const heat = {title: 'Air temperature', unit: '°C', range: 'tas', colors: ['#ff
   description: 'Projected annual mean near-surface air temperature.'};
 const soil = {title: 'Surface soil moisture', unit: 'kg/m²', range: 'mrsos', colors: ['#ad713e', '#efe6cb', '#24786d'],
   description: 'Projected water in the top 10 cm of soil.'};
+const bareGround = {title: 'Bare-ground cover', unit: '%', range: 'drylandBareGround',
+  colors: ['#37784c', '#b1b968', '#e5b438'],
+  description: 'Annual mean share of the selected dryland block modeled as bare soil.'};
+const cityMetrics = {
+  wettestMonth: {title: 'Wettest month of the year', unit: 'mm',
+    description: 'Peak monthly precipitation total each year, averaged over ten years.'},
+  soilDrought: {title: 'Months with very dry topsoil', unit: 'months/year',
+    description: 'Months below the 2015–2034 10th percentile for the same calendar month, averaged over ten years.'},
+  relativeSeaLevel: {title: 'Nearby relative sea-level change', unit: 'cm',
+    description: 'IPCC AR6 median relative to 1995–2014.'},
+};
 const metrics = {
   globalCO2: {title: 'Global atmospheric CO₂', unit: 'ppm', digits: 0, description: 'Annual global mean concentration.'},
   californiaHeat: heat, koreaHeat: heat, australiaHeat: heat, southernAfricaHeat: heat,
@@ -24,6 +36,7 @@ const metrics = {
     colors: ['#eaf4ef', '#6eaeac', '#175867'], description: 'The largest monthly precipitation total in each year.'},
   manilaSea: {title: 'Sea surface height change', unit: 'cm', signed: true, range: 'zos',
     colors: ['#e9f5ff', '#72aada', '#164f91'], description: 'Modeled sea surface height relative to the same ocean cell’s 2015–2034 reference.'},
+  sahelBareGround: bareGround, centralAsiaBareGround: bareGround, gobiBareGround: bareGround,
   amazonWetlands: {title: 'Wetland cover', unit: '%', range: 'amazonWetlands', digits: 2,
     colors: ['#e5f0f0', '#76aaa8', '#1d606d'],
     description: 'Annual mean share of the block the model reports as wetland.'},
@@ -49,6 +62,12 @@ const regions = [
     story: 'Compare annual air temperatures in the interior and along the coast. At the same block, the distance between the four curves shows how much projected heat depends on the emissions pathway.'},
   {id: 'europe', name: 'Europe', point: [17, 49], offset: [9, 21], keys: ['europeSoil'],
     story: 'Soil water depends on both incoming precipitation and water lost to the air and plants. Use the cell colors to compare wetter and drier parts of the study area.'},
+  {id: 'sahel', name: 'Sahel', point: [16.7, 14.7], offset: [-11, -9], keys: ['sahelBareGround'],
+    story: 'The Sahel stretches along the southern edge of the Sahara. Yellow marks a larger share of bare ground. Where the share grows over time, the model shows less surface cover.'},
+  {id: 'centralAsia', name: 'Central Asia', point: [69.6, 45.3], offset: [-5, -11], keys: ['centralAsiaBareGround'],
+    story: 'These blocks cover the northern and southern Central Asian desert ecoregions. Compare their bare-ground trajectories to see how the amount of exposed soil changes under each pathway.'},
+  {id: 'gobi', name: 'Gobi drylands', point: [102.1, 41.3], offset: [10, -14], keys: ['gobiBareGround'],
+    story: 'This study area includes the Eastern Gobi desert steppe and the Alashan semi-desert. Green marks less bare ground. A block’s trend shows how surface cover changes across the four futures.'},
   {id: 'arctic', name: 'Arctic', point: [-26, 73], offset: [12, -10], keys: ['arcticHeat'],
     story: 'The Arctic grid includes land and ocean. Comparing cells across the cap shows how unevenly Arctic warming can unfold.'},
   {id: 'yangtze', name: 'Yangtze Basin', point: [108, 30], offset: [-13, 15], keys: ['yangtzeSoil'],
@@ -72,11 +91,16 @@ const chart = get('#regional-chart');
 const sphere = {type: 'Sphere'};
 const projection = d3.geoNaturalEarth1();
 const geoPath = d3.geoPath(projection);
-const [data, world, index, catalog, co2] = await Promise.all([
+const [data, world, index, catalog, co2, drylands, cityExtras] = await Promise.all([
   load('./regional-outlook.json'), load('./world.geojson'), load('./outlook-cells/index.json'), load('./cities.json'),
-  load('./outlook-cells/co2.json'),
+  load('./outlook-cells/co2.json'), load('./dryland-regions.geojson'),
+  load('./outlook-cells/city-extras.json').catch(error => {
+    console.error('Could not load supplementary city projections:', error);
+    return {cities: {}};
+  }),
 ]);
-const geography = new Map(data.geography.features.map(feature => [feature.id, feature.geometry]));
+const geography = new Map([...data.geography.features, ...drylands.features]
+  .map(feature => [feature.id, feature.geometry]));
 geography.set('arctic', d3.geoCircle().center([0, 90]).radius(23.5)());
 for (const [place, shape] of Object.entries(index.smallRegions)) geography.set(place, shape);
 const cities = catalog.cities.map(city => ({...city, point: [city.lon, city.lat]}));
@@ -92,8 +116,11 @@ const makeScale = metric => {
 const scales = new Map([...new Set(Object.values(metrics))]
   .filter(metric => metric.range)
   .map(metric => [metric, makeScale(metric)]));
-const co2Base = d3.scaleLinear([400, 1135], [.09, .17]).clamp(true);
-const co2Contrast = d3.scaleLinear([-10, 0, 10], [-.07, 0, .11]).clamp(true);
+const co2Ink = '#3b424e';
+const co2Base = d3.scaleLinear([400, 1135], [.15, .36]).clamp(true);
+const co2Contrast = d3.scaleLinear([-10, 0, 10], [-.12, 0, .24]).clamp(true);
+const co2Opacity = (mean, departure) => co2Base(mean) + co2Contrast(departure);
+const co2LegendColor = d3.interpolateRgb(layer.style('--map-paper').trim(), co2Ink);
 const co2Anomaly = {unit: 'ppm', digits: 1, signed: true};
 let year = readFutureYear(location.search);
 let current = pathways[0];
@@ -140,17 +167,19 @@ function co2Tile(west, east, south, north) {
   ]]};
 }
 
-const co2Tiles = co2.bands.flatMap(([south, north], band) =>
-  d3.range(-180, 180, 30).map(west => ({band, south, north, geometry: co2Tile(west, west + 30, south, north)}))
-);
 const describeLatitude = value => value === 0 ? '0°' : Math.abs(value) + '°' + (value < 0 ? 'S' : 'N');
 const defs = layer.append('defs');
 const globe = layer.append('path').datum(sphere).attr('class', 'outlook-ocean');
 const land = layer.append('g').selectAll('path').data(world.features).join('path').attr('class', 'outlook-land');
 const co2Layer = layer.append('g').attr('class', 'outlook-co2').attr('aria-label', 'Atmospheric CO₂ by latitude band');
-const co2Paths = co2Layer.selectAll('path').data(co2Tiles).join('path')
-  .attr('class', 'outlook-co2-tile').attr('fill', '#6e7278');
-co2Paths.append('title');
+const co2Bands = co2Layer.selectAll('g').data(co2.bands).join('g').attr('class', 'outlook-co2-band');
+co2Bands.append('title');
+const co2Paths = co2Bands.selectAll('path').data(([south, north]) => {
+  const longitudeWidth = 10;
+  return d3.pairs([south, (south + north) / 2, north]).flatMap(([bottom, top]) =>
+    d3.range(-180, 180, longitudeWidth).map(west => co2Tile(west, west + longitudeWidth, bottom, top))
+  );
+}).join('path').attr('class', 'outlook-co2-tile').attr('fill', co2Ink);
 const marks = layer.append('g').attr('aria-label', 'Regions').selectAll('g').data(regions).join('g')
   .attr('class', 'outlook-mark').attr('data-place', region => region.id).attr('role', 'button').attr('tabindex', 0)
   .on('pointerenter', (event, region) => {
@@ -180,8 +209,8 @@ marks.append('circle').attr('class', 'outlook-target').attr('r', 11);
 marks.append('text').attr('class', 'mark-name')
   .attr('text-anchor', region => region.offset[0] < 0 ? 'end' : 'start').text(region => region.name);
 
-const cityMarks = layer.append('g').attr('aria-label', 'Cities').selectAll('g')
-  .data(cities.filter(city => mapCityIds.has(city.id))).join('g')
+const cityLayer = layer.append('g').attr('class', 'outlook-cities').attr('aria-label', 'Cities');
+const cityMarks = cityLayer.selectAll('g').data(cities).join('g')
   .attr('class', 'outlook-city').attr('data-city', city => city.id).attr('tabindex', 0)
   .attr('role', 'button').attr('aria-label', city => city.name + ' city warming');
 cityMarks.append('circle').attr('class', 'outlook-target city-target').attr('r', 7.5);
@@ -240,18 +269,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && (pinned || hovered || focused)) clear();
 });
 
-const search = get('#region-search');
-search.append('optgroup').attr('label', 'Regions').selectAll('option').data(regions).join('option')
-  .attr('value', region => region.id).text(region => region.name);
-search.append('optgroup').attr('label', 'Map cities').selectAll('option')
-  .data(cities.filter(city => mapCityIds.has(city.id))).join('option')
-  .attr('value', city => 'city-' + city.id).text(city => city.name);
-search.on('change', event => {
-  const value = event.currentTarget.value;
-  if (!value) clear();
-  else if (value.startsWith('city-')) pinCity(cities.find(city => city.id === value.slice(5)));
-  else pinRegion(regions.find(region => region.id === value));
-});
+const syncCitySearch = setupCitySearch(root, cities, pinCity);
 get('#california-metric').on('change', event => {
   californiaMetric = event.currentTarget.value;
   cell = null;
@@ -265,7 +283,7 @@ function drawBase() {
     zoomed ? geography.get(region.id) : sphere);
   globe.attr('d', geoPath);
   land.attr('d', geoPath);
-  co2Paths.attr('d', tile => geoPath(tile.geometry));
+  co2Paths.attr('d', geoPath);
   projectionRevision++;
   clips.attr('d', item => geoPath(geography.get(item.id)));
   marks.attr('display', item => zoomed && item !== region ? 'none' : null);
@@ -278,7 +296,7 @@ function drawBase() {
     const [x, y] = projection(item.point);
     return `translate(${x + item.offset[0]},${y + item.offset[1]})`;
   }).attr('display', zoomed ? 'none' : null);
-  cityMarks.attr('display', zoomed ? 'none' : null).attr('transform', city => `translate(${projection(city.point)})`);
+  cityMarks.attr('transform', city => `translate(${projection(city.point)})`);
 }
 
 function requestGrid(key) {
@@ -320,7 +338,7 @@ function drawCells(region, cellIndex) {
       .attr('fill', (_, i) => {
         const value = entry.runs[current.id][i][year - FIRST_YEAR];
         const shade = Number.isFinite(value) ? scale(value) : '#d3d3cb';
-        return active ? shade : d3.interpolateLab('#eae7df', shade)(.57);
+        return active ? shade : d3.interpolateLab('#dedbd3', shade)(.32);
       })
       .on('pointerenter', function(event) {
         if (!active || pinned || event.pointerType === 'touch') return;
@@ -338,7 +356,7 @@ function drawCells(region, cellIndex) {
   });
 }
 
-function drawLegend(metric, city) {
+function drawLegend(metric, city, ppm) {
   const label = get('#map-key-label');
   const ramp = get('.map-ramp');
   const domain = scales.get(metric)?.domain();
@@ -349,43 +367,44 @@ function drawLegend(metric, city) {
     ramp.property('hidden', false).style('background', `linear-gradient(to right, ${metric.colors.join(', ')})`);
     const low = reading(domain[0], metric);
     const high = reading(domain[2], metric);
-    label.text(`≤ ${low} to ≥ ${high}`);
+    label.text(metric === bareGround ? '0% bare ground (green) to 100% (yellow)' : `≤ ${low} to ≥ ${high}`);
   } else {
-    ramp.property('hidden', false).style('background', 'linear-gradient(to right, #f9f7f3, #e9e7e5, #cccbc9)');
-    label.text('CO₂ vs. global mean (−10 to +10 ppm) · Color previews regional indicators');
+    const colors = co2Contrast.domain().map(departure => co2LegendColor(co2Opacity(ppm, departure)));
+    ramp.property('hidden', false).style('background', `linear-gradient(to right, ${colors.join(', ')})`);
+    label.text('CO₂ vs. global mean (−10 to +10 ppm) · Faint colors mark regional indicators');
   }
 }
 
-function drawChart(metric, runs) {
-  const width = Math.max(220, Math.round(chart.node().clientWidth));
-  const height = Math.max(160, Math.round(chart.node().clientHeight));
+function drawChart(metric, runs, plot = chart, valueKey = get('#regional-values')) {
+  const width = Math.max(220, Math.round(plot.node().clientWidth));
+  const height = Math.max(160, Math.round(plot.node().clientHeight));
   const left = 51, right = width - 14, top = 15, bottom = height - 29;
   const values = runs.flatMap(run => run.points.map(point => point.value)).filter(Number.isFinite);
   const [min, max] = values.length ? d3.extent(values) : [0, 1];
   const padding = Math.max((max - min) * .09, .01);
   const y = d3.scaleLinear([min - padding, max + padding], [bottom, top]).nice(5);
   const x = d3.scaleLinear([FIRST_YEAR, LAST_YEAR], [left, right]);
-  chart.attr('viewBox', `0 0 ${width} ${height}`)
+  plot.attr('viewBox', `0 0 ${width} ${height}`)
     .attr('aria-label', `${metric.title} over time, highlighting ${current.code}`);
-  chart.selectAll('*').remove();
-  chart.append('g').attr('class', 'axis trend-grid').attr('transform', `translate(${left},0)`)
+  plot.selectAll('*').remove();
+  plot.append('g').attr('class', 'axis trend-grid').attr('transform', `translate(${left},0)`)
     .call(d3.axisLeft(y).ticks(5).tickSize(left - right).tickFormat(d3.format('~g')));
-  chart.append('g').attr('class', 'axis').attr('transform', `translate(0,${bottom})`)
+  plot.append('g').attr('class', 'axis').attr('transform', `translate(0,${bottom})`)
     .call(d3.axisBottom(x).tickValues(width < 400 ? [FIRST_YEAR, 2050, 2075, LAST_YEAR] :
       [FIRST_YEAR, 2040, 2060, 2080, LAST_YEAR]).tickFormat(d3.format('d')).tickSizeOuter(0));
-  chart.append('line').attr('class', 'impact-guide-line').attr('x1', x(year)).attr('x2', x(year)).attr('y1', top).attr('y2', bottom);
+  plot.append('line').attr('class', 'impact-guide-line').attr('x1', x(year)).attr('x2', x(year)).attr('y1', top).attr('y2', bottom);
   const line = d3.line().defined(point => Number.isFinite(point.value)).x(point => x(point.year)).y(point => y(point.value));
   const active = runs.find(run => run.id === current.id);
-  chart.selectAll('.pathway-line').data([...runs.filter(run => run !== active), active]).join('path')
+  plot.selectAll('.pathway-line').data([...runs.filter(run => run !== active), active]).join('path')
     .attr('class', 'pathway-line').attr('data-pathway', run => run.id)
     .attr('d', run => line(run.points)).attr('fill', 'none').attr('stroke', run => run.color)
     .attr('stroke-dasharray', run => run === active ? null : run.dash)
     .attr('stroke-width', run => run === active ? 2.8 : 1.6).attr('opacity', run => run === active ? 1 : .66);
   if (Number.isFinite(currentValue(active))) {
-    chart.append('circle').attr('cx', x(year)).attr('cy', y(currentValue(active))).attr('r', 4).attr('fill', active.color);
+    plot.append('circle').attr('cx', x(year)).attr('cy', y(currentValue(active))).attr('r', 4).attr('fill', active.color);
   }
 
-  const labels = get('#regional-values').selectAll('li').data(runs, run => run.id).join(enter => {
+  const labels = valueKey.selectAll('li').data(runs, run => run.id).join(enter => {
     const item = enter.append('li');
     item.append('span').attr('class', 'trend-swatch');
     item.append('span').attr('class', 'trend-code');
@@ -395,7 +414,23 @@ function drawChart(metric, runs) {
     .attr('aria-current', run => run === active ? 'true' : null);
   labels.select('.trend-code').text(run => run.code);
   labels.select('strong').text(run => reading(currentValue(run), metric));
-  get('#regional-values').attr('aria-label', `All four pathways in ${year}`);
+  valueKey.attr('aria-label', `All four pathways in ${year}`);
+}
+
+function drawCityExtra(city) {
+  const entry = cityExtras.cities[city.id];
+  get('#city-extra').property('hidden', !entry);
+  if (!entry) return;
+
+  const metric = cityMetrics[entry.metric];
+  get('#city-extra-title').text(metric.title);
+  const location = entry.station ? entry.station + ' · ' : coordinates(entry.point) + ' model cell · ';
+  get('#city-extra-description').text(location + metric.description);
+  const runs = pathways.map(pathway => ({
+    ...pathway,
+    points: cityExtras.years.map((year, i) => ({year, value: entry.runs[pathway.id][i]})),
+  }));
+  drawChart(metric, runs, get('#city-extra-chart'), get('#city-extra-values'));
 }
 
 function displayCity(city) {
@@ -436,23 +471,25 @@ function render() {
   const ppm = currentValue(globalRuns.find(run => run.id === current.id));
   const bandValues = co2.runs[current.id].bands[year - FIRST_YEAR];
   co2Layer.classed('is-suppressed', Boolean(region)).attr('aria-hidden', region ? 'true' : null);
-  co2Paths.attr('fill-opacity', tile => co2Base(ppm) + co2Contrast(bandValues[tile.band] - ppm));
-  co2Paths.select('title').text(tile => {
-    const value = bandValues[tile.band];
-    return `${describeLatitude(tile.south)} – ${describeLatitude(tile.north)} · ${reading(value, {unit: 'ppm', digits: 1})} (${reading(value - ppm, co2Anomaly)} vs. global mean)`;
+  co2Bands.attr('fill-opacity', (_, i) => co2Opacity(ppm, bandValues[i] - ppm));
+  co2Bands.select('title').text(([south, north], i) => {
+    const value = bandValues[i];
+    return `${describeLatitude(south)} – ${describeLatitude(north)} · ${reading(value, {unit: 'ppm', digits: 1})} (${reading(value - ppm, co2Anomaly)} vs. global mean)`;
   });
 
   marks.classed('is-active', item => item === region).attr('aria-label', item => item.name)
     .attr('aria-pressed', item => item === pinned?.region);
   marks.select('.outlook-outline').attr('visibility', item => item === region ? null : 'hidden');
-  cityMarks.classed('is-active', item => item === city).attr('aria-pressed', item => item === city);
+  cityLayer.classed('has-selection', Boolean(city));
+  cityMarks.classed('is-active', item => item === city).attr('aria-pressed', item => item === city)
+    .attr('display', item => zoomed || (!mapCityIds.has(item.id) && item !== city) ? 'none' : null);
+  if (city) cityMarks.filter(item => item === city).raise();
   drawCells(region, cellIndex);
   get('#map-mode').text(region ? region.name + ' · ' + metric.title : 'Global CO₂ · ' + reading(ppm, metrics.globalCO2));
   get('#map-zoom').property('hidden', !pinned?.region || !ready || region?.id === 'arctic')
     .text(zoomed ? 'Show world map' : 'Zoom to blocks');
-  drawLegend(metric, city);
-  const selectedOption = city ? 'city-' + city.id : pinned?.region?.id ?? '';
-  search.property('value', city && !mapCityIds.has(city.id) ? '' : selectedOption);
+  drawLegend(metric, city, ppm);
+  syncCitySearch(city ?? null);
   get('#trend-reset').property('hidden', !pinned);
   get('#trend-context').text(`${current.code} · ${year}${region && pinned ? ' · Pinned' : ''}`);
   get('#outlook-lines').property('hidden', Boolean(city || region && !ready));
@@ -466,16 +503,17 @@ function render() {
     get('#cell-select').property('value', cellIndex);
   }
 
-  const storyTitle = region?.name ?? (city ? 'Compare cities on the same temperature scale' : 'Reading the CO₂ map');
+  const storyTitle = region?.name ?? (city ? 'How to read the city comparison' : 'Reading the CO₂ map');
   get('#story-title').text(storyTitle);
   get('#story-text').text(region?.story ?? (city ?
-    'Dots farther right represent more warming in the selected year and pathway. The selected city’s lines below the dots show how its temperature change evolves under all four pathways.' :
+    'Dots farther right represent more warming in the selected year and pathway. The temperature chart follows the selected city under all four pathways.' :
     overviewStory));
   get('#story-link').property('hidden', !region?.link).attr('href', region?.link?.[1] ?? null).text(region?.link?.[0] ?? '');
 
   get('#story-reading').property('hidden', true).text('');
   if (city) {
     displayCity(city);
+    drawCityExtra(city);
   } else {
     get('#trend-title').text(metric.title);
     const status = entry?.status === 'error' ? 'Grid data could not load.' : 'Loading grid blocks…';
@@ -564,4 +602,4 @@ new ResizeObserver(([entry]) => {
     chartWidth = width;
     render();
   }
-}).observe(chart.node());
+}).observe(get('.outlook-trend').node());

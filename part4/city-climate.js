@@ -90,8 +90,10 @@ export function setupCityClimate(d3, root, dataset, catalog, scenarios, options 
     lineChart.attr('aria-label', 'Projected temperature change in ' + selected.name + ' under four emissions pathways');
     yearGuide.attr('x1', xLine(activeYear)).attr('x2', xLine(activeYear));
     lines.selectAll('path').data(selected.series, run => run.id).join('path')
+      .attr('class', 'city-pathway-line').attr('data-pathway', run => run.id)
       .attr('fill', 'none').attr('stroke', run => run.color).attr('d', run => chartLine(run.points))
-      .attr('opacity', run => run.id === activeRun ? 1 : .38)
+      .attr('stroke-dasharray', run => run.id === activeRun ? null : run.dash)
+      .attr('opacity', run => run.id === activeRun ? 1 : .62)
       .attr('stroke-width', run => run.id === activeRun ? 2.7 : 1.65)
       .sort((a, b) => Number(a.id === activeRun) - Number(b.id === activeRun));
     const point = pointAt(selected.series.find(run => run.id === activeRun), activeYear);
