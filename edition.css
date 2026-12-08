@@ -23,6 +23,12 @@ body.home-edition { margin: 0; background: #fff; color: var(--edition-ink); font
 .edition-footer { border-top: 1px solid var(--edition-rule); margin-top: 2rem; padding-block: 1rem; }
 .home-edition > .edition-footer > a[href="./part4/index.html"] { display: none; }
 .edition-footer a, .edition-lead a { text-underline-offset: .22em; }
+.edition-return {
+  box-sizing: border-box; width: min(100%, 1360px); margin: 0 auto;
+  padding: .8rem clamp(16px, 4vw, 48px);
+  font: 600 .83rem/1.4 var(--edition-sans);
+}
+.edition-return a { color: var(--edition-ink); text-underline-offset: .22em; }
 .edition-skip { position: absolute; top: .5rem; left: .5rem; z-index: 8; transform: translateY(-200%); padding: .6rem; background: #fff; color: #111; }
 .edition-skip:focus { transform: none; }
 .edition-lead, .edition-chapter-head {

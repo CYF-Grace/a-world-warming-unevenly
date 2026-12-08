@@ -10,31 +10,46 @@
 }
 .edition-masthead + main > .future-edition { margin-top: 0; border-top: 0; }
 .future-intro { min-height: clamp(285px, 52svh, 485px); }
+.future-edition[data-outlook] .future-intro {
+  width: min(100%, 1600px); min-height: 0; padding: 1.1rem clamp(12px, 2vw, 32px) .85rem;
+}
+.future-edition[data-outlook] .future-intro h2 { max-width: none; margin: 0; font-size: clamp(1.75rem, 3.8vw, 3.6rem); }
+.future-edition[data-outlook] .future-intro > p:not(.edition-label) { max-width: 72ch; margin-top: .35rem; font-size: 1rem; }
 .future-edition .future-intro p { margin-bottom: 0; }
-.future-edition .future-intro .future-age-link { margin-top: .85rem; }
-.future-edition .future-age-link {
+.future-edition .future-outlook-link {
   display: inline-flex; align-items: center; min-height: 30px; padding: .24rem .55rem;
   color: var(--future-ink); background: #fff; border: 1px solid #68716b; border-radius: 2px;
   font: 650 .8rem/1.25 var(--edition-sans); text-decoration: none;
 }
-.future-edition .future-age-link:hover { background: #f2f3ef; }
-.future-edition .age-entry {
-  min-height: 78svh; grid-template-columns: minmax(0, 1.2fr) minmax(230px, 1fr);
-  align-items: center; gap: clamp(2rem, 7vw, 5rem);
+.future-edition .future-outlook-link:hover { background: #f2f3ef; }
+.future-edition .future-entry {
+  width: min(100%, 940px);
+  min-height: clamp(410px, 72svh, 650px);
+  gap: .3rem;
 }
-.future-edition .age-entry h2 { margin: .7rem 0; }
-.future-edition .age-entry h2 + p { max-width: 36ch; font: 1.16rem/1.5 var(--edition-serif); color: var(--future-muted); }
-.future-edition .age-form { display: grid; width: 100%; gap: .65rem; padding-block: .85rem; border-block: 1px solid var(--future-rule); }
-.future-edition .age-field { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.future-edition .age-form #birth {
-  width: 112px; min-width: 112px; flex: 0 0 112px; padding: .35rem .55rem; border: 1px solid #68716b; border-radius: 2px; font: inherit; font-variant-numeric: tabular-nums;
+.future-edition .future-entry h1 {
+  max-width: 25ch; margin: .3rem 0 .65rem;
+  font: 650 clamp(2.3rem, 5vw, 4.6rem)/1.05 var(--edition-serif);
+  letter-spacing: -.045em;
 }
-.future-edition .age-form #age { width: 100%; margin: 0; accent-color: var(--future-accent); }
-.future-edition .age-form output { font-weight: 750; color: var(--future-accent); }
-.future-edition .age-form .age-result { margin: .2rem 0; }
-.future-edition .age-result output { font: 700 1.75rem/1 var(--edition-serif); }
-.future-edition .age-form button { justify-self: start; padding-inline: .65rem; }
-.future-body { max-width: 1410px; margin-inline: auto; padding-inline: clamp(12px, 3vw, 44px); }
+.future-edition .future-year-form {
+  display: grid; width: min(100%, 540px); gap: .42rem;
+  padding: .85rem 0 .7rem; border-top: 1px solid var(--future-rule);
+}
+.future-edition .future-year-form label { font-size: .96rem; }
+.future-edition .future-year-reading {
+  display: flex; align-items: baseline; justify-content: space-between; gap: .5rem;
+  color: var(--future-muted); font-size: .82rem;
+}
+.future-edition .future-year-reading output {
+  color: var(--future-accent); font: 700 2rem/1 var(--edition-serif);
+}
+.future-edition #future-year { width: 100%; margin: .15rem 0 0; accent-color: var(--future-accent); }
+.future-edition .future-year-endpoints {
+  display: flex; justify-content: space-between; color: var(--future-muted); font-size: .76rem;
+}
+.future-edition .future-year-form button { justify-self: start; margin-top: .4rem; padding-inline: .65rem; }
+.future-body { max-width: 1600px; margin-inline: auto; padding-inline: clamp(12px, 2vw, 32px); }
 .future-loading { min-height: 250px; font-size: .85rem; color: var(--future-muted); }
 .future-edition :is(h3,h4,p) { margin: 0; }
 .future-edition h3 { font: 600 clamp(1.35rem, 2.4vw, 2.1rem)/1.1 var(--edition-serif); letter-spacing: -.025em; }
@@ -43,12 +58,12 @@
 .future-edition .pathway-stage { display: grid; align-items: start; }
 .future-edition :is(.pathway-layout,.pathway-rail) { grid-area: 1/1; }
 .future-edition .pathway-rail { pointer-events: none; }
-.future-edition .pathway-rail > div { height: 84svh; }
-.future-edition .pathway-rail > div:last-child { height: max(110svh, 620px); }
+.future-edition .pathway-rail > div { height: clamp(340px, 62svh, 640px); }
+.future-edition .pathway-rail > div:last-child { height: max(92svh, 540px); }
 .future-edition .pathway-layout {
-  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   grid-template-areas: 'controls controls' 'progress progress' 'world cities' 'steps cities';
-  column-gap: clamp(12px, 3vw, 42px); row-gap: .65rem;
+  column-gap: clamp(12px, 2vw, 30px); row-gap: .55rem;
   position: sticky; align-self: start; top: 7px; background: #fff; padding-bottom: .55rem; z-index: 2;
 }
 .future-edition .controls {
@@ -62,9 +77,6 @@
   font-size: .79rem; min-height: 30px; border-radius: 2px; padding: .23rem .38rem; max-width: 100%;
 }
 .future-edition .future-year { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3rem .55rem; }
-.future-edition .projection-personal {
-  display: flex; align-items: center; gap: .45rem; margin-right: auto; color: var(--future-muted); font-size: .82rem;
-}
 .future-edition #year { font: 750 1.02rem/1 var(--edition-sans); color: var(--future-accent); }
 .future-edition #projection-year { width: clamp(70px, 14vw, 180px); margin: 0; accent-color: var(--future-accent); }
 .future-edition .pathway-progress { grid-area: progress; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
@@ -82,24 +94,10 @@
 .future-edition .metric strong { display: block; font: 650 clamp(1.5rem, 3vw, 2.8rem)/1 var(--edition-serif); font-variant-numeric: tabular-nums; }
 .future-edition .metric span { color: var(--future-muted); display: block; font-size: .73rem; }
 .future-edition svg { display: block; width: 100%; height: auto; overflow: visible; }
-.future-edition #projection-map { max-height: clamp(160px, 39svh, 405px); }
+.future-edition #projection-map { max-height: min(49svh, 500px); }
 .future-edition #projection-legend { height: 29px; }
-.future-edition .caption, .future-edition #gap-summary { color: var(--future-muted); font-size: .76rem; line-height: 1.4; margin: .2rem 0 0; }
+.future-edition .caption { color: var(--future-muted); font-size: .76rem; line-height: 1.4; margin: .2rem 0 0; }
 .future-edition #projection-status:empty, .future-edition #impact-hint:empty, .future-edition #city-status:empty { display: none; }
-.future-edition .region-comparison {
-  margin-top: clamp(1.8rem, 5vh, 3.4rem); padding-top: .9rem; border-top: 1px solid var(--future-rule);
-}
-.future-edition .regional-heading h3 { font-size: clamp(1.22rem, 2vw, 1.72rem); }
-.future-edition .regional-controls {
-  display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .45rem 0;
-}
-.future-edition .regional-controls input {
-  width: 6.3ch; min-height: 30px; padding: .2rem .25rem; border: 1px solid #68716b; border-radius: 2px;
-  color: var(--future-ink); font: inherit;
-}
-.future-edition #gap { width: min(100%, 27rem); margin-top: .45rem; }
-.future-edition #gap .row text { font-size: 12px; }
-.future-edition .gap-avoided { font-weight: 650; }
 .future-edition .axis { color: var(--future-muted); }
 .future-edition .axis text { font-size: 11px; }
 .future-edition .axis :is(line,path), .future-edition .city-grid line { stroke: var(--future-rule); }
@@ -156,10 +154,10 @@
 }
 .future-edition #city-key i { display: inline-block; width: .65rem; height: 3px; background: currentColor; margin-right: .2rem; }
 .future-edition #city-key .active { font-weight: 750; }
-.future-edition .methods-panel { max-width: 78ch; padding-top: .7rem; margin: 2.25rem 0 0; border-top: 1px solid var(--future-rule); }
+.future-edition .methods-panel { max-width: 78ch; padding-top: .6rem; margin: 1.2rem 0 0; border-top: 1px solid var(--future-rule); }
 .future-edition .methods-panel p { color: var(--future-muted); font-size: .83rem; margin: .55rem 0; }
 .future-edition .action-ending {
-  display: grid; place-items: center; min-height: 78svh; margin-top: clamp(2rem, 8vh, 6rem);
+  display: grid; place-items: center; min-height: 78svh; margin-top: clamp(1.4rem, 4vh, 3rem);
   padding: 1.5rem; text-align: center; color: #fff; background: #752d2f url('./action-future.webp') center / cover no-repeat;
 }
 .edition-masthead + main > .future-edition > .action-ending { margin-top: 0; min-height: calc(100svh - 64px); }
@@ -189,23 +187,21 @@
     grid-template-columns: minmax(0,1fr); grid-template-areas: 'controls' 'progress' 'world' 'steps';
     row-gap: .45rem;
   }
-  .future-edition .city-section { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--future-rule); }
+  .future-edition .city-section { margin-top: 1.25rem; padding-top: .8rem; border-top: 1px solid var(--future-rule); }
 }
 @media (max-width: 620px) {
   .future-edition .action-ending { background-position: 3% center; }
-  .future-edition .age-entry { grid-template-columns: minmax(0, 1fr); min-height: auto; padding-block: 3.5rem; }
-  .future-edition #projection-map { max-height: min(25svh, 202px); }
+  .future-edition #projection-map { max-height: min(34svh, 270px); }
   .future-edition #projection-legend { height: 22px; }
   .future-edition .pathway-copy ul { grid-template-columns: 1fr; gap: 1px; }
-  .future-edition .pathway-rail > div { height: max(82svh, 610px); }
 }
 @media (max-height: 710px) {
-  .future-edition #projection-map { max-height: 29svh; }
+  .future-edition #projection-map { max-height: 41svh; }
   .future-edition #city-dots { height: clamp(122px, 22svh, 156px); }
   .future-edition #city-lines { height: clamp(125px, 21svh, 150px); }
 }
 @media (max-width: 620px) and (max-height: 780px) {
-  .future-edition #projection-map { max-height: 23svh; }
+  .future-edition #projection-map { max-height: 31svh; }
   .future-edition #baseline, .future-edition .impact-tools, .future-edition #impact-hint {
     font-size: .69rem;
   }

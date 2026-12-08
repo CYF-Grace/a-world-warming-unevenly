@@ -1,111 +1,92 @@
-  <section id="experience" aria-label="Climate pathways">
-    <div class="pathway-stage">
-      <div class="pathway-rail" aria-hidden="true">
-        <div id="path-ssp585" data-scenario="ssp585"></div>
-        <div id="path-ssp370" data-scenario="ssp370"></div>
-        <div id="path-ssp245" data-scenario="ssp245"></div>
-        <div id="path-ssp126" data-scenario="ssp126"></div>
-      </div>
-      <div class="pathway-layout">
-        <div class="controls">
-          <label for="projection-year" class="future-year">Year <output id="year" for="projection-year">2070</output>
-            <input type="range" id="projection-year" min="2015" max="2100" step="1" value="2070">
-          </label>
-          <div class="projection-personal">
-            <span id="projection-age" hidden></span>
-            <a class="future-age-link" id="projection-age-link">Choose age</a>
-          </div>
-          <label>Map layer <select id="indicator">
-            <option value="temperature">Air temperature</option>
-            <option value="seaLevel">Dynamic sea level</option>
-            <option value="soil">Surface soil moisture</option>
-          </select></label>
-          <label>Compare with <select id="mode">
-            <option value="warming">2015–2034 baseline</option>
-            <option value="avoided">Highest emissions · SSP5-8.5</option>
-          </select></label>
-        </div>
-        <div class="pathway-progress">
-          <p>Scroll to compare pathways</p>
-          <ol aria-label="Emissions pathway progress">
-            <li data-scenario="ssp585" aria-current="step">SSP5-8.5</li>
-            <li data-scenario="ssp370">SSP3-7.0</li>
-            <li data-scenario="ssp245">SSP2-4.5</li>
-            <li data-scenario="ssp126">SSP1-2.6</li>
-          </ol>
-        </div>
-        <section class="map-panel world-card" aria-labelledby="scenario-title">
-          <div class="figure-head">
-            <div><p class="eyebrow" id="scenario-code">SSP5-8.5</p><h3 id="scenario-title" aria-live="polite">Very high emissions</h3></div>
-            <div class="metric"><strong id="global-value">—</strong><span id="metric-label">Global mean warming</span></div>
-          </div>
-          <svg id="projection-map" viewBox="0 0 900 480" role="group" aria-label="World map of future climate change"></svg>
-          <svg id="projection-legend" viewBox="0 0 900 52" role="img" aria-label="Color scale for the world map"></svg>
-          <p class="caption" id="baseline"></p>
-          <p id="projection-status" class="caption" role="status">Loading climate projections…</p>
-          <details class="future-impacts">
-            <summary>Local impacts and map overlays</summary>
-          <div class="impact-tools">
-            <label><span>Outlines</span> <select id="impact-filter" aria-label="Climate impact outlines">
-              <option value="all">Coasts and wet months</option>
-              <option value="coastal">Coasts</option>
-              <option value="rain">Wettest months</option>
-              <option value="off" selected>Hide map overlays</option>
-            </select></label>
-            <label class="impact-shortcut"><select id="impact-location" aria-label="Open a local climate projection">
-              <option value="">Open a local chart</option>
-            </select></label>
-          </div>
-          <p class="caption impact-hint" id="impact-hint" role="status"></p>
-          </details>
-        </section>
-        <div id="steps" aria-label="Environmental effects by pathway">
-          <article class="step is-active" data-scenario="ssp585" aria-current="step">
-            <div class="pathway-copy">
-              <p class="eyebrow">SSP5-8.5 · Very high emissions</p>
-              <h4>Heat keeps building</h4>
-              <ul>
-                <li><strong>Heat.</strong> Very hot days become more common, increasing demand for cooling.</li>
-                <li><strong>Land.</strong> More warming intensifies drying in susceptible regions and increases stress on crops and ecosystems.</li>
-                <li><strong>Coasts.</strong> Higher sea levels make coastal flooding more likely.</li>
-              </ul>
-            </div>
-          </article>
-          <article class="step" data-scenario="ssp370">
-            <div class="pathway-copy">
-              <p class="eyebrow">SSP3-7.0 · High emissions</p>
-              <h4>Extremes become harder to manage</h4>
-              <ul>
-                <li><strong>Heat.</strong> Substantial warming persists, especially over land.</li>
-                <li><strong>Water.</strong> Hotter conditions raise evaporative demand, adding pressure in places prone to drought.</li>
-                <li><strong>Rain.</strong> Heavy downpours become more intense across many regions.</li>
-              </ul>
-            </div>
-          </article>
-          <article class="step" data-scenario="ssp245">
-            <div class="pathway-copy">
-              <p class="eyebrow">SSP2-4.5 · Intermediate emissions</p>
-              <h4>Less warming, with risks ahead</h4>
-              <ul>
-                <li><strong>Heat.</strong> Smaller increases in temperature reduce exposure to extreme heat compared with higher emissions.</li>
-                <li><strong>Land.</strong> Heat and rainfall shifts still affect water supplies and growing conditions.</li>
-                <li><strong>Coasts.</strong> Sea level continues to rise, keeping flood adaptation relevant.</li>
-              </ul>
-            </div>
-          </article>
-          <article class="step" data-scenario="ssp126">
-            <div class="pathway-copy">
-              <p class="eyebrow">SSP1-2.6 · Low emissions</p>
-              <h4>Stronger cuts limit the heat</h4>
-              <ul>
-                <li><strong>Heat.</strong> The pathway limits long-term warming and reduces the severity of future heat extremes.</li>
-                <li><strong>Land.</strong> Less warming limits some drought and ecosystem risks, with changes still varying by place.</li>
-                <li><strong>Coasts.</strong> Sea level still responds to warming already locked into the ocean and ice sheets.</li>
-              </ul>
-            </div>
-          </article>
-        </div>
-
-      </div>
+<section id="experience" aria-label="Climate pathways">
+  <div class="pathway-stage">
+    <div class="pathway-rail" aria-hidden="true">
+      <div data-scenario="ssp585"></div>
+      <div data-scenario="ssp370"></div>
+      <div data-scenario="ssp245"></div>
+      <div data-scenario="ssp126"></div>
     </div>
-  </section>
+    <div class="pathway-layout">
+      <div class="controls">
+        <label for="projection-year" class="future-year">Year <output id="year" for="projection-year"></output>
+          <input type="range" id="projection-year" min="2026" max="2100" step="1" value="2050">
+        </label>
+        <div class="pathway-sequence" aria-label="Emissions pathways">
+          <p>Emissions pathway</p>
+          <div class="pathway-options">
+            <button type="button" data-scenario="ssp126">SSP1-2.6</button>
+            <button type="button" data-scenario="ssp245">SSP2-4.5</button>
+            <button type="button" data-scenario="ssp370">SSP3-7.0</button>
+            <button type="button" data-scenario="ssp585">SSP5-8.5</button>
+          </div>
+        </div>
+      </div>
+      <section class="world-card" aria-label="World map">
+        <div class="map-header">
+          <p id="map-mode">Global atmospheric CO₂</p>
+          <div class="outlook-city-search">
+            <label for="city-search-input">City</label>
+            <input type="search" id="city-search-input" role="combobox" autocomplete="off"
+              aria-autocomplete="list" aria-controls="city-search-results" aria-expanded="false" placeholder="Search cities">
+            <ul id="city-search-results" role="listbox" aria-label="Matching cities" hidden></ul>
+            <div id="city-search-empty" role="status" hidden>No matching cities</div>
+          </div>
+        </div>
+        <p id="projection-status" class="caption" role="status">Loading projections…</p>
+        <svg id="projection-map" viewBox="0 0 1000 520" role="group" aria-label="Choose a region, grid block, or city on the world map"></svg>
+        <div class="map-footer">
+          <div id="map-key" class="map-key">
+            <span class="map-ramp" aria-hidden="true"></span>
+            <span id="map-key-label"></span>
+          </div>
+          <button type="button" id="map-zoom" hidden>Zoom to blocks</button>
+        </div>
+        <p class="caption map-hint">Hover a region to preview and click it to pin. Search for a city or select a map dot. Click blank map space to reset.</p>
+      </section>
+      <section class="outlook-trend" aria-labelledby="trend-title">
+        <header class="trend-header">
+          <p id="trend-context" class="trend-context"></p>
+          <h3 id="trend-title">Global atmospheric CO₂</h3>
+          <p id="trend-description" class="caption"></p>
+          <button type="button" id="trend-reset" hidden>Back to world</button>
+        </header>
+        <div id="cell-controls" hidden>
+          <label id="california-control" hidden>Indicator
+            <select id="california-metric"><option value="californiaHeat">Air temperature</option><option value="californiaSoil">Surface soil moisture</option></select>
+          </label>
+          <label>Grid block <select id="cell-select"></select></label>
+        </div>
+        <div id="outlook-lines">
+          <svg id="regional-chart" role="img" aria-label="Four emissions pathways over time"></svg>
+          <ul class="trend-key" id="regional-values" aria-label="Values for the selected year"></ul>
+        </div>
+        <div id="city-charts" hidden>
+          <div class="city-detail">
+            <h4>Temperature projections</h4>
+            <p class="caption" id="city-population"></p>
+            <p id="city-warming"></p>
+            <svg id="city-lines" viewBox="0 0 340 177" role="img"></svg>
+            <ul id="city-key" aria-label="City warming under all four pathways"></ul>
+          </div>
+          <section id="city-extra" aria-labelledby="city-extra-title" hidden>
+            <h4 id="city-extra-title"></h4>
+            <p class="caption" id="city-extra-description"></p>
+            <svg id="city-extra-chart" role="img"></svg>
+            <ul class="trend-key" id="city-extra-values"></ul>
+          </section>
+          <div class="city-overview">
+            <h4 id="city-context"></h4>
+            <svg id="city-dots" role="group" aria-label="City warming comparison"></svg>
+            <p class="city-tooltip" id="city-tooltip" hidden></p>
+          </div>
+        </div>
+        <section class="outlook-copy" aria-labelledby="story-title">
+          <h4 id="story-title"></h4>
+          <p id="story-text"></p>
+          <p id="story-reading" hidden></p>
+          <a id="story-link" hidden></a>
+        </section>
+      </section>
+    </div>
+  </div>
+</section>

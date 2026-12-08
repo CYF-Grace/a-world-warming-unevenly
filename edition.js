@@ -17,6 +17,16 @@ const observer = new IntersectionObserver(entries => {
 
 for (const id of byId.keys()) observer.observe(document.getElementById(id));
 
+for (const chapter of document.querySelectorAll('main > .edition-chapter')) {
+  const footer = document.createElement('footer');
+  footer.className = 'edition-return';
+  const home = document.createElement('a');
+  home.href = '#';
+  home.textContent = '← Back to home';
+  footer.append(home);
+  chapter.append(footer);
+}
+
 async function mount(target) {
   const [page, module] = byId.get(target.id);
   const source = new URL(page, import.meta.url);

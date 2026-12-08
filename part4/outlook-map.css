@@ -1,0 +1,158 @@
+[data-outlook] {
+  --map-paper: #fdfbf5;
+  --map-line: #cbc8bb;
+}
+
+[data-outlook] .future-body { max-width: 1760px; }
+[data-outlook] .pathway-layout {
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+  grid-template-areas: 'controls controls' 'world trend';
+  align-items: start;
+  top: 3px;
+  gap: .55rem clamp(.75rem, 2vw, 1.7rem);
+}
+
+[data-outlook] .pathway-rail > div { height: clamp(415px, 82svh, 780px); }
+[data-outlook] .pathway-rail > div:last-child { height: max(100svh, 545px); }
+[data-outlook] .controls { padding: .35rem 0; justify-content: space-between; }
+.pathway-sequence, .pathway-options { display: flex; flex-wrap: wrap; align-items: center; gap: .22rem .42rem; }
+.pathway-sequence > p { color: var(--future-muted); font-size: .76rem; }
+.pathway-options button { border-color: #d7d5cf; min-height: 26px; white-space: nowrap; }
+.pathway-options button[aria-pressed=true] {
+  border-color: var(--active-pathway); color: var(--active-pathway); font-weight: 750;
+  background: color-mix(in srgb, var(--active-pathway) 7%, #fff);
+}
+
+[data-outlook] .world-card { position: relative; background: var(--map-paper); border: 1px solid #e7e5dd; }
+.map-header, .map-footer { display: flex; gap: .35rem .55rem; flex-wrap: wrap; align-items: center; padding: .36rem .6rem; }
+.map-header { border-bottom: 1px solid #eae8e0; }
+.map-header p { margin-right: auto; font-size: .83rem; font-weight: 700; }
+[data-outlook] #projection-status { position: absolute; top: 2.8rem; left: .6rem; }
+[data-outlook] #projection-map { max-height: none; overflow: hidden; }
+.outlook-ocean { fill: var(--map-paper); }
+.outlook-land { fill: #efebdf; stroke: var(--map-line); stroke-width: .65; stroke-linejoin: round; }
+.outlook-co2 { transition: opacity 200ms ease; }
+.outlook-co2.is-suppressed { opacity: 0; pointer-events: none; }
+.outlook-co2-tile { stroke: #fffefa; stroke-opacity: .62; stroke-width: .5; vector-effect: non-scaling-stroke; }
+.outlook-co2-tile:hover { stroke: #5f6268; stroke-opacity: .82; }
+.outlook-mark, .outlook-city, .outlook-cell { cursor: pointer; outline: none; }
+.outlook-shape {
+  fill: #dedbd1; fill-opacity: .10; stroke: #8e8c81; stroke-width: .65;
+  vector-effect: non-scaling-stroke;
+}
+.outlook-mark.is-active .outlook-shape { fill: transparent; }
+.outlook-outline { fill: none; pointer-events: none; stroke: #373c35; stroke-width: .9; vector-effect: non-scaling-stroke; }
+.outlook-target { fill: transparent; }
+.outlook-cell { stroke: #fffdf4; stroke-width: .45; vector-effect: non-scaling-stroke; }
+.outlook-cell.is-context { fill-opacity: .62; stroke: none; pointer-events: none; }
+.outlook-mark:not(.is-active) .outlook-outline { visibility: hidden; }
+.outlook-mark.is-active .outlook-outline { visibility: visible; }
+.outlook-mark.is-active .outlook-cell:hover, .outlook-cell.is-current { stroke: #252b28; stroke-width: 1.2; }
+.outlook-cell.is-current { stroke-width: 1.75; }
+.outlook-mark:focus-visible .mark-name, .outlook-city:focus-visible .city-label { text-decoration: underline; }
+.outlook-mark .mark-name, .outlook-city .city-label {
+  fill: #34382f; font-size: 15px; font-weight: 700; pointer-events: none;
+  paint-order: stroke; stroke: var(--map-paper); stroke-width: 4px; stroke-linejoin: round;
+}
+.outlook-mark .mark-name { pointer-events: auto; pointer-events: bounding-box; }
+.outlook-mark.is-active .mark-name { font-weight: 800; }
+.outlook-city .city-pin { fill: #434a47; stroke: var(--map-paper); stroke-width: 1.4; pointer-events: none; }
+.outlook-city.is-active .city-pin,
+.outlook-cities:not(.has-selection) .outlook-city:is(:hover,:focus-visible) .city-pin { fill: #9b342c; r: 5.7px; }
+.outlook-city .city-label { display: none; }
+.outlook-city:is(:focus-visible,.is-active) .city-label,
+.outlook-cities:not(.has-selection) .outlook-city:hover .city-label { display: initial; }
+.map-footer { border-top: 1px solid #eae8e0; justify-content: space-between; }
+.map-key { display: flex; flex-wrap: wrap; align-items: center; gap: .28rem .48rem; font-size: .74rem; color: #444944; }
+.map-ramp { display: block; width: 92px; height: 8px; box-shadow: inset 0 0 0 1px #0002; }
+[data-outlook] .map-hint { margin: 0; padding: 0 .6rem .4rem; }
+.outlook-trend { grid-area: trend; min-width: 0; padding: .05rem 0 .3rem; }
+.trend-header { display: grid; gap: .23rem; margin-bottom: .35rem; }
+[data-outlook] #trend-title { font-size: clamp(1.28rem, 2vw, 1.95rem); }
+.trend-context { font-size: .73rem; font-weight: 750; color: var(--active-pathway, #674740); }
+[data-outlook] #trend-reset { justify-self: start; min-height: 25px; margin-block: .1rem; }
+#cell-controls { display: flex; gap: .35rem .65rem; flex-wrap: wrap; margin-block: .35rem; }
+#cell-controls label { display: flex; gap: .35rem; align-items: center; }
+#cell-select { max-width: min(100%, 220px); }
+[data-outlook] #regional-chart { min-width: 0; height: clamp(184px, 28svh, 255px); }
+#regional-chart .trend-grid .domain { display: none; }
+.trend-key {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: .2rem 0; padding: 0; list-style: none; gap: .25rem .55rem; font-size: .73rem;
+}
+.trend-key li { display: flex; align-items: center; gap: .26rem; line-height: 1.26; flex-wrap: wrap; }
+.trend-key .trend-swatch { width: .7rem; height: 2px; background: var(--scenario); }
+.trend-key .active { color: var(--scenario); font-weight: 750; }
+.trend-key li strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-outlook] #city-dots { height: clamp(107px, 17svh, 156px); }
+[data-outlook] #city-lines { height: clamp(110px, 19svh, 160px); }
+#city-charts { margin-top: .45rem; }
+#city-context { font-size: .79rem; }
+.outlook-copy { border-top: 1px solid #dfded5; margin-top: .75rem; padding: .58rem 0 .3rem; }
+.outlook-copy p { color: #444944; font-size: .83rem; line-height: 1.45; margin-top: .2rem; }
+#story-reading { color: #333a35; font-weight: 650; }
+.outlook-copy a { font-size: .79rem; display: inline-block; margin-top: .18rem; }
+[data-outlook] [hidden] { display: none !important; }
+
+@media (max-width: 900px), (max-height: 610px) {
+  [data-outlook] .pathway-rail { display: none; }
+  [data-outlook] .pathway-layout { position: static; }
+}
+@media (max-width: 780px) {
+  [data-outlook] .pathway-layout {
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: 'controls' 'world' 'trend';
+  }
+  [data-outlook] .outlook-trend { margin-top: .4rem; }
+  [data-outlook] #regional-chart { height: 200px; }
+  .outlook-mark .mark-name, .outlook-city .city-label { font-size: 18px; }
+  .outlook-mark[data-place=southernAfrica] .mark-name { font-size: 16px; }
+  .outlook-city .city-target { r: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .outlook-co2 { transition: none; }
+}
+
+.outlook-city-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  max-width: 100%;
+}
+.outlook-city-search input {
+  border: 1px solid #68716b;
+  border-radius: 2px;
+  width: 10rem;
+  max-width: calc(100vw - 6rem);
+  min-height: 30px;
+  padding: .25rem .4rem;
+  background: #fff;
+  color: #242724;
+  font: inherit;
+  font-size: .79rem;
+}
+#city-search-results, #city-search-empty {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + 3px) 0 auto auto;
+  width: min(16rem, calc(100vw - 2.4rem));
+  margin: 0;
+  border: 1px solid #bcbcb2;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 .3rem .75rem #25262024;
+  font-size: .78rem;
+}
+#city-search-results {
+  max-height: 15rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .15rem 0;
+  list-style: none;
+}
+#city-search-results li { display: grid; gap: .08rem; padding: .36rem .55rem; cursor: pointer; }
+#city-search-results li span { color: #565a51; font-size: .71rem; }
+#city-search-results li:is(:hover,[aria-selected=true]) { background: #edeee6; }
+#city-search-empty { padding: .45rem .55rem; }
+#city-extra, #city-charts .city-overview { border-top: 1px solid #dfded5; margin-top: .65rem; padding-top: .52rem; }
+[data-outlook] #city-extra-chart { height: clamp(135px, 21svh, 175px); }

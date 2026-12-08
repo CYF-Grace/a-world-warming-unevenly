@@ -1,0 +1,24 @@
+name: Check regional integrations
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'part3/**'
+      - 'part4/**'
+      - 'tools/check_regional_integrations.py'
+      - '.github/workflows/check-regional-integrations.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'part3/**'
+      - 'part4/**'
+      - 'tools/check_regional_integrations.py'
+      - '.github/workflows/check-regional-integrations.yml'
+jobs:
+  check-regional-integrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check retained stories and India projections
+        run: python3 tools/check_regional_integrations.py
