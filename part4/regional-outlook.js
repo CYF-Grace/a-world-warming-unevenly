@@ -1,315 +1,493 @@
 import { FIRST_YEAR, LAST_YEAR, readFutureYear } from './future-year.js';
+import { setupCityClimate } from './city-climate.js';
 
 const d3 = window.d3;
 const root = d3.select('[data-outlook]');
 const get = selector => root.select(selector);
+const load = name => d3.json(new URL(name, import.meta.url));
 const pathways = [
-  {id: 'ssp585', code: 'SSP5-8.5', label: 'Very high emissions', color: '#a33037', dash: null, note: 'Continued high emissions bring more warming and higher coastal water.'},
-  {id: 'ssp370', code: 'SSP3-7.0', label: 'High emissions', color: '#a75925', dash: '9 4', note: 'Heat and water pressures evolve differently across places.'},
-  {id: 'ssp245', code: 'SSP2-4.5', label: 'Intermediate emissions', color: '#75601b', dash: '3 4', note: 'Lower emissions limit some pressures. The local curves show what remains.'},
-  {id: 'ssp126', code: 'SSP1-2.6', label: 'Low emissions', color: '#157078', dash: '11 4 2 4', note: 'Stronger cuts limit warming. Local soil moisture and coastal water still vary.'},
+  {id: 'ssp585', code: 'SSP5-8.5', color: '#9d3838', dash: null},
+  {id: 'ssp370', code: 'SSP3-7.0', color: '#a45829', dash: '9 4'},
+  {id: 'ssp245', code: 'SSP2-4.5', color: '#786419', dash: '3 4'},
+  {id: 'ssp126', code: 'SSP1-2.6', color: '#166d75', dash: '11 4 2 4'},
 ];
-
-const heat = {unit: '°C', fill: '#be482f', description: 'Projected mean air temperature.'};
-const soil = {unit: 'kg/m²', fill: '#18796c', dry: '#986124', description: 'Projected water in the top 10 cm of soil.'};
-const carbon = {title: 'Net land carbon exchange', unit: 'g C/m²/yr', signed: true, digits: 0,
-  description: 'Positive values mean net uptake. Negative values mean net release.'};
+const heat = {title: 'Air temperature', unit: '°C', range: 'tas', colors: ['#fff1be', '#e78b45', '#972b28'],
+  description: 'Projected annual mean near-surface air temperature.'};
+const soil = {title: 'Surface soil moisture', unit: 'kg/m²', range: 'mrsos', colors: ['#ad713e', '#efe6cb', '#24786d'],
+  description: 'Projected water in the top 10 cm of soil.'};
+const carbon = {title: 'Net land carbon exchange', unit: 'g C/m²/yr', range: 'nbp', colors: ['#a55235', '#f8f2e4', '#266949'],
+  signed: true, digits: 0, zero: true, description: 'Annual net biome productivity. Positive values mean net uptake; negative values mean net release.'};
 const metrics = {
   globalCO2: {title: 'Global atmospheric CO₂', unit: 'ppm', digits: 0, description: 'Annual global mean concentration.'},
-  californiaHeat: {...heat, title: 'California air temperature'},
-  californiaSoil: {...soil, title: 'California surface soil moisture'},
-  yangtzeSoil: {...soil, title: 'Yangtze River Basin surface soil moisture'},
-  koreaHeat: {...heat, title: 'South Korea air temperature', fill: '#a63e63'},
-  australiaHeat: {...heat, title: 'Australia air temperature', fill: '#a2512f'},
-  europeSoil: {...soil, title: 'Surface soil moisture in the European study area', fill: '#46658b'},
-  arcticHeat: {...heat, title: 'Arctic air temperature', fill: '#536392'},
-  usWetMonths: {title: 'Wettest-month rainfall in the eastern U.S.', unit: 'mm', digits: 0, fill: '#1c6692',
-    description: 'Mean precipitation total in the wettest month of the year.'},
-  manilaSea: {title: 'Manila Bay relative sea level', unit: 'cm', fill: '#68439a',
-    description: 'Projected median water level above the 1995–2014 local datum.'},
-  amazonCarbon: carbon,
-  congoCarbon: carbon,
-  borneoCarbon: carbon,
+  californiaHeat: heat, koreaHeat: heat, australiaHeat: heat,
+  arcticHeat: {...heat, range: 'arcticHeat'},
+  californiaSoil: soil, yangtzeSoil: soil, europeSoil: soil,
+  usWetMonths: {title: 'Wettest-month rainfall', unit: 'mm', digits: 0, range: 'pr',
+    colors: ['#eaf4ef', '#6eaeac', '#175867'], description: 'The largest monthly precipitation total in each year.'},
+  manilaSea: {title: 'Sea surface height change', unit: 'cm', signed: true, range: 'zos',
+    colors: ['#e9f5ff', '#72aada', '#164f91'], description: 'Modeled sea surface height relative to the same ocean cell’s 2015–2034 reference.'},
+  amazonCarbon: carbon, congoCarbon: carbon, borneoCarbon: carbon,
 };
-
 const regions = [
-  {id: 'california', name: 'California', point: [-120, 37], offset: [-12, -13], keys: ['californiaHeat', 'californiaSoil']},
-  {id: 'easternUS', name: 'Eastern U.S.', point: [-80, 35], offset: [18, 21], keys: ['usWetMonths']},
-  {id: 'amazon', name: 'Brazilian Amazon', point: [-61, -7], offset: [-8, 17], keys: ['amazonCarbon']},
-  {id: 'congo', name: 'Congo Basin', point: [23, -1], offset: [-14, 16], keys: ['congoCarbon']},
-  {id: 'europe', name: 'Europe', point: [17, 49], offset: [12, 17], keys: ['europeSoil']},
-  {id: 'arctic', name: 'Arctic', point: [-19, 72], offset: [13, -8], keys: ['arcticHeat']},
-  {id: 'yangtze', name: 'Yangtze Basin', point: [109, 30], offset: [-17, 14], keys: ['yangtzeSoil']},
-  {id: 'korea', name: 'South Korea', point: [127.8, 36.3], offset: [16, -8], keys: ['koreaHeat']},
-  {id: 'manila', name: 'Manila Bay', point: [120.97, 14.58], offset: [18, 9], keys: ['manilaSea']},
-  {id: 'borneo', name: 'Borneo', point: [114, .5], offset: [-14, 16], keys: ['borneoCarbon']},
-  {id: 'australia', name: 'Australia', point: [135, -27], offset: [9, 15], keys: ['australiaHeat']},
+  {id: 'california', name: 'California', point: [-120, 37], offset: [-12, -12], keys: ['californiaHeat', 'californiaSoil'],
+    story: 'Warmer air can raise the demand for water. Switch to surface soil moisture and compare the local pathways to see whether the soil at a given cell also gets drier.',
+    link: ['Explore California’s historical record', '../part3/california.html']},
+  {id: 'easternUS', name: 'Eastern U.S.', point: [-82, 36], offset: [11, 18], keys: ['usWetMonths'],
+    story: 'A wettest-month total captures how much rain can fall in the wettest part of the year. Explore inland and coastal cells to see whether their projections move together.'},
+  {id: 'amazon', name: 'Brazilian Amazon', point: [-60, -7], offset: [-10, 19], keys: ['amazonCarbon'],
+    story: 'Trees take up carbon as they grow, while respiration and disturbance return it to the air. Neighboring cells can have different net balances even within the same rainforest.',
+    link: ['Explore the Brazil analysis', '../part3/brazil.html']},
+  {id: 'congo', name: 'Congo Basin', point: [22, -1], offset: [-8, 22], keys: ['congoCarbon'],
+    story: 'The map shows where the modeled land takes up or releases carbon. Choose two cells to compare how those balances differ across the forest.'},
+  {id: 'europe', name: 'Europe', point: [17, 49], offset: [9, 21], keys: ['europeSoil'],
+    story: 'Soil water depends on both incoming precipitation and water lost to the air and plants. Use the cell colors to compare wetter and drier parts of the study area.'},
+  {id: 'arctic', name: 'Arctic', point: [-26, 73], offset: [12, -10], keys: ['arcticHeat'],
+    story: 'The Arctic grid includes land and ocean. Comparing cells across the cap shows how unevenly Arctic warming can unfold.'},
+  {id: 'yangtze', name: 'Yangtze Basin', point: [108, 30], offset: [-13, 15], keys: ['yangtzeSoil'],
+    story: 'Surface soil water shapes the conditions plants grow in. Follow the basin from upstream to downstream and see how the projected trajectories differ.',
+    link: ['Explore the basin’s historical record', '../part3/china/index.html']},
+  {id: 'korea', name: 'South Korea', point: [127.8, 36.3], offset: [13, -8], keys: ['koreaHeat'],
+    story: 'Coastal and inland parts of South Korea sit in different climate grid cells. Compare them here, or click Seoul’s city dot to place its projected warming alongside other cities.'},
+  {id: 'manila', name: 'Manila Bay waters', point: [119.7, 14.5], offset: [15, 12], keys: ['manilaSea'],
+    story: 'Darker blues indicate higher modeled sea surface height changes in the waters around Manila Bay. The ocean grid shows offshore change at about one-degree resolution.',
+    link: ['Explore IPCC projections for coastal relative sea level', 'https://sealevel.nasa.gov/data_tools/17/']},
+  {id: 'borneo', name: 'Borneo', point: [114, .5], offset: [-11, 19], keys: ['borneoCarbon'],
+    story: 'Forest and peatland carbon exchange varies across Borneo. Use the four pathways to follow whether an individual cell gains or loses land carbon over time.'},
+  {id: 'australia', name: 'Australia', point: [135, -27], offset: [8, 18], keys: ['australiaHeat'],
+    story: 'Select interior and coastal cells to see how a shared emissions pathway plays out across different parts of Australia.'},
 ];
-
-let year = readFutureYear(location.search);
-let current = pathways[0];
-let californiaMetric = 'californiaHeat';
-let hovered = null;
-let focused = null;
-let pinned = null;
-let frame = 0;
+const mapCityIds = new Set(['los-angeles', 'new-york', 'sao-paulo', 'london', 'lagos', 'delhi', 'seoul', 'tokyo', 'sydney']);
+const overviewStory = 'Each pathway leads to a different global CO₂ concentration. Global haze follows the selected value. Choose a region to see how the same pathway plays out in individual model cells, or select a city dot to compare local warming.';
 
 const layer = get('#projection-map');
 const chart = get('#regional-chart');
-const projection = d3.geoNaturalEarth1().fitExtent([[12, 3], [1188, 578]], {type: 'Sphere'});
-const geoPath = d3.geoPath(projection);
-const [data, world] = await Promise.all([
-  d3.json(new URL('./regional-outlook.json', import.meta.url)),
-  d3.json(new URL('./world.geojson', import.meta.url)),
-]);
-const geography = new Map(data.geography.features.map(feature => [feature.id, feature]));
-geography.set('arctic', d3.geoCircle().center([0, 90]).radius(23.5)());
-const chartData = Object.fromEntries(Object.entries(data.series).map(([key, runs]) => [key,
-  pathways.map(pathway => {
-    const raw = runs[pathway.id];
-    const points = key === 'manilaSea' ? raw.map(d => ({year: d.year, value: d.median})) :
-      data.years.map((period, i) => ({year: period, value: raw[i]}));
-    const first = valueAt({points}, FIRST_YEAR);
-    return {...pathway, points: [{year: FIRST_YEAR, value: first}, ...points.filter(d => d.year > FIRST_YEAR)]};
-  }),
-]));
-
-const carbonMax = Math.max(1, d3.max(['amazonCarbon', 'congoCarbon', 'borneoCarbon']
-  .flatMap(key => chartData[key].flatMap(run => run.points.map(d => Math.abs(d.value))))) ?? 0);
-function valueAt(run, selectedYear) {
-  const i = d3.bisector(d => d.year).left(run.points, selectedYear);
-  const next = run.points[i];
-  if (next?.year === selectedYear) return next.value;
-  const prev = run.points[i - 1];
-  return prev && next ? d3.interpolateNumber(prev.value, next.value)((selectedYear - prev.year) / (next.year - prev.year)) : null;
-}
-
-const colorRanges = new Map(Object.entries(chartData).map(([key, runs]) =>
-  [key, d3.extent(runs.flatMap(run => run.points.map(d => d.value)).filter(Number.isFinite))]
-));
-
-const activeRun = key => chartData[key].find(run => run.id === current.id);
-const metricFor = region => !region ? 'globalCO2' : region.id === 'california' ? californiaMetric : region.keys[0];
-const activeRegion = () => hovered ?? focused ?? pinned;
-
-function number(value, metric) {
-  if (!Number.isFinite(value)) return '—';
-  const precision = metric.digits ?? 1;
-  const rounded = Math.abs(value) < .5 * 10 ** -precision ? 0 : value;
-  return `${d3.format(`${metric.signed && rounded !== 0 ? '+' : ''},.${precision}f`)(rounded)}${metric.unit === '%' ? '' : ' '}${metric.unit}`;
-}
-
 const sphere = {type: 'Sphere'};
-const defs = layer.append('defs');
-defs.append('clipPath').attr('id', 'outlook-globe').append('path').datum(sphere).attr('d', geoPath);
-const haze = defs.append('linearGradient').attr('id', 'outlook-haze').attr('x2', 0).attr('y2', 1);
-haze.append('stop').attr('offset', '0%').attr('stop-color', '#5e5346').attr('stop-opacity', .67);
-haze.append('stop').attr('offset', '65%').attr('stop-color', '#867d6e').attr('stop-opacity', 0);
-const glow = defs.append('radialGradient').attr('id', 'outlook-sun').attr('cx', '.67').attr('cy', '.15').attr('r', '.44');
-glow.append('stop').attr('offset', '0%').attr('stop-color', '#f6da8e').attr('stop-opacity', .68);
-glow.append('stop').attr('offset', '100%').attr('stop-color', '#f6da8e').attr('stop-opacity', 0);
-layer.append('path').datum(sphere).attr('class', 'outlook-ocean').attr('d', geoPath);
-layer.append('g').selectAll('path').data(world.features).join('path').attr('class', 'outlook-land').attr('d', geoPath);
-const atmosphere = layer.append('g').attr('clip-path', 'url(#outlook-globe)').attr('aria-hidden', 'true');
-const mist = atmosphere.append('rect').attr('class', 'sky-effect').attr('width', 1200).attr('height', 580).attr('fill', 'url(#outlook-haze)');
-const sunlight = atmosphere.append('rect').attr('class', 'sky-effect').attr('width', 1200).attr('height', 580).attr('fill', 'url(#outlook-sun)');
+const projection = d3.geoNaturalEarth1();
+const geoPath = d3.geoPath(projection);
+const [data, world, index, catalog] = await Promise.all([
+  load('./regional-outlook.json'), load('./world.geojson'), load('./outlook-cells/index.json'), load('./cities.json'),
+]);
+const geography = new Map(data.geography.features.map(feature => [feature.id, feature.geometry]));
+geography.set('arctic', d3.geoCircle().center([0, 90]).radius(23.5)());
+geography.set('manila', index.manila);
+const cities = catalog.cities.map(city => ({...city, point: [city.lon, city.lat]}));
+const globalRuns = pathways.map(pathway => ({
+  ...pathway, points: data.years.map((year, i) => ({year, value: data.series.globalCO2[pathway.id][i]}))
+    .filter(point => point.year >= FIRST_YEAR),
+}));
+const gridCache = new Map();
+const makeScale = (key, [low, high]) => {
+  const metric = Object.values(metrics).find(item => item.range === key);
+  const middle = metric.zero ? 0 : (low + high) / 2;
+  return d3.scaleLinear([Math.min(low, middle), middle, Math.max(high, middle)], metric.colors)
+    .interpolate(d3.interpolateLab).clamp(true);
+};
+const scales = new Map(Object.entries(index.ranges).map(([key, domain]) => [key, makeScale(key, domain)]));
+const hazeScale = d3.scaleLinear([400, 1135], [.06, .22]).clamp(true);
+let year = readFutureYear(location.search);
+let current = pathways[0];
+let californiaMetric = 'californiaHeat';
+let pinned = null;
+let hovered = null;
+let focused = null;
+let cell = null;
+let hoveredCell = null;
+let zoomed = false;
+let frame = 0;
+let scrollIndex = -1;
+let cityPromise;
+let cityClimate;
 
-const marks = layer.append('g').attr('aria-label', 'Regional indicators').selectAll('g').data(regions, d => d.id).join('g')
-  .attr('class', 'outlook-mark').attr('data-place', d => d.id).attr('role', 'button').attr('tabindex', 0)
+function reading(value, metric) {
+  if (!Number.isFinite(value)) return '—';
+  const digits = metric.digits ?? 1;
+  const rounded = Math.abs(value) < .5 * 10 ** -digits ? 0 : value;
+  const sign = metric.signed && rounded !== 0 ? '+' : '';
+  return d3.format(`${sign},.${digits}f`)(rounded) + ' ' + metric.unit;
+}
+
+function coordinates([lon, lat]) {
+  const coord = (value, positive, negative) => `${Math.abs(value).toFixed(2)}°${value < 0 ? negative : positive}`;
+  return `${coord(lat, 'N', 'S')}, ${coord(lon, 'E', 'W')}`;
+}
+
+const selectedRegion = () => (pinned ? pinned.region : hovered ?? focused);
+const selectedCity = () => pinned?.city;
+const metricFor = region => region.id === 'california' ? californiaMetric : region.keys[0];
+const currentValue = run => run.points[year - FIRST_YEAR].value;
+
+function geometry([west, south, east, north]) {
+  return {type: 'Polygon', coordinates: [[[west, south], [west, north], [east, north], [east, south], [west, south]]]};
+}
+
+const defs = layer.append('defs');
+const globe = layer.append('path').datum(sphere).attr('class', 'outlook-ocean');
+const land = layer.append('g').selectAll('path').data(world.features).join('path').attr('class', 'outlook-land');
+const haze = layer.append('path').datum(sphere).attr('class', 'outlook-haze').attr('fill', '#777b80');
+const marks = layer.append('g').attr('aria-label', 'Regions').selectAll('g').data(regions).join('g')
+  .attr('class', 'outlook-mark').attr('data-place', region => region.id).attr('role', 'button').attr('tabindex', 0)
   .on('pointerenter', (event, region) => {
-    if (event.pointerType === 'touch') return;
+    if (pinned || event.pointerType === 'touch') return;
     hovered = region;
-    renderSelection();
+    hoveredCell = null;
+    render();
   })
   .on('pointerleave', (_, region) => {
     if (hovered !== region) return;
-    hovered = null;
-    renderSelection();
+    hovered = hoveredCell = null;
+    render();
   })
   .on('focus', (event, region) => {
-    if (!event.currentTarget.matches(':focus-visible')) return;
+    if (pinned || !event.currentTarget.matches(':focus-visible')) return;
     focused = region;
-    renderSelection();
+    render();
   })
-  .on('blur', () => { focused = null; renderSelection(); })
-  .on('click', (_, region) => pin(region))
-  .on('keydown', (event, region) => {
+  .on('blur', () => { focused = null; render(); });
+const nextClip = id => 'outlook-cell-clip-' + id;
+const clips = defs.selectAll('clipPath').data(regions).join('clipPath').attr('id', region => nextClip(region.id))
+  .append('path');
+marks.append('path').attr('class', 'outlook-shape');
+marks.append('g').attr('class', 'outlook-cells').attr('clip-path', region => `url(#${nextClip(region.id)})`);
+marks.append('path').attr('class', 'outlook-outline');
+marks.append('circle').attr('class', 'outlook-target').attr('r', 11);
+marks.append('text').attr('class', 'mark-name')
+  .attr('text-anchor', region => region.offset[0] < 0 ? 'end' : 'start').text(region => region.name);
+
+const cityMarks = layer.append('g').attr('aria-label', 'Cities').selectAll('g')
+  .data(cities.filter(city => mapCityIds.has(city.id))).join('g')
+  .attr('class', 'outlook-city').attr('data-city', city => city.id).attr('tabindex', 0)
+  .attr('role', 'button').attr('aria-label', city => city.name + ' city warming');
+cityMarks.append('circle').attr('class', 'outlook-target city-target').attr('r', 7.5);
+cityMarks.append('circle').attr('class', 'city-pin').attr('r', 4.5);
+cityMarks.append('text').attr('class', 'city-label')
+  .attr('x', city => city.id === 'seoul' ? -9 : 8)
+  .attr('y', -8).attr('text-anchor', city => city.id === 'seoul' ? 'end' : 'start')
+  .text(city => city.name);
+cityMarks.append('title').text(city => city.name);
+
+function clickable(selection, action) {
+  selection.on('click', (event, item) => {
+    event.stopPropagation();
+    action(item);
+  }).on('keydown', (event, item) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
-    pin(region);
+    action(item);
   });
-marks.append('title');
-marks.filter(d => geography.has(d.id)).append('path').attr('class', 'outlook-shape')
-  .attr('d', d => geoPath(geography.get(d.id)));
-marks.filter(d => !geography.has(d.id)).append('circle').attr('class', 'outlook-shape')
-  .attr('r', 5).attr('transform', d => `translate(${projection(d.point)})`);
-marks.append('circle').attr('class', 'outlook-target').attr('r', 12)
-  .attr('transform', d => `translate(${projection(d.point)})`);
-marks.append('text').attr('class', 'mark-name').attr('transform', ({point, offset}) => {
-  const [x, y] = projection(point);
-  return `translate(${x + offset[0]},${y + offset[1]})`;
-}).attr('text-anchor', d => d.offset[0] < 0 ? 'end' : 'start').text(d => d.name);
-
-get('#region-search').selectAll('option.place').data(regions).join('option').attr('class', 'place')
-  .attr('value', d => d.id).text(d => d.name);
-get('#region-search').on('change', event => {
-  hovered = focused = null;
-  pinned = regions.find(region => region.id === event.currentTarget.value) ?? null;
-  renderSelection();
-});
-get('#trend-reset').on('click', () => {
-  hovered = focused = pinned = null;
-  get('#region-search').node().focus({preventScroll: true});
-  renderSelection();
-});
-
-function pin(region) {
-  pinned = region === pinned ? null : region;
-  renderSelection();
 }
 
-function fillFor(key, value) {
-  if (!Number.isFinite(value)) return '#aab2a3';
-  const metric = metrics[key];
-  if (metric === carbon) {
-    if (value === 0) return '#aab2a3';
-    const target = value > 0 ? '#b82d39' : '#282421';
-    return d3.interpolateLab('#f4ead6', target)(.34 + .66 * Math.min(Math.abs(value) / carbonMax, 1));
+function pinRegion(region, index = null) {
+  if (pinned?.region !== region) zoomed = false;
+  pinned = {region};
+  hovered = focused = hoveredCell = null;
+  cell = index;
+  drawBase();
+  render();
+}
+
+function pinCity(city) {
+  pinned = {city};
+  hovered = focused = hoveredCell = cell = null;
+  zoomed = false;
+  drawBase();
+  render();
+}
+
+function clear() {
+  pinned = hovered = focused = hoveredCell = cell = null;
+  zoomed = false;
+  drawBase();
+  render();
+}
+
+clickable(marks, region => pinRegion(region, hoveredCell ?? (region === pinned?.region ? cell : null)));
+clickable(cityMarks, pinCity);
+layer.on('click', clear);
+get('#trend-reset').on('click', clear);
+get('#map-zoom').on('click', () => {
+  zoomed = !zoomed;
+  drawBase();
+  render();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && (pinned || hovered || focused)) clear();
+});
+
+const search = get('#region-search');
+search.append('optgroup').attr('label', 'Regions').selectAll('option').data(regions).join('option')
+  .attr('value', region => region.id).text(region => region.name);
+search.append('optgroup').attr('label', 'Map cities').selectAll('option')
+  .data(cities.filter(city => mapCityIds.has(city.id))).join('option')
+  .attr('value', city => 'city-' + city.id).text(city => city.name);
+search.on('change', event => {
+  const value = event.currentTarget.value;
+  if (!value) clear();
+  else if (value.startsWith('city-')) pinCity(cities.find(city => city.id === value.slice(5)));
+  else pinRegion(regions.find(region => region.id === value));
+});
+get('#california-metric').on('change', event => {
+  californiaMetric = event.currentTarget.value;
+  cell = null;
+  render();
+});
+get('#cell-select').on('change', event => pinRegion(pinned.region, Number(event.currentTarget.value)));
+
+function drawBase() {
+  const region = pinned?.region;
+  projection.fitExtent(zoomed ? [[55, 40], [945, 480]] : [[12, 6], [988, 512]],
+    zoomed ? geography.get(region.id) : sphere);
+  globe.attr('d', geoPath);
+  land.attr('d', geoPath);
+  haze.attr('d', geoPath);
+  clips.attr('d', item => geoPath(geography.get(item.id)));
+  marks.attr('display', item => zoomed && item !== region ? 'none' : null);
+  const regionPath = item => geoPath(geography.get(item.id));
+  marks.select('.outlook-shape').attr('d', regionPath);
+  marks.select('.outlook-outline').attr('d', regionPath);
+  marks.select('.outlook-target').attr('transform', item => `translate(${projection(item.point)})`)
+    .attr('display', zoomed ? 'none' : null);
+  marks.select('.mark-name').attr('transform', item => {
+    const [x, y] = projection(item.point);
+    return `translate(${x + item.offset[0]},${y + item.offset[1]})`;
+  }).attr('display', zoomed ? 'none' : null);
+  cityMarks.attr('display', zoomed ? 'none' : null).attr('transform', city => `translate(${projection(city.point)})`);
+}
+
+function requestGrid(key) {
+  const entry = {status: 'loading'};
+  gridCache.set(key, entry);
+  load(`./outlook-cells/${key}.json`).then(grid => {
+    Object.assign(entry, grid, {status: 'ready'});
+  }).catch(error => {
+    entry.status = 'error';
+    console.error('Could not load model cells:', key, error);
+  }).finally(() => {
+    const region = selectedRegion();
+    if (region && metricFor(region) === key) render();
+  });
+  return entry;
+}
+
+function drawCells(region, entry, cellIndex, metric) {
+  marks.select('.outlook-cells').each(function(item) {
+    const show = item === region && entry?.status === 'ready';
+    d3.select(this).selectAll('path').data(show ? entry.bounds : []).join('path')
+      .attr('class', 'outlook-cell').classed('is-current', (_, i) => cellIndex === i)
+      .attr('data-cell', (_, i) => i)
+      .attr('d', bounds => geoPath(geometry(bounds)))
+      .attr('fill', (_, i) => {
+        const value = entry.runs[current.id][i][year - FIRST_YEAR];
+        return Number.isFinite(value) ? scales.get(metric.range)(value) : '#d3d3cb';
+      })
+      .on('pointerenter', function(event) {
+        if (pinned || event.pointerType === 'touch') return;
+        const nextCell = Number(this.dataset.cell);
+        if (hoveredCell !== nextCell) {
+          hoveredCell = nextCell;
+          render();
+        }
+      })
+      .on('click', function(event) {
+        event.stopPropagation();
+        pinRegion(region, Number(this.dataset.cell));
+      });
+  });
+}
+
+function drawLegend(metric, city) {
+  const label = get('#map-key-label');
+  const ramp = get('.map-ramp');
+  const domain = metric?.range && scales.get(metric.range).domain();
+  if (city) {
+    ramp.property('hidden', true);
+    label.text('City dots · select to compare warming');
+  } else if (domain) {
+    ramp.property('hidden', false).style('background', `linear-gradient(to right, ${metric.colors.join(', ')})`);
+    const middle = metric.zero ? ' · 0 · ' : ' to ';
+    label.text(`≤ ${reading(domain[0], metric)}${middle}≥ ${reading(domain[2], metric)}`);
+  } else {
+    ramp.property('hidden', false).style('background', 'linear-gradient(to right, #f3f2ef, #c4c4c3)');
+    label.text('CO₂ concentration · lower to higher');
   }
-  const range = colorRanges.get(key);
-  const intensity = d3.scaleLinear(range, [.16, .95]).clamp(true)(value);
-  return d3.interpolateLab(metric.dry ?? '#f4ead6', metric.fill)(intensity);
-}
-
-function updateMap() {
-  const ppm = valueAt(activeRun('globalCO2'), year);
-  const hazeAmount = d3.scaleLinear([400, 1135], [.12, .78]).clamp(true)(ppm);
-  mist.style('opacity', hazeAmount);
-  sunlight.style('opacity', (1 - hazeAmount) * .78);
-  get('#global-co2').text(`Global CO₂ · ${number(ppm, metrics.globalCO2)}`);
-  marks.each(function(region) {
-    const key = metricFor(region);
-    const metric = metrics[key];
-    const value = valueAt(activeRun(key), year);
-    const reading = number(value, metric);
-    const label = `${region.name} · ${metric.title} · ${reading}`;
-    const group = d3.select(this);
-    group.attr('aria-label', label).attr('data-metric', key);
-    group.select('title').text(label);
-    group.select('.outlook-shape').attr('fill', fillFor(key, value));
-  });
 }
 
 function drawChart(metric, runs) {
-  const width = Math.max(320, Math.round(chart.node().clientWidth));
-  const height = Math.max(112, Math.round(chart.node().clientHeight));
-  const left = width < 460 ? 47 : 57;
-  const right = width - 15;
-  const top = 12;
-  const bottom = height - 24;
-  const active = runs.find(run => run.id === current.id);
-  const values = runs.flatMap(run => run.points.map(d => d.value)).filter(Number.isFinite);
-  const min = d3.min(values);
-  const max = d3.max(values);
-  const padding = Math.max((max - min) * .06, .01);
-  const domain = metric === carbon ? [Math.min(0, min - padding), Math.max(0, max + padding)] :
-    [min - padding, max + padding];
-  const y = d3.scaleLinear(domain, [bottom, top]).nice(4);
+  const width = Math.max(220, Math.round(chart.node().clientWidth));
+  const height = Math.max(160, Math.round(chart.node().clientHeight));
+  const left = 51, right = width - 14, top = 15, bottom = height - 29;
+  const values = runs.flatMap(run => run.points.map(point => point.value)).filter(Number.isFinite);
+  const [min, max] = values.length ? d3.extent(values) : [0, 1];
+  const padding = Math.max((max - min) * .09, .01);
+  const y = d3.scaleLinear([metric.zero ? Math.min(0, min - padding) : min - padding,
+    metric.zero ? Math.max(0, max + padding) : max + padding], [bottom, top]).nice(5);
   const x = d3.scaleLinear([FIRST_YEAR, LAST_YEAR], [left, right]);
   chart.attr('viewBox', `0 0 ${width} ${height}`)
     .attr('aria-label', `${metric.title} over time, highlighting ${current.code}`);
   chart.selectAll('*').remove();
   chart.append('g').attr('class', 'axis trend-grid').attr('transform', `translate(${left},0)`)
-    .call(d3.axisLeft(y).ticks(4).tickSize(left - right).tickFormat(d3.format('~g')));
+    .call(d3.axisLeft(y).ticks(5).tickSize(left - right).tickFormat(d3.format('~g')));
   chart.append('g').attr('class', 'axis').attr('transform', `translate(0,${bottom})`)
-    .call(d3.axisBottom(x).tickValues(width < 460 ? [FIRST_YEAR, 2040, 2060, 2080, LAST_YEAR] :
-      [FIRST_YEAR, ...d3.range(2040, LAST_YEAR + 1, 10)])
-      .tickFormat(d3.format('d')).tickSizeOuter(0));
-  if (metric === carbon) {
+    .call(d3.axisBottom(x).tickValues(width < 400 ? [FIRST_YEAR, 2050, 2075, LAST_YEAR] :
+      [FIRST_YEAR, 2040, 2060, 2080, LAST_YEAR]).tickFormat(d3.format('d')).tickSizeOuter(0));
+  if (metric.zero) {
     chart.append('line').attr('class', 'trend-zero').attr('x1', left).attr('x2', right).attr('y1', y(0)).attr('y2', y(0));
   }
   chart.append('line').attr('class', 'impact-guide-line').attr('x1', x(year)).attr('x2', x(year)).attr('y1', top).attr('y2', bottom);
-  const line = d3.line().defined(d => Number.isFinite(d.value)).x(d => x(d.year)).y(d => y(d.value));
+  const line = d3.line().defined(point => Number.isFinite(point.value)).x(point => x(point.year)).y(point => y(point.value));
+  const active = runs.find(run => run.id === current.id);
   chart.selectAll('.pathway-line').data([...runs.filter(run => run !== active), active]).join('path')
-    .attr('class', 'pathway-line').attr('data-pathway', d => d.id).classed('active', d => d === active)
-    .attr('d', d => line(d.points)).attr('fill', 'none').attr('stroke', d => d.color)
-    .attr('stroke-dasharray', d => d === active ? null : d.dash)
-    .attr('stroke-width', d => d === active ? 3 : 1.6).attr('opacity', d => d === active ? 1 : .6);
-  const value = valueAt(active, year);
-  if (Number.isFinite(value)) chart.append('circle').attr('cx', x(year)).attr('cy', y(value)).attr('r', 4).attr('fill', active.color);
-}
+    .attr('class', 'pathway-line').attr('data-pathway', run => run.id)
+    .attr('d', run => line(run.points)).attr('fill', 'none').attr('stroke', run => run.color)
+    .attr('stroke-dasharray', run => run === active ? null : run.dash)
+    .attr('stroke-width', run => run === active ? 2.8 : 1.6).attr('opacity', run => run === active ? 1 : .66);
+  if (Number.isFinite(currentValue(active))) {
+    chart.append('circle').attr('cx', x(year)).attr('cy', y(currentValue(active))).attr('r', 4).attr('fill', active.color);
+  }
 
-function renderSelection() {
-  const region = activeRegion();
-  const key = metricFor(region);
-  const metric = metrics[key];
-  marks.classed('is-active', d => d === region).attr('aria-pressed', d => d === pinned);
-  get('#region-search').property('value', pinned?.id ?? '');
-  get('#trend-reset').property('hidden', !pinned);
-  get('#trend-title').text(metric === carbon ? `${region.name} · net carbon exchange` : metric.title);
-  get('#trend-description').text(`${metric.unit} · ${metric.description}`);
-  const runs = chartData[key];
-  const labels = get('#regional-values').selectAll('li').data(runs, d => d.id)
-    .join(enter => {
-      const li = enter.append('li');
-      li.append('span').attr('class', 'trend-swatch');
-      li.append('span').attr('class', 'trend-code');
-      li.append('strong');
-      return li;
-    })
-    .style('--scenario', d => d.color).classed('active', d => d.id === current.id)
-    .attr('aria-current', d => d.id === current.id ? 'true' : null);
-  labels.select('.trend-code').text(d => d.code);
-  labels.select('strong').text(d => number(valueAt(d, year), metric));
+  const labels = get('#regional-values').selectAll('li').data(runs, run => run.id).join(enter => {
+    const item = enter.append('li');
+    item.append('span').attr('class', 'trend-swatch');
+    item.append('span').attr('class', 'trend-code');
+    item.append('strong');
+    return item;
+  }).style('--scenario', run => run.color).classed('active', run => run === active)
+    .attr('aria-current', run => run === active ? 'true' : null);
+  labels.select('.trend-code').text(run => run.code);
+  labels.select('strong').text(run => reading(currentValue(run), metric));
   get('#regional-values').attr('aria-label', `All four pathways in ${year}`);
-  drawChart(metric, runs);
 }
 
-function setYear(value) {
-  year = value;
-  get('#year').text(year);
-  get('#projection-year').attr('aria-valuetext', String(year));
-  updateMap();
-  renderSelection();
+function displayCity(city) {
+  get('#trend-title').text(`${city.name} · air temperature change`);
+  if (!cityPromise) {
+    cityPromise = load('./outlook-cells/cities.json').then(series => {
+      cityClimate = setupCityClimate(d3, root, null, catalog, pathways, {
+        series,
+        onCityChange(id) {
+          const next = cities.find(item => item.id === id);
+          if (selectedCity() && selectedCity() !== next) pinCity(next);
+        },
+      });
+      if (selectedCity()) render();
+    }).catch(error => {
+      cityPromise = null;
+      get('#trend-description').text('Could not load city projections. Select a city to try again.');
+      console.error(error);
+    });
+  }
+  const description = 'Change from the 2015–2034 grid-cell average. Dot area shows estimated metro population.';
+  get('#trend-description').text(cityClimate ? description : 'Loading city projections…');
+  if (cityClimate) {
+    cityClimate.pickCity(city.id);
+    cityClimate.update(current, year);
+  }
+}
+
+function render() {
+  const region = selectedRegion();
+  const city = selectedCity();
+  const key = region ? metricFor(region) : 'globalCO2';
+  const metric = metrics[key];
+  const entry = region ? gridCache.get(key) ?? requestGrid(key) : null;
+  const ready = entry?.status === 'ready';
+  const cellIndex = ready ? (pinned ? cell : hoveredCell) ??
+    d3.leastIndex(entry.centers, center => d3.geoDistance(region.point, center)) : null;
+  const ppm = currentValue(globalRuns.find(run => run.id === current.id));
+  haze.style('opacity', region ? 0 : hazeScale(ppm));
+
+  marks.classed('is-active', item => item === region).attr('aria-label', item => item.name)
+    .attr('aria-pressed', item => item === pinned?.region);
+  marks.select('.outlook-outline').attr('visibility', item => item === region ? null : 'hidden');
+  cityMarks.classed('is-active', item => item === city).attr('aria-pressed', item => item === city);
+  drawCells(region, entry, cellIndex, metric);
+  get('#map-mode').text(region ? region.name + ' · ' + metric.title : 'Global CO₂ · ' + reading(ppm, metrics.globalCO2));
+  get('#map-zoom').property('hidden', !pinned?.region || !ready || region?.id === 'arctic')
+    .text(zoomed ? 'Show world map' : 'Zoom to cells');
+  drawLegend(metric, city);
+  const selectedOption = city ? 'city-' + city.id : pinned?.region?.id ?? '';
+  search.property('value', city && !mapCityIds.has(city.id) ? '' : selectedOption);
+  get('#trend-reset').property('hidden', !pinned);
+  get('#trend-context').text(`${current.code} · ${year}${region && pinned ? ' · Pinned' : ''}`);
+  get('#outlook-lines').property('hidden', Boolean(city || region && !ready));
+  get('#city-charts').property('hidden', !city);
+  get('#cell-controls').property('hidden', !pinned?.region || !ready);
+  get('#california-control').property('hidden', region?.id !== 'california');
+  get('#california-metric').property('value', californiaMetric);
+  if (ready && pinned?.region) {
+    get('#cell-select').selectAll('option').data(entry.centers).join('option')
+      .attr('value', (_, i) => i).text(coordinates);
+    get('#cell-select').property('value', cellIndex);
+  }
+
+  const storyTitle = region?.name ?? (city ? 'Compare cities on the same temperature scale' : 'One atmosphere, different local outcomes');
+  get('#story-title').text(storyTitle);
+  get('#story-text').text(region?.story ?? (city ?
+    'Dots farther right represent more warming in the selected year and pathway. The selected city’s lines below the dots show how its temperature change evolves under all four pathways.' :
+    overviewStory));
+  get('#story-link').property('hidden', !region?.link).attr('href', region?.link?.[1] ?? null).text(region?.link?.[0] ?? '');
+
+  if (city) {
+    displayCity(city);
+  } else {
+    get('#trend-title').text(metric.title);
+    const status = entry?.status === 'error' ? 'Grid data could not load.' : 'Loading grid cells…';
+    get('#trend-description').text(region ? (ready ? `${coordinates(entry.centers[cellIndex])} · ${metric.description}` : status)
+      : metric.description);
+    if (!region || ready) {
+      const runs = region ? pathways.map(pathway => ({...pathway,
+        points: index.years.map((year, i) => ({year, value: entry.runs[pathway.id][cellIndex][i]})),
+      })) : globalRuns;
+      drawChart(metric, runs);
+    }
+  }
+}
+
+function setPathway(next) {
+  current = next;
+  get('.pathway-layout').style('--active-pathway', current.color);
+  get('.pathway-options').selectAll('button').attr('aria-pressed', function() {
+    return this.dataset.scenario === current.id;
+  });
+  render();
 }
 
 const rail = get('.pathway-rail').selectAll('[data-scenario]').nodes();
 function syncPathway() {
   frame = 0;
-  let index = 0;
+  if (!rail[0].offsetHeight) return;
+  let next = 0;
   for (let i = 1; i < rail.length; i++) {
     if (rail[i].getBoundingClientRect().top > innerHeight * .32) break;
-    index = i;
+    next = i;
   }
-  const next = pathways[index];
-  if (next === current && get('#scenario-title').text()) return;
-  current = next;
-  get('.pathway-layout').style('--active-pathway', current.color);
-  get('#scenario-title').text(current.label);
-  get('#scenario-note').text(current.note);
-  get('.pathway-progress').selectAll('li').attr('aria-current', function() {
-    return this.dataset.scenario === current.id ? 'step' : null;
-  });
-  updateMap();
-  renderSelection();
+  if (next !== scrollIndex) {
+    scrollIndex = next;
+    setPathway(pathways[next]);
+  }
 }
 
-get('#projection-year').attr('min', FIRST_YEAR).attr('max', LAST_YEAR)
-  .property('value', year).on('input', event => setYear(Number(event.currentTarget.value)));
-get('#california-metric').on('change', event => {
-  californiaMetric = event.currentTarget.value;
-  hovered = focused = null;
-  pinned = regions[0];
-  updateMap();
-  renderSelection();
+get('.pathway-options').selectAll('button').on('click', function() {
+  setPathway(pathways.find(pathway => pathway.id === this.dataset.scenario));
 });
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || !activeRegion()) return;
-  hovered = focused = pinned = null;
-  renderSelection();
-});
+get('#projection-year').attr('min', FIRST_YEAR).attr('max', LAST_YEAR).property('value', year)
+  .on('input', event => {
+    year = Number(event.currentTarget.value);
+    get('#year').text(year);
+    render();
+  });
+get('#year').text(year);
 get('#projection-status').text('');
-window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(syncPathway); }, {passive: true});
-new ResizeObserver(renderSelection).observe(chart.node());
-setYear(year);
+drawBase();
+setPathway(current);
 syncPathway();
+window.addEventListener('scroll', () => {
+  if (!frame) frame = requestAnimationFrame(syncPathway);
+}, {passive: true});
+let chartWidth = 0;
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width && width !== chartWidth) {
+    chartWidth = width;
+    render();
+  }
+}).observe(chart.node());

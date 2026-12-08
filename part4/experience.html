@@ -11,47 +11,69 @@
         <label for="projection-year" class="future-year">Year <output id="year" for="projection-year"></output>
           <input type="range" id="projection-year" min="2026" max="2100" step="1" value="2050">
         </label>
-        <label class="california-control" for="california-metric">California
-          <select id="california-metric"><option value="californiaHeat">Heat</option><option value="californiaSoil">Dry soil</option></select>
-        </label>
-      </div>
-      <header class="pathway-progress">
-        <div class="pathway-heading">
-          <h3 id="scenario-title" aria-live="polite"></h3>
-          <p id="scenario-note"></p>
-        </div>
-        <div class="pathway-sequence">
-          <p>Scroll to compare pathways</p>
-          <ol aria-label="Emissions pathway progress">
-            <li data-scenario="ssp585" aria-current="step">SSP5-8.5</li>
-            <li data-scenario="ssp370">SSP3-7.0</li>
-            <li data-scenario="ssp245">SSP2-4.5</li>
-            <li data-scenario="ssp126">SSP1-2.6</li>
-          </ol>
-        </div>
-      </header>
-      <section class="outlook-trend" aria-labelledby="trend-title">
-        <div class="trend-header">
-          <div class="trend-title">
-            <h3 id="trend-title">Global atmospheric CO₂</h3>
-            <p id="trend-description" class="caption"></p>
+        <div class="pathway-sequence" aria-label="Emissions pathways">
+          <p>Emissions pathway</p>
+          <div class="pathway-options">
+            <button type="button" data-scenario="ssp126">SSP1-2.6</button>
+            <button type="button" data-scenario="ssp245">SSP2-4.5</button>
+            <button type="button" data-scenario="ssp370">SSP3-7.0</button>
+            <button type="button" data-scenario="ssp585">SSP5-8.5</button>
           </div>
-          <p id="global-co2" aria-label="Global CO₂ in the selected pathway and year"></p>
-          <button type="button" id="trend-reset" hidden>Back to CO₂</button>
         </div>
-        <svg id="regional-chart" role="img" aria-label="Four emissions pathways over time"></svg>
-        <ul class="trend-key" id="regional-values" aria-label="Values for the selected year"></ul>
+      </div>
+      <section class="world-card" aria-label="World map">
+        <div class="map-header">
+          <p id="map-mode">Global atmospheric CO₂</p>
+          <label for="region-search">Find a place</label>
+          <select id="region-search"><option value="">World overview</option></select>
+        </div>
+        <p id="projection-status" class="caption" role="status">Loading projections…</p>
+        <svg id="projection-map" viewBox="0 0 1000 520" role="group" aria-label="Choose a region, grid cell, or city on the world map"></svg>
+        <div class="map-footer">
+          <div id="map-key" class="map-key">
+            <span class="map-ramp" aria-hidden="true"></span>
+            <span id="map-key-label"></span>
+          </div>
+          <button type="button" id="map-zoom" hidden>Zoom to cells</button>
+        </div>
+        <p class="caption map-hint">Hover a region to preview a cell. Click to pin it, or click a city dot to compare warming. Click blank map space to reset.</p>
       </section>
-      <section class="world-card" aria-label="Regional climate indicators">
-        <p id="projection-status" class="caption" role="status">Loading regional projections…</p>
-        <svg id="projection-map" viewBox="0 0 1200 580" role="group" aria-label="Choose a region on the world map"></svg>
-        <div class="map-guide">
-          <p>Hover or focus to preview. Click or tap to keep a region in the chart.</p>
-          <label>Region
-            <select id="region-search"><option value="">Global CO₂</option></select>
+      <section class="outlook-trend" aria-labelledby="trend-title">
+        <header class="trend-header">
+          <p id="trend-context" class="trend-context"></p>
+          <h3 id="trend-title">Global atmospheric CO₂</h3>
+          <p id="trend-description" class="caption"></p>
+          <button type="button" id="trend-reset" hidden>Back to world</button>
+        </header>
+        <div id="cell-controls" hidden>
+          <label id="california-control" hidden>Indicator
+            <select id="california-metric"><option value="californiaHeat">Air temperature</option><option value="californiaSoil">Surface soil moisture</option></select>
           </label>
+          <label>Grid cell <select id="cell-select"></select></label>
         </div>
-        <p class="caption" id="forest-key">Forest areas <span class="uptake">red · net uptake</span> <span class="release">black · net release</span></p>
+        <div id="outlook-lines">
+          <svg id="regional-chart" role="img" aria-label="Four emissions pathways over time"></svg>
+          <ul class="trend-key" id="regional-values" aria-label="Values for the selected year"></ul>
+        </div>
+        <div id="city-charts" hidden>
+          <div class="city-overview">
+            <h4 id="city-context"></h4>
+            <svg id="city-dots" role="group" aria-label="City warming comparison"></svg>
+            <p class="city-tooltip" id="city-tooltip" hidden></p>
+          </div>
+          <div class="city-detail">
+            <div class="city-detail-heading"><label for="city-select">City</label><select id="city-select"></select></div>
+            <p class="caption" id="city-population"></p>
+            <p id="city-warming"></p>
+            <svg id="city-lines" viewBox="0 0 340 177" role="img"></svg>
+            <ul id="city-key" aria-label="City warming under all four pathways"></ul>
+          </div>
+        </div>
+      </section>
+      <section class="outlook-copy" aria-labelledby="story-title">
+        <h4 id="story-title"></h4>
+        <p id="story-text"></p>
+        <a id="story-link" hidden></a>
       </section>
     </div>
   </div>

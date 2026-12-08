@@ -1,109 +1,103 @@
 [data-outlook] {
-  --map-paper: #f8f4e9;
-  --map-line: #c1b8a5;
+  --map-paper: #fdfcf8;
+  --map-line: #cecbc1;
 }
 
-[data-outlook] .future-body { max-width: 1920px; padding-inline: clamp(9px, 1.3vw, 25px); }
-[data-outlook] .future-intro { width: min(100%, 1920px); padding: .65rem clamp(9px, 1.3vw, 25px); }
-[data-outlook] .future-intro h2 { font-size: clamp(1.65rem, 3vw, 3rem); }
-[data-outlook] .future-intro > p:not(.edition-label) { max-width: 90ch; }
+[data-outlook] .future-body { max-width: 1760px; }
 [data-outlook] .pathway-layout {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'controls' 'progress' 'trend' 'world';
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+  grid-template-areas: 'controls controls' 'world trend' 'copy copy';
+  align-items: start;
   top: 3px;
-  row-gap: .25rem;
+  gap: .55rem clamp(.75rem, 2vw, 1.7rem);
 }
-[data-outlook] .pathway-rail > div { height: clamp(390px, 76svh, 770px); }
-[data-outlook] .pathway-rail > div:last-child { height: max(104svh, 560px); }
 
-[data-outlook] .controls { padding: .23rem 0 .3rem; gap: .25rem .65rem; }
-[data-outlook] .california-control { margin-left: auto; }
-[data-outlook] .pathway-progress {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 26%);
-  align-items: center;
-  gap: .15rem 1rem;
+[data-outlook] .pathway-rail > div { height: clamp(415px, 82svh, 780px); }
+[data-outlook] .pathway-rail > div:last-child { height: max(100svh, 545px); }
+[data-outlook] .controls { padding: .35rem 0; justify-content: space-between; }
+.pathway-sequence, .pathway-options { display: flex; flex-wrap: wrap; align-items: center; gap: .22rem .42rem; }
+.pathway-sequence > p { color: var(--future-muted); font-size: .76rem; }
+.pathway-options button { border-color: #d7d5cf; min-height: 26px; white-space: nowrap; }
+.pathway-options button[aria-pressed=true] {
+  border-color: var(--active-pathway); color: var(--active-pathway); font-weight: 750;
+  background: color-mix(in srgb, var(--active-pathway) 7%, #fff);
 }
-[data-outlook] .pathway-heading h3 { font-size: clamp(1.08rem, 1.5vw, 1.55rem); }
-[data-outlook] .pathway-heading p { font-size: .78rem; line-height: 1.2; }
-[data-outlook] .pathway-progress li[aria-current] { border-color: var(--active-pathway); color: var(--active-pathway); }
 
-.outlook-trend {
-  grid-area: trend;
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(155px, .3fr) minmax(0, 1fr);
-  align-items: center;
-  column-gap: .7rem;
-  padding: .35rem .6rem .16rem;
-  border-block: 1px solid #e0d9cb;
+[data-outlook] .world-card { position: relative; background: var(--map-paper); border: 1px solid #e7e5dd; }
+.map-header, .map-footer { display: flex; gap: .35rem .55rem; flex-wrap: wrap; align-items: center; padding: .36rem .6rem; }
+.map-header { border-bottom: 1px solid #eae8e0; }
+.map-header p { margin-right: auto; font-size: .83rem; font-weight: 700; }
+[data-outlook] #projection-status { position: absolute; top: 2.8rem; left: .6rem; }
+[data-outlook] #projection-map { max-height: none; overflow: hidden; }
+.outlook-ocean { fill: var(--map-paper); }
+.outlook-land { fill: #efede6; stroke: var(--map-line); stroke-width: .65; stroke-linejoin: round; }
+.outlook-haze { pointer-events: none; transition: opacity 200ms ease; }
+.outlook-mark, .outlook-city, .outlook-cell { cursor: pointer; outline: none; }
+.outlook-shape {
+  fill: #dedbd1; fill-opacity: .35; stroke: #888981; stroke-width: .65;
+  vector-effect: non-scaling-stroke;
 }
-.trend-header { display: grid; align-content: center; gap: .28rem; min-width: 0; }
-[data-outlook] #trend-title { font-size: clamp(1.08rem, 1.55vw, 1.55rem); }
-#trend-description { line-height: 1.22; }
-#global-co2 { font-size: .78rem; font-weight: 700; color: var(--active-pathway, #7d322a); }
-[data-outlook] #trend-reset { justify-self: start; min-height: 25px; }
-[data-outlook] #regional-chart { min-width: 0; height: clamp(113px, 15svh, 155px); }
+.outlook-mark.is-active .outlook-shape { fill: transparent; }
+.outlook-outline { fill: none; pointer-events: none; stroke: #373c35; stroke-width: .9; vector-effect: non-scaling-stroke; }
+.outlook-target { fill: transparent; }
+.outlook-cell { stroke: #fffdf4; stroke-width: .45; vector-effect: non-scaling-stroke; }
+.outlook-cell:hover, .outlook-cell.is-current { stroke: #252b28; stroke-width: 1.2; }
+.outlook-cell.is-current { stroke-width: 1.75; }
+.outlook-mark:focus-visible .mark-name, .outlook-city:focus-visible .city-label { text-decoration: underline; }
+.outlook-mark .mark-name, .outlook-city .city-label {
+  fill: #34382f; font-size: 15px; font-weight: 700; pointer-events: none;
+  paint-order: stroke; stroke: var(--map-paper); stroke-width: 4px; stroke-linejoin: round;
+}
+.outlook-mark .mark-name { pointer-events: auto; }
+.outlook-mark.is-active .mark-name { font-weight: 800; }
+.outlook-city .city-pin { fill: #434a47; stroke: var(--map-paper); stroke-width: 1.4; pointer-events: none; }
+.outlook-city:is(:hover,:focus-visible,.is-active) .city-pin { fill: #9b342c; r: 5.7px; }
+.outlook-city .city-label { display: none; }
+.outlook-city:is(:hover,:focus-visible,.is-active) .city-label { display: initial; }
+.map-footer { border-top: 1px solid #eae8e0; justify-content: space-between; }
+.map-key { display: flex; flex-wrap: wrap; align-items: center; gap: .28rem .48rem; font-size: .74rem; color: #444944; }
+.map-ramp { display: block; width: 92px; height: 8px; box-shadow: inset 0 0 0 1px #0002; }
+[data-outlook] .map-hint { margin: 0; padding: 0 .6rem .4rem; }
+.outlook-trend { grid-area: trend; min-width: 0; padding: .05rem 0 .3rem; }
+.trend-header { display: grid; gap: .23rem; margin-bottom: .35rem; }
+[data-outlook] #trend-title { font-size: clamp(1.28rem, 2vw, 1.95rem); }
+.trend-context { font-size: .73rem; font-weight: 750; color: var(--active-pathway, #674740); }
+[data-outlook] #trend-reset { justify-self: start; min-height: 25px; margin-block: .1rem; }
+#cell-controls { display: flex; gap: .35rem .65rem; flex-wrap: wrap; margin-block: .35rem; }
+#cell-controls label { display: flex; gap: .35rem; align-items: center; }
+#cell-select { max-width: min(100%, 220px); }
+[data-outlook] #regional-chart { min-width: 0; height: clamp(184px, 28svh, 255px); }
 #regional-chart .trend-grid .domain { display: none; }
 #regional-chart .trend-zero { stroke: #666a62; stroke-width: .9; }
 .trend-key {
-  grid-column: 2;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 0; margin: -.1rem 0 .15rem 3.55rem;
-  list-style: none;
-  gap: .2rem .55rem;
-  font-size: .71rem;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: .2rem 0; padding: 0; list-style: none; gap: .25rem .55rem; font-size: .73rem;
 }
-.trend-key li { display: flex; align-items: center; gap: .22rem; line-height: 1.25; flex-wrap: wrap; }
+.trend-key li { display: flex; align-items: center; gap: .26rem; line-height: 1.26; flex-wrap: wrap; }
 .trend-key .trend-swatch { width: .7rem; height: 2px; background: var(--scenario); }
 .trend-key .active { color: var(--scenario); font-weight: 750; }
 .trend-key li strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-outlook] #city-dots { height: clamp(107px, 17svh, 156px); }
+[data-outlook] #city-lines { height: clamp(110px, 19svh, 160px); }
+#city-context { font-size: .79rem; }
+.outlook-copy { grid-area: copy; border-top: 1px solid #dfded5; padding: .5rem 0 .3rem; }
+.outlook-copy p { max-width: 96ch; color: #444944; font-size: .86rem; margin-top: .15rem; }
+.outlook-copy a { font-size: .79rem; display: inline-block; margin-top: .18rem; }
+[data-outlook] [hidden] { display: none !important; }
 
-[data-outlook] .world-card { position: relative; background: var(--map-paper); }
-[data-outlook] #projection-map { max-height: none; height: clamp(315px, calc(100svh - 291px), 845px); overflow: hidden; }
-#projection-status { position: absolute; padding: .4rem; }
-.outlook-ocean { fill: #f6f0e1; }
-.outlook-land { fill: #e9e0cc; stroke: var(--map-line); stroke-width: .55; stroke-linejoin: round; }
-.sky-effect { transition: opacity 420ms ease; pointer-events: none; }
-.outlook-mark { cursor: pointer; outline: none; }
-.outlook-target { fill: transparent; }
-.outlook-shape { fill-opacity: .7; stroke: #5d5148; stroke-opacity: .72; stroke-width: .65; vector-effect: non-scaling-stroke; }
-.outlook-mark:is(:focus-visible, :hover, .is-active) .outlook-shape {
-  fill-opacity: .96; stroke: #242820; stroke-opacity: 1; stroke-width: 1.45;
+@media (max-width: 900px), (max-height: 610px) {
+  [data-outlook] .pathway-rail { display: none; }
+  [data-outlook] .pathway-layout { position: static; }
 }
-.outlook-mark[data-place=manila] .outlook-shape { stroke: #422763; stroke-width: 1.4; }
-.outlook-mark .mark-name {
-  fill: #24251e; font-size: 15px; font-weight: 750;
-  paint-order: stroke; stroke: var(--map-paper); stroke-width: 4px; stroke-linejoin: round;
-}
-[data-outlook] .map-guide {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: .15rem .6rem; padding: .25rem .55rem; border-top: 1px solid #ded5c3; font-size: .78rem;
-}
-#forest-key { display: flex; flex-wrap: wrap; gap: .3rem .9rem; padding: 0 .55rem .35rem; }
-#forest-key .uptake { color: #9f2631; }
-#forest-key .release { color: #261f1d; }
-
-@media (max-width: 670px) {
-  [data-outlook] .pathway-progress { grid-template-columns: 1fr; gap: .22rem; }
-  [data-outlook] .pathway-sequence { display: flex; align-items: center; gap: .55rem; }
-  .outlook-trend { grid-template-columns: minmax(0, 1fr); padding-inline: .2rem; }
-  .trend-header { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
-  #trend-description { font-size: .68rem; }
-  #global-co2 { font-size: .67rem; white-space: nowrap; }
-  [data-outlook] #trend-reset { grid-column: 2; }
-  .trend-key { grid-column: 1; margin-left: .25rem; gap: .2rem; }
-  .trend-key li { font-size: .64rem; }
-  [data-outlook] #projection-map { height: auto; min-height: 170px; }
-  .outlook-mark .mark-name { font-size: 23px; stroke-width: 4.7px; }
-  .outlook-target { r: 21px; }
-}
-@media (max-width: 460px) {
-  .outlook-mark .mark-name { font-size: 20px; }
-  [data-outlook] .pathway-rail > div { height: max(62svh, 310px); }
-  [data-outlook] .pathway-rail > div:last-child { height: max(82svh, 420px); }
+@media (max-width: 780px) {
+  [data-outlook] .pathway-layout {
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: 'controls' 'world' 'trend' 'copy';
+  }
+  [data-outlook] .outlook-trend { margin-top: .4rem; }
+  [data-outlook] #regional-chart { height: 200px; }
+  .outlook-mark .mark-name, .outlook-city .city-label { font-size: 18px; }
+  .outlook-city .city-target { r: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sky-effect { transition: none; }
+  .outlook-haze { transition: none; }
 }

@@ -1,14 +1,22 @@
-export function setupCityClimate(d3, root, dataset, catalog, scenarios) {
-  const grid = dataset.grids?.atmosphere ?? dataset;
-  const closestLongitude = lon => d3.leastIndex(grid.lon, value => Math.abs(((value - lon + 540) % 360) - 180));
-  const cities = catalog.cities.map(city => {
-    const row = d3.leastIndex(grid.lat, value => Math.abs(value - city.lat));
-    const index = row * grid.lon.length + closestLongitude(city.lon);
+export function setupCityClimate(d3, root, dataset, catalog, scenarios, options = {}) {
+  const grid = dataset?.grids?.atmosphere ?? dataset;
+  const cities = catalog.cities.map((city, cityIndex) => {
+    let gridIndex;
+    if (grid) {
+      const row = d3.leastIndex(grid.lat, value => Math.abs(value - city.lat));
+      const column = d3.leastIndex(grid.lon, value => Math.abs(((value - city.lon + 540) % 360) - 180));
+      gridIndex = row * grid.lon.length + column;
+    }
     const series = scenarios.map(scenario => {
+      if (options.series) {
+        const values = options.series.runs[scenario.id][cityIndex];
+        const points = options.series.years.map((year, i) => ({year, value: values[i]}));
+        return {...scenario, points};
+      }
       const run = dataset.scenarios[scenario.id];
-      return { ...scenario, points: run.years.map((year, i) => ({ year, value: run.frames[i].grid[index] })) };
+      return {...scenario, points: run.years.map((year, i) => ({year, value: run.frames[i].grid[gridIndex]}))};
     });
-    return { ...city, series };
+    return {...city, series};
   });
   const values = cities.flatMap(city => city.series.flatMap(run => run.points.map(point => point.value))).filter(Number.isFinite);
   const limits = d3.scaleLinear().domain([Math.min(0, d3.min(values)), Math.max(1, d3.max(values))]).nice(6).domain();
@@ -48,16 +56,18 @@ export function setupCityClimate(d3, root, dataset, catalog, scenarios) {
       .property('hidden', false);
   }
 
-  function pickCity(id) {
-    selected = cities.find(city => city.id === id) || selected;
+  function pickCity(id, notify = false) {
+    const previous = selected;
+    selected = cities.find(city => city.id === id) ?? previous;
     select.property('value', selected.id);
     bubbles.selectAll('.city-bubble').attr('aria-pressed', point => point.city.id === selected.id);
     if (activeRun) drawLines();
+    if (notify && selected !== previous) options.onCityChange?.(selected.id);
   }
 
   select.selectAll('option').data(d3.sort(cities, city => city.name)).join('option')
     .attr('value', city => city.id).text(city => city.name + ', ' + city.country);
-  select.on('change', event => pickCity(event.target.value));
+  select.on('change', event => pickCity(event.target.value, true));
   pickCity(selected.id);
 
   const chartLine = d3.line().defined(p => Number.isFinite(p.value)).x(p => xLine(p.year)).y(p => yLine(p.value));
@@ -145,11 +155,11 @@ export function setupCityClimate(d3, root, dataset, catalog, scenarios) {
       .attr('aria-label', point => point.city.name + ', ' + formatTemp(point.value) + ', metro population ' + formatPopulation(point.city.population))
       .on('pointerenter focus', (_, point) => showTooltip(point))
       .on('pointerleave blur', hideTooltip)
-      .on('click', (_, point) => pickCity(point.city.id))
+      .on('click', (_, point) => pickCity(point.city.id, true))
       .on('keydown', (event, point) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          pickCity(point.city.id);
+          pickCity(point.city.id, true);
         }
       });
     group.select('circle').attr('r', point => point.radius)
