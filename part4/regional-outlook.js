@@ -16,7 +16,8 @@ const heat = {title: 'Air temperature', unit: '°C', range: 'tas', colors: ['#ff
 const soil = {title: 'Surface soil moisture', unit: 'kg/m²', range: 'mrsos', colors: ['#ad713e', '#efe6cb', '#24786d'],
   description: 'Projected water in the top 10 cm of soil.'};
 const carbon = {title: 'Net land carbon exchange', unit: 'g C/m²/yr', range: 'nbp', colors: ['#a55235', '#f8f2e4', '#266949'],
-  signed: true, digits: 0, zero: true, description: 'Annual net biome productivity. Positive values mean net uptake; negative values mean net release.'};
+  signed: true, digits: 0, zero: true, description: 'Annual net biome productivity. Positive values mean net uptake. Negative values mean net release.'};
+const tropicalForestCarbon = {...carbon, colors: ['#a02d39', '#f8f2e4', '#26262b']};
 const metrics = {
   globalCO2: {title: 'Global atmospheric CO₂', unit: 'ppm', digits: 0, description: 'Annual global mean concentration.'},
   californiaHeat: heat, koreaHeat: heat, australiaHeat: heat, southernAfricaHeat: heat,
@@ -26,7 +27,7 @@ const metrics = {
     colors: ['#eaf4ef', '#6eaeac', '#175867'], description: 'The largest monthly precipitation total in each year.'},
   manilaSea: {title: 'Sea surface height change', unit: 'cm', signed: true, range: 'zos',
     colors: ['#e9f5ff', '#72aada', '#164f91'], description: 'Modeled sea surface height relative to the same ocean cell’s 2015–2034 reference.'},
-  amazonCarbon: carbon, congoCarbon: carbon, borneoCarbon: carbon,
+  amazonCarbon: tropicalForestCarbon, congoCarbon: carbon, borneoCarbon: tropicalForestCarbon,
 };
 const regions = [
   {id: 'california', name: 'California', point: [-120, 37], offset: [-12, -12], keys: ['californiaHeat', 'californiaSoil'],
@@ -59,7 +60,7 @@ const regions = [
     story: 'Select interior and coastal cells to see how a shared emissions pathway plays out across different parts of Australia.'},
 ];
 const mapCityIds = new Set(['los-angeles', 'new-york', 'sao-paulo', 'london', 'lagos', 'delhi', 'seoul', 'tokyo', 'sydney']);
-const overviewStory = 'Gray tiles show CO₂ above or below the global average, while overall gray deepens as that average rises. Each latitude band shares one value across its longitudes. Muted colors preview the local indicators.';
+const overviewStory = 'When we cut emissions, the benefits come to the places you care about. Choose a place to see what changes across the four pathways. Gray tiles show CO₂ relative to the global average by latitude, and muted colors preview each region’s indicator.';
 
 const layer = get('#projection-map');
 const chart = get('#regional-chart');
@@ -78,13 +79,15 @@ const globalRuns = pathways.map(pathway => ({
   ...pathway, points: co2.years.map((year, i) => ({year, value: co2.runs[pathway.id].global[i]})),
 }));
 const gridCache = new Map();
-const makeScale = (key, [low, high]) => {
-  const metric = Object.values(metrics).find(item => item.range === key);
+const makeScale = metric => {
+  const [low, high] = index.ranges[metric.range];
   const middle = metric.zero ? 0 : (low + high) / 2;
   return d3.scaleLinear([Math.min(low, middle), middle, Math.max(high, middle)], metric.colors)
     .interpolate(d3.interpolateLab).clamp(true);
 };
-const scales = new Map(Object.entries(index.ranges).map(([key, domain]) => [key, makeScale(key, domain)]));
+const scales = new Map([...new Set(Object.values(metrics))]
+  .filter(metric => metric.range)
+  .map(metric => [metric, makeScale(metric)]));
 const co2Base = d3.scaleLinear([400, 1135], [.09, .17]).clamp(true);
 const co2Contrast = d3.scaleLinear([-10, 0, 10], [-.07, 0, .11]).clamp(true);
 const co2Anomaly = {unit: 'ppm', digits: 1, signed: true};
@@ -298,7 +301,7 @@ function drawCells(region, cellIndex) {
     const key = metricFor(item);
     const entry = gridCache.get(key);
     const show = entry?.status === 'ready' && (!zoomed || active);
-    const scale = scales.get(metrics[key].range);
+    const scale = scales.get(metrics[key]);
     d3.select(this).selectAll('path').data(show ? entry.blocks : []).join('path')
       .attr('class', 'outlook-cell').classed('is-context', !active)
       .classed('is-current', (_, i) => active && cellIndex === i)
@@ -334,14 +337,17 @@ function drawCells(region, cellIndex) {
 function drawLegend(metric, city) {
   const label = get('#map-key-label');
   const ramp = get('.map-ramp');
-  const domain = metric?.range && scales.get(metric.range).domain();
+  const domain = scales.get(metric)?.domain();
   if (city) {
     ramp.property('hidden', true);
     label.text('City dots · select to compare warming');
   } else if (domain) {
     ramp.property('hidden', false).style('background', `linear-gradient(to right, ${metric.colors.join(', ')})`);
-    const middle = metric.zero ? ' · 0 · ' : ' to ';
-    label.text(`≤ ${reading(domain[0], metric)}${middle}≥ ${reading(domain[2], metric)}`);
+    const low = reading(domain[0], metric);
+    const high = reading(domain[2], metric);
+    label.text(metric.zero
+      ? `Net release ≤ ${low} · 0 · Net uptake ≥ ${high}`
+      : `≤ ${low} to ≥ ${high}`);
   } else {
     ramp.property('hidden', false).style('background', 'linear-gradient(to right, #f9f7f3, #e9e7e5, #cccbc9)');
     label.text('CO₂ vs. global mean (−10 to +10 ppm) · Color previews regional indicators');
