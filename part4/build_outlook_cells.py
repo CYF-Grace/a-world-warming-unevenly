@@ -375,9 +375,12 @@ def main(cache, forest_only=False):
     ranges = {key: np.nanpercentile(np.concatenate(values), [1, 99]).round(1).tolist()
               for key, values in displayed.items()}
     ranges.update(forest_ranges)
-    save(target / "index.json", {"years": years, "ranges": ranges,
+    catalog = {"years": years, "ranges": ranges,
          "smallRegions": {place: mapping(orient_polygons(regions[place].simplify(.035), exterior_cw=True))
-                          for place in ("manila", "southernAfrica")}})
+                          for place in ("manila", "southernAfrica")}}
+    # Publish only after India's extensive burned-area blocks validate.
+    from build_india_fire import build as build_india_fire
+    build_india_fire(cache, catalog=catalog)
 
 
 if __name__ == "__main__":
