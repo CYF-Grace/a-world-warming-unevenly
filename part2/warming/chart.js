@@ -4,7 +4,7 @@ const TEMP_URL = new URL("../../assets/annual-temperature-anomalies.csv", import
 
 const COUNTRY_CODES = [
   "USA", "CHN", "DEU", "JPN",
-  "GBR", "AUS", "NGA", "ZAF",
+  "GBR", "KOR", "VNM", "NGA",
   "TJK", "KAZ", "NOR", "BTN"
 ];
 
