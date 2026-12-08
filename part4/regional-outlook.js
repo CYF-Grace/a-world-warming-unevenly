@@ -4,7 +4,13 @@ import { setupCityClimate } from './city-climate.js';
 const d3 = window.d3;
 const root = d3.select('[data-outlook]');
 const get = selector => root.select(selector);
-const load = name => d3.json(new URL(name, import.meta.url));
+const load = name => {
+  const url = new URL(name, import.meta.url);
+  if (name === './outlook-cells/index.json' || name === './outlook-cells/indiaBurnedArea.json') {
+    url.searchParams.set('v', 'india-fire-1');
+  }
+  return d3.json(url);
+};
 const pathways = [
   {id: 'ssp585', code: 'SSP5-8.5', color: '#9d3838', dash: null},
   {id: 'ssp370', code: 'SSP3-7.0', color: '#a45829', dash: '9 4'},
@@ -27,6 +33,11 @@ const metrics = {
     colors: ['#eaf4ef', '#6eaeac', '#175867'], description: 'The largest monthly precipitation total in each year.'},
   manilaSea: {title: 'Sea surface height change', unit: 'cm', signed: true, range: 'zos',
     colors: ['#e9f5ff', '#72aada', '#164f91'], description: 'Modeled sea surface height relative to the same ocean cell’s 2015–2034 reference.'},
+  indiaBurnedArea: {
+    title: 'Modelled burned vegetation area', unit: 'km²/year', digits: 1,
+    range: 'burnedArea', nonnegative: true, colors: ['#fff1c8', '#e58a38', '#9d3027'],
+    description: 'Ten-year mean annual burned area within this display block. All vegetation classes, not forest only; one CESM2 scenario simulation.',
+  },
   amazonCarbon: tropicalForestCarbon, congoCarbon: carbon, borneoCarbon: tropicalForestCarbon,
 };
 const regions = [
@@ -49,6 +60,9 @@ const regions = [
   {id: 'yangtze', name: 'Yangtze Basin', point: [108, 30], offset: [-13, 15], keys: ['yangtzeSoil'],
     story: 'Surface soil water shapes the conditions plants grow in. Follow the basin from upstream to downstream and see how the projected trajectories differ.',
     link: ['Explore the basin’s historical record', '../part3/china/index.html']},
+  {id: 'india', name: 'India', point: [79, 22], offset: [10, -9], keys: ['indiaBurnedArea'],
+    story: 'Fire can damage vegetation, livelihoods and air quality in places we care about. Select an Indian grid block to compare modelled burned vegetation area under all four pathways. Each line follows that block, not the country total. Block values add the burned areas of their native cells. The estimate includes all vegetation and fire classes; absolute area is not a fire-risk score.',
+    link: ['Explore India’s historical forest-only fire record', '../part3/india.html']},
   {id: 'korea', name: 'South Korea', point: [127.8, 36.3], offset: [13, -8], keys: ['koreaHeat'],
     story: 'Coastal and inland parts of South Korea sit across the climate grid. Compare their temperatures here, or click Seoul’s city dot to place its projected warming alongside other cities.'},
   {id: 'manila', name: 'Manila Bay waters', point: [119.7, 14.5], offset: [15, 12], keys: ['manilaSea'],
@@ -281,6 +295,15 @@ function requestGrid(key) {
   const entry = {status: 'loading'};
   gridCache.set(key, entry);
   load(`./outlook-cells/${key}.json`).then(grid => {
+    if (key === 'indiaBurnedArea') {
+      const n = grid.blocks?.length;
+      if (!n || grid.blocks.some(block => !block.center || !block.geometry) || grid.metadata?.unit !== 'km²/year' ||
+          grid.years?.join(',') !== index.years.join(',') ||
+          pathways.some(p => grid.runs?.[p.id]?.length !== n || grid.runs[p.id].some(row =>
+            row.length !== index.years.length || row.some(v => !Number.isFinite(v) || v < 0)))) {
+        throw new Error('The India burned-vegetation dataset is incomplete or incompatible.');
+      }
+    }
     Object.assign(entry, grid, {status: 'ready'});
   }).catch(error => {
     entry.status = 'error';
@@ -361,7 +384,7 @@ function drawChart(metric, runs) {
   const values = runs.flatMap(run => run.points.map(point => point.value)).filter(Number.isFinite);
   const [min, max] = values.length ? d3.extent(values) : [0, 1];
   const padding = Math.max((max - min) * .09, .01);
-  const y = d3.scaleLinear([metric.zero ? Math.min(0, min - padding) : min - padding,
+  const y = d3.scaleLinear([metric.zero ? Math.min(0, min - padding) : metric.nonnegative ? 0 : min - padding,
     metric.zero ? Math.max(0, max + padding) : max + padding], [bottom, top]).nice(5);
   const x = d3.scaleLinear([FIRST_YEAR, LAST_YEAR], [left, right]);
   chart.attr('viewBox', `0 0 ${width} ${height}`)
@@ -372,6 +395,10 @@ function drawChart(metric, runs) {
   chart.append('g').attr('class', 'axis').attr('transform', `translate(0,${bottom})`)
     .call(d3.axisBottom(x).tickValues(width < 400 ? [FIRST_YEAR, 2050, 2075, LAST_YEAR] :
       [FIRST_YEAR, 2040, 2060, 2080, LAST_YEAR]).tickFormat(d3.format('d')).tickSizeOuter(0));
+  if (metric.range === 'burnedArea') {
+    chart.append('text').attr('class', 'india-fire-axis-unit').attr('x', left).attr('y', 10)
+      .attr('font-size', 10).attr('fill', '#555d51').text('km²/year');
+  }
   if (metric.zero) {
     chart.append('line').attr('class', 'trend-zero').attr('x1', left).attr('x2', right).attr('y1', y(0)).attr('y2', y(0));
   }
