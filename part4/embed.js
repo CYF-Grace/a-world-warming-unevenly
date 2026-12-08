@@ -1,10 +1,7 @@
 const outlook = document.querySelector('[data-outlook]');
 const fragments = ['experience.html', 'outlook-details.html'];
-const selection = new URLSearchParams(window.location.search);
 
-if (outlook && (!selection.get('birth') || !selection.get('age'))) {
-  window.location.replace(new URL('./age.html', import.meta.url));
-} else if (outlook) {
+if (outlook) {
   async function load() {
     if (outlook.dataset.loading) return;
     outlook.dataset.loading = 'true';
@@ -26,7 +23,7 @@ if (outlook && (!selection.get('birth') || !selection.get('age'))) {
           document.head.append(script);
         });
       }
-      await import('./main.js');
+      await import('./regional-outlook.js');
     } catch (error) {
       console.error('Could not open the global outlook:', error);
       outlook.querySelector('.future-body').insertAdjacentHTML('afterbegin', '<p role="status">The global outlook could not load. Reload this page to try again.</p>');
@@ -40,7 +37,7 @@ if (outlook && (!selection.get('birth') || !selection.get('age'))) {
       if (!response.ok) throw new Error(response.statusText);
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       const ending = doc.querySelector('#take-action');
-      ending.querySelector('.action-return').setAttribute('href', '#regional-comparison');
+      ending.querySelector('.action-return').setAttribute('href', '#outlook');
       outlook.querySelector(':scope > footer').before(ending);
     } catch (error) {
       console.error('Could not load the ending:', error);

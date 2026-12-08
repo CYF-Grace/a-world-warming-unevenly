@@ -169,7 +169,7 @@ function escapeHTML(value) {
 // ==========================================
 
 // Visual density settings
-const DOTS_PER_SECOND = 40;
+const DOTS_PER_SECOND = 24;
 const MAX_DOTS = 1250;
 
 // Active source sampling
@@ -197,6 +197,7 @@ function setNewRoute(particle, start) {
 
   particle.destination = destination;
 
+  // Great-circle interpolation across the globe
   particle.interpolate = d3.geoInterpolate(
     start,
     destination
@@ -204,15 +205,10 @@ function setNewRoute(particle, start) {
 
   particle.progress = 0;
 
-  // Faster initial spread, slower continued mixing
-  const firstJourney = !particle.hasTraveled;
-  particle.hasTraveled = true;
-
-  particle.travelSeconds = firstJourney
-    ? 7 + Math.random() * 6
-    : 15 + Math.random() * 12;
+  // Time to reach the next destination
+  particle.travelSeconds =
+    18 + Math.random() * 20;
 }
-
 
 // Reset particles when the sector filter changes
 function createParticles(sources) {

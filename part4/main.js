@@ -1,12 +1,9 @@
 import { setupCityClimate } from './city-climate.js?v=2';
 import { loadClimateImpacts, setupClimateImpacts } from './climate-impacts.js';
-import { readLifetimeYear } from './lifetime-year.js';
 
 const d3=window.d3;
 const root = d3.select(document.querySelector('[data-outlook]') ?? document.body);
 const regional = root.attr('data-page') === 'regions';
-const hasBirth = new URLSearchParams(window.location.search).has('birth');
-const lifetime = !regional && hasBirth ? readLifetimeYear(window.location.search) : null;
 const t = (chinese, english) => regional ? chinese : english;
 const scenarios=[{id:'ssp585',label:t('很高排放的未来', 'Very high emissions'),code:'SSP5-8.5',color:'#b64035'},{id:'ssp370',label:t('高排放的未来', 'High emissions'),code:'SSP3-7.0',color:'#c56d37'},{id:'ssp245',label:t('中等排放的未来', 'Intermediate emissions'),code:'SSP2-4.5',color:'#a1893a'},{id:'ssp126',label:t('低排放的未来', 'Low emissions'),code:'SSP1-2.6',color:'#087e83'}];
 const stories=[
@@ -43,10 +40,8 @@ let cityClimate;
 let climateImpacts;
 let current = 'ssp585';
 let selected = 'california';
-let year = lifetime?.year ?? 2070;
+let year = 2070;
 let cityScenario;
-let comparisonScenario = 'ssp245';
-let comparisonYear = 2070;
 let indicator = 'temperature';
 let activeGrid = null;
 let cellNodes = null;
@@ -79,10 +74,10 @@ const valid = Number.isFinite;
 const currentIndicator = () => indicators[indicator];
 const differenceMode = () => root.select('#mode').property('value') === 'avoided';
 
-function frame(id, displayYear = year) {
+function frame(id) {
   const run = dataset?.scenarios[id];
   if (!run?.years.length) return null;
-  const index = d3.leastIndex(run.years, value => Math.abs(value - displayYear));
+  const index = d3.leastIndex(run.years, value => Math.abs(value - year));
   return run.frames[index];
 }
 
@@ -122,7 +117,7 @@ function signLabels(difference) {
 function colorDomain(key, difference) {
   const id = `${key}/${difference}`;
   if (!scales.has(id)) {
-    // Sample across every scenario and year so scroll and age don't rescale the colors.
+    // Sample across every scenario and year so scroll and year changes don't rescale the colors.
     const sampled = [];
     for (const run of Object.values(dataset?.scenarios ?? {})) {
       for (const record of run.frames) {
@@ -261,21 +256,19 @@ function renderStory() {
 
 function renderGap() {
   gap.selectAll('*').remove();
-  const scenario = scenarios.find(item => item.id === (regional ? current : comparisonScenario));
-  const displayYear = regional ? year : comparisonYear;
-  const record = metric(frame(scenario.id, displayYear));
-  const reference = metric(frame('ssp585', displayYear));
+  const scenario = scenarios.find(item => item.id === current);
+  const record = metric(frame(current));
+  const reference = metric(frame('ssp585'));
   const rows = macro.map(r => ({...r, value: record?.regions?.[r.id], high: reference?.regions?.[r.id]}))
     .filter(r => valid(r.value) && valid(r.high));
-  root.select('#gap-heading').text(t(`各地区的${currentIndicator().name}变化`, `${currentIndicator().name} by region`));
-  root.select('#gap-context').text(`${scenario.code} · ${displayYear}`);
+  root.select('#gap-heading').text(`各地区的${currentIndicator().name}变化`);
   const summary = root.select('#gap-summary');
   if (!rows.length) {
-    summary.text(t('没有可比较的区域数据。', 'No comparable regional data.'));
+    summary.text('没有可比较的区域数据。');
     return;
   }
-  const x = d3.scaleLinear().domain(axisDomain(indicator)).range(regional ? [145, 375] : [141, 350]);
-  const axisY = regional ? 370 : 221;
+  const x = d3.scaleLinear().domain(axisDomain(indicator)).range([145, 375]);
+  const axisY = 370;
   const y = d3.scalePoint().domain(rows.map(r => r.id)).range([14, axisY - 16]);
   gap.append('g').attr('class', 'axis').attr('transform', `translate(0,${axisY})`)
     .call(d3.axisBottom(x).ticks(4).tickFormat(v => fmt(v, false)));
@@ -283,21 +276,12 @@ function renderGap() {
   const row = gap.selectAll('.row').data(rows).join('g').attr('class', 'row')
     .attr('transform', d => `translate(0,${y(d.id)})`);
   row.append('text').attr('x', 133).attr('y', 4).attr('text-anchor', 'end').text(d => d.name);
-  if (!regional && indicator === 'temperature') {
-    row.append('text').attr('x', 407).attr('y', 4).attr('text-anchor', 'end').attr('class', 'gap-avoided')
-      .text(d => fmt(d.high - d.value, false));
-  }
   row.append('line').attr('x1', d => x(d.value)).attr('x2', d => x(d.high)).attr('stroke', '#acc7c0').attr('stroke-width', 3);
   row.append('circle').attr('cx', d => x(d.high)).attr('r', 5).attr('fill', 'none').attr('stroke', '#758382').attr('stroke-width', 2);
   row.append('circle').attr('cx', d => x(d.value)).attr('r', 4).attr('fill', scenario.color);
-  row.append('title').text(d => t(`${d.name}：当前 ${fmt(d.value)}，SSP5-8.5 ${fmt(d.high)}`, `${d.name} · Selected ${fmt(d.value)} · SSP5-8.5 ${fmt(d.high)}`));
+  row.append('title').text(d => `${d.name}：当前 ${fmt(d.value)}，SSP5-8.5 ${fmt(d.high)}`);
   const spread = d3.max(rows, r => r.value) - d3.min(rows, r => r.value);
-  const spreadNote = rows.length > 1
-    ? t(`地区最大差距 ${fmt(spread, false)}`, `Difference between the highest and lowest regional values: ${fmt(spread, false)}.`)
-    : t('只有一个地区有有效数据。', 'One region has valid data.');
-  summary.text(!regional && indicator === 'temperature'
-    ? spreadNote + ' Values at right show warming avoided compared with SSP5-8.5.'
-    : spreadNote);
+  summary.text(rows.length > 1 ? `地区最大差距 ${fmt(spread, false)}` : '只有一个地区有有效数据。');
 }
 
 function render() {
@@ -348,24 +332,14 @@ function render() {
       : `${difference ? (indicator === 'temperature' ? 'SSP5-8.5 减当前情景。' : '当前情景减 SSP5-8.5。') : '共同基准：SSP5-8.5 的 2015–2034 年。'} 居中十年平均，端点窗口缩短。色阶跨情景固定，极端值使用端点色。 ${config.note}`
     : t('该指标的数据尚未载入。', 'Waiting for model data.'));
   renderLegend(domain, color, difference);
-  renderGap();
-  renderStory();
+  if (regional) {
+    renderGap();
+    renderStory();
+  }
   cityClimate?.update(scenarios.find(item => item.id === (cityScenario ?? current)), year);
   climateImpacts?.update(scenario, year);
   if (!regional) {
-    const age = lifetime && year - lifetime.birth;
-    const ageLabel = age < 0 ? 'Before your birth' : `Age ${age}`;
-    root.select('#projection-age').property('hidden', !lifetime).text(lifetime ? ageLabel : '');
-    root.select('#projection-year').property('value', year)
-      .attr('aria-valuetext', lifetime ? `${year} · ${ageLabel}` : year);
-    const ageLink = root.select('.future-intro .future-age-link');
-    const changeAge = new URL(ageLink.attr('href'), window.location.href);
-    if (lifetime) {
-      changeAge.searchParams.set('birth', lifetime.birth);
-      changeAge.searchParams.set('age', Math.max(0, age));
-    }
-    ageLink.attr('href', changeAge.href);
-    root.select('#projection-age-link').attr('href', changeAge.href).text(lifetime ? 'Change age' : 'Choose age');
+    root.select('#projection-year').property('value', year).attr('aria-valuetext', year);
     root.selectAll('.pathway-progress li')
       .attr('aria-current', function () { return this.dataset.scenario === current ? 'step' : null; });
     root.selectAll('.step').classed('is-active', function () { return this.dataset.scenario === current; })
@@ -394,17 +368,6 @@ if (!regional) {
     cityScenario = event.target.value;
     cityClimate?.update(scenarios.find(item => item.id === cityScenario), year);
   });
-  root.select('#regional-pathway').on('change', event => {
-    comparisonScenario = event.target.value;
-    renderGap();
-  });
-  root.select('#regional-year').on('input', event => {
-    if (event.target.validity.valid) {
-      comparisonYear = event.target.valueAsNumber;
-      renderGap();
-    }
-  });
-
   let queued = false;
   function chooseStep() {
     queued = false;

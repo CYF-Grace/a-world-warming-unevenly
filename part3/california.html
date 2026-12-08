@@ -159,10 +159,8 @@ body[data-reading-region=california] main.california-story>header.hero h1{color:
  .california-story .causal-route{gap:.5rem;font-size:13px}
  .california-story .causal-route strong{font-size:14px}
 }
-</style><style>.california-story .top-inventory{margin:1rem 0 1.4rem}.california-story .top-inventory .emissions-column{max-width:100%}.california-story .top-inventory #emissions-chart{max-width:100%;}.california-story .top-inventory .emissions-topline{min-height:50px}.california-story .top-inventory .inventory-note{margin:.2rem 0}.california-story .climate-bridge{padding:.7rem 0;margin:.6rem 0}.california-story .climate-bridge h2{font-size:28px;margin:.3rem 0}.california-story .climate-bridge>p{max-width:none;font-size:14px;line-height:1.6;margin:.5rem 0}.california-story .causal-route{margin:.6rem 0}.california-story #monthly-carbon-chart{width:100%;display:block}.california-story .monthly-carbon-column{min-width:0}.california-story .monthly-carbon-column svg text{font-size:12px}</style><link rel="stylesheet" href="../story-navigation.css?v=4">
-<script src="../story-navigation.js?v=4" defer></script>
-</head><body data-reading-region="california" data-edition-region="california" data-regional-return><nav class="regional-return" aria-label="Regional story navigation"><a href="../index.html#part3" target="_top">← Back to world map</a></nav>
-<main class="california-story">
+</style><style>.california-story .top-inventory{margin:1rem 0 1.4rem}.california-story .top-inventory .emissions-column{max-width:100%}.california-story .top-inventory #emissions-chart{max-width:100%;}.california-story .top-inventory .emissions-topline{min-height:50px}.california-story .top-inventory .inventory-note{margin:.2rem 0}.california-story .climate-bridge{padding:.7rem 0;margin:.6rem 0}.california-story .climate-bridge h2{font-size:28px;margin:.3rem 0}.california-story .climate-bridge>p{max-width:none;font-size:14px;line-height:1.6;margin:.5rem 0}.california-story .causal-route{margin:.6rem 0}.california-story #monthly-carbon-chart{width:100%;display:block}.california-story .monthly-carbon-column{min-width:0}.california-story .monthly-carbon-column svg text{font-size:12px}</style></head><body data-reading-region="california" data-edition-region="california">
+<nav><a class="brand" href="../index.html">A World Warming Unevenly</a><small>Part 3 · California</small></nav><main class="california-story"><a class="back" href="../index.html#part3">← Back to Part 3</a>
 <header class="hero"><h1>California: rising heat, changing carbon</h1><p class="intro">Follow heat and water through the seasons, explore a changing landscape, and see the emissions we can reduce.</p><p class="scope">CESM2 · historical simulation · 1850–2014 · not direct observations · California-wide averages and model cells, not a forest-only mask · CO₂ inventory: CARB, 2000–2024</p></header>
 <p id="status" class="status" role="status">Loading california-data.json…</p><details class="file-picker" id="local-data" hidden><summary>Choose a downloaded California JSON instead</summary><label>Open california-data.json<input id="file-input" type="file" accept=".json,application/json"></label></details>
 <div id="explorer" hidden>
@@ -311,7 +309,7 @@ const precise=v=>v===0?'0':Math.abs(v)<.1?d3.format('.3~g')(v):fmt(v,2);
 const signed=(v,n=2)=>(v>.5*10**(-n)?'+':'')+fmt(v,n);
 const signedPrecise=v=>(v>0?'+':'')+precise(v);
 const part3=/\/part3\/[^/]*$/.test(location.pathname);
-d3.selectAll('.brand').attr('href',part3?'../index.html':'./index.html');d3.selectAll('.back').attr('href',part3?'./index.html':'./part3/index.html');
+d3.selectAll('.brand').attr('href',part3?'../index.html':'./index.html');d3.selectAll('.back').attr('href',part3?'../index.html#part3':'./index.html#part3');
 let stopCurrent=()=>{},loadRevision=0,blobURL=null;
 const tooltip=$('tooltip');
 function hideTip(){tooltip.property('hidden',true);}
@@ -641,8 +639,8 @@ $('file-input').on('change',async e=>{const file=e.currentTarget.files?.[0];if(!
     <p class="edition-label">Part 4 · The global outlook</p>
     <h2 id="future-title">What future are we choosing for Earth?</h2>
     <p>Pull back from any one place. Four emissions pathways let us see how much warming the planet can avoid, and where the differences are felt.</p>
-    <a class="future-age-link" href="../part4/age.html">Continue to Part 4</a>
+    <a class="future-outlook-link" href="../part4/index.html">Continue to Part 4</a>
   </header>
-
+  <footer class="edition-footer"><a href="../index.html#part3">← Back to Part 3</a></footer>
 </section>
 </body></html>
