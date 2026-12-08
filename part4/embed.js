@@ -7,7 +7,7 @@ if (outlook) {
     outlook.dataset.loading = 'true';
     try {
       const content = await Promise.all(fragments.map(async name => {
-        const response = await fetch(new URL(name + '?v=india-fire-1', import.meta.url));
+        const response = await fetch(new URL(name, import.meta.url));
         if (!response.ok) throw new Error(`${name}: ${response.statusText}`);
         const template = document.createElement('template');
         template.innerHTML = await response.text();
@@ -23,7 +23,7 @@ if (outlook) {
           document.head.append(script);
         });
       }
-      await import('./regional-outlook.js?v=india-fire-1');
+      await import('./regional-outlook.js');
     } catch (error) {
       console.error('Could not open the global outlook:', error);
       outlook.querySelector('.future-body').insertAdjacentHTML('afterbegin', '<p role="status">The global outlook could not load. Reload this page to try again.</p>');

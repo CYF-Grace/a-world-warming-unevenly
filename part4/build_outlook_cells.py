@@ -36,9 +36,11 @@ REGIONS = {
     "europeSoil": ("europe", "mrsos"),
     "usWetMonths": ("easternUS", "pr"),
     "manilaSea": ("manila", "zos"),
-    "amazonCarbon": ("amazon", "nbp"),
-    "congoCarbon": ("congo", "nbp"),
-    "borneoCarbon": ("borneo", "nbp"),
+}
+FOREST_METRICS = {
+    "amazonWetlands": ("amazon", "Emon", "wetlandFrac", SPAN),
+    "congoTreeCover": ("congo", "Lmon", "treeFrac", ("201501-206312", "206401-210012")),
+    "borneoBurnedArea": ("borneo", "Lmon", "burntFractionAll", SPAN),
 }
 BLOCK_SIZE = 3
 ARCTIC_BLOCK_SIZE = 12
@@ -75,10 +77,9 @@ def chunk(store, key, number, metadata, cache=None):
 
 
 def annual_values(monthly, days, variable):
-    if variable in {"pr", "nbp"}:
-        monthly = monthly * days[:, None] * 86400 * (1000 if variable == "nbp" else 1)
-        monthly = monthly.reshape(len(YEARS), 12, -1)
-        return monthly.max(axis=1) if variable == "pr" else monthly.sum(axis=1)
+    if variable == "pr":
+        totals = monthly * days[:, None] * 86400
+        return totals.reshape(len(YEARS), 12, -1).max(axis=1)
     weights = days.reshape(len(YEARS), 12)
     months = monthly.reshape(len(YEARS), 12, -1)
     result = np.einsum("ymc,ym->yc", months, weights) / weights.sum(axis=1)[:, None]
@@ -106,16 +107,18 @@ def grid_boxes(bounds):
     return geometries
 
 
+def region_indices(region, geometries):
+    candidates = np.flatnonzero(intersects(region, geometries))
+    return candidates[area(intersection(region, geometries[candidates])) > 1e-8]
+
+
 def model_selection(variable, centers, bounds, regions, cities, land):
     geometries = grid_boxes(bounds)
     selections = {}
     for key, (place, field) in REGIONS.items():
         if field != variable:
             continue
-        region = regions[place]
-        candidates = np.flatnonzero(intersects(region, geometries))
-        overlaps = intersection(region, geometries[candidates])
-        selections[key] = candidates[area(overlaps) > 1e-8]
+        selections[key] = region_indices(regions[place], geometries)
     if variable == "pr":
         selections = {key: indices[land[indices] >= 50] for key, indices in selections.items()}
     if variable == "tas":
@@ -158,33 +161,90 @@ def load_zarr(scenario, variable, cache, regions, cities, land):
             for (key, ids), pos in zip(selections.items(), slices)}
 
 
-def load_carbon(scenario, cache, regions):
-    timeline = []
-    months = []
-    for span in SPAN:
-        name = f"nbp_Lmon_CESM2_{scenario}_r4i1p1f1_gn_{span}.nc"
-        url = f"{ESGF}/{scenario}/r4i1p1f1/Lmon/nbp/gn/v20200528/{name}"
-        with Dataset(fetch(cache, name, url)) as dataset:
-            nbp, time = dataset["nbp"], dataset["time"]
-            assert nbp.dimensions == ("time", "lat", "lon") and nbp.units == "kg m-2 s-1"
+def fetch_forest_segment(cache, scenario, table, variable, span):
+    member = "r4i1p1f1"
+    name = f"{variable}_{table}_CESM2_{scenario}_{member}_gn_{span}.nc"
+    url = f"{ESGF}/{scenario}/{member}/{table}/{variable}/gn/v20200528/{name}"
+    return fetch(cache, name, url)
+
+
+def forest_monthly(files, variable, region):
+    timeline, chunks = [], []
+    for path in files:
+        with Dataset(path) as dataset:
+            field, time = dataset[variable], dataset["time"]
+            if field.dimensions != ("time", "lat", "lon") or field.units != "%":
+                raise ValueError(f"Unexpected grid or units in {path}")
             dates = cftime.num2date(time[:], time.units, time.calendar)
             timeline.extend(dates)
-            centers, bounds, groups = coordinates(np.asarray(dataset["lat"][:]), np.asarray(dataset["lon"][:]),
-                                                  np.asarray(dataset["lat_bnds"][:]))
-            selections = model_selection("nbp", centers, bounds, regions, [], None)
-            indices, positions = np.unique(np.concatenate(list(selections.values())), return_inverse=True)
-            nbp.set_auto_mask(False)
-            selected = nbp[:].reshape(len(dates), -1)[:, indices].copy()
+            _, bounds, groups = coordinates(np.asarray(dataset["lat"][:]), np.asarray(dataset["lon"][:]),
+                                            np.asarray(dataset["lat_bnds"][:]))
+            if not chunks:
+                indices = region_indices(region, grid_boxes(bounds))
+                grid = (bounds, groups)
+            else:
+                np.testing.assert_array_equal(grid[0], bounds)
+                np.testing.assert_array_equal(grid[1], groups)
+
+            rows, columns = np.divmod(indices, len(dataset["lon"]))
+            unique_rows, row_index = np.unique(rows, return_inverse=True)
+            unique_columns, column_index = np.unique(columns, return_inverse=True)
+            field.set_auto_mask(False)
+            selected = field[:, unique_rows, unique_columns][:, row_index, column_index]
             for attribute in ("_FillValue", "missing_value"):
-                if attribute in nbp.ncattrs():
-                    selected[selected == np.asarray(nbp.getncattr(attribute), dtype=nbp.dtype)] = np.nan
-            months.append(selected)
+                if attribute in field.ncattrs():
+                    sentinel = np.asarray(field.getncattr(attribute), dtype=field.dtype)
+                    selected[selected == sentinel] = np.nan
+            chunks.append(selected)
     if [(date.year, date.month) for date in timeline] != EXPECTED_DATES:
-        raise ValueError(f"Unexpected carbon timeline: {scenario}")
-    values = annual_values(np.concatenate(months), np.array([date.daysinmonth for date in timeline]), "nbp")
-    slices = np.split(positions, np.cumsum([len(ids) for ids in selections.values()])[:-1])
-    return {key: (bounds[ids], groups[ids], values[:, pos])
-            for (key, ids), pos in zip(selections.items(), slices)}
+        raise ValueError(f"Unexpected timeline in {files[0]}")
+    return bounds[indices], groups[indices], np.concatenate(chunks).T, np.array([d.daysinmonth for d in timeline])
+
+
+def forest_annual(block_monthly, days, variable):
+    values = block_monthly.reshape(-1, len(YEARS), 12)
+    if variable == "burntFractionAll":
+        # Find the peak month for the whole displayed block.
+        return values.max(axis=2)
+    weights = days.reshape(len(YEARS), 12)
+    return np.einsum("bym,ym->by", values, weights) / weights.sum(axis=1)
+
+
+def write_forest_metrics(cache, regions, target):
+    jobs = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for key, (_, table, variable, spans) in FOREST_METRICS.items():
+            jobs[key] = {scenario: [pool.submit(fetch_forest_segment, cache, scenario, table, variable, span)
+                                    for span in spans] for scenario in PATHWAYS}
+
+    ranges = {}
+    for key, (place, _, variable, _) in FOREST_METRICS.items():
+        region = regions[place]
+        runs = {}
+        expected_grid = None
+        for scenario, segments in jobs[key].items():
+            bounds, groups, monthly, days = forest_monthly([segment.result() for segment in segments], variable, region)
+            if expected_grid is None:
+                expected_grid = (bounds, groups, days)
+            else:
+                for expected, actual in zip(expected_grid, (bounds, groups, days)):
+                    np.testing.assert_array_equal(expected, actual)
+            runs[scenario] = monthly
+
+        blocks, monthly_by_block = aggregate_blocks(bounds, groups, runs, region)
+        if not blocks:
+            raise ValueError(f"No valid model blocks for {key}")
+        annual = {scenario: centered(forest_annual(monthly, days, variable).T)[START:].T
+                  for scenario, monthly in monthly_by_block.items()}
+        save(target / f"{key}.json", {
+            "blocks": blocks,
+            "runs": {scenario: to_json(values, 3) for scenario, values in annual.items()},
+        })
+        ranges[key] = np.nanpercentile(np.concatenate([values.ravel() for values in annual.values()]),
+                                       [1, 99]).round(2).tolist()
+        print(key, len(blocks), "grid blocks", flush=True)
+
+    return ranges
 
 
 def centered(values):
@@ -234,10 +294,20 @@ def aggregate_blocks(bounds, groups, runs, region):
     return blocks, {scenario: np.stack(values) for scenario, values in combined.items()}
 
 
-def main(cache):
+def main(cache, forest_only=False):
     outlook = read("regional-outlook.json")
-    cities = read("cities.json")["cities"]
     regions = {f["id"]: make_valid(shape(f["geometry"])) for f in outlook["geography"]["features"]}
+    target = ROOT / "outlook-cells"
+    target.mkdir(exist_ok=True)
+    forest_ranges = write_forest_metrics(cache, regions, target)
+    if forest_only:
+        index = read("outlook-cells/index.json")
+        index["ranges"].update(forest_ranges)
+        index["ranges"].pop("nbp", None)
+        save(target / "index.json", index)
+        return
+
+    cities = read("cities.json")["cities"]
     countries = {f["properties"]["name"]: make_valid(shape(f["geometry"]))
                  for f in read("world.geojson")["features"]}
     land_polygon = union_all(list(countries.values()))
@@ -260,12 +330,6 @@ def main(cache):
         for scenario, values in pool.map(zarr_task, tasks):
             results[scenario].update(values)
 
-    for scenario in PATHWAYS:
-        results[scenario].update(load_carbon(scenario, cache, regions))
-        print(scenario, "nbp", flush=True)
-
-    target = ROOT / "outlook-cells"
-    target.mkdir(exist_ok=True)
     years = YEARS[START:]
     baseline = results["ssp585"]["cities"][2][:20].mean(axis=0)
     city_runs = {scenario: to_json(centered(results[scenario]["cities"][2] - baseline)[START:].T, 2)
@@ -282,16 +346,14 @@ def main(cache):
             np.testing.assert_array_equal(memberships, groups)
             if variable == "zos":
                 values = values - base[:20].mean(axis=0)
-            if variable != "nbp":
-                values = centered(values)
-            runs[scenario] = values[START:].T
+            runs[scenario] = centered(values)[START:].T
 
         if place == "arctic":
             groups = groups // (ARCTIC_BLOCK_SIZE // BLOCK_SIZE)
         blocks, runs = aggregate_blocks(bounds, groups, runs, regions[place])
         if not blocks:
             raise ValueError(f"No usable blocks for {key}")
-        digits = 0 if variable == "nbp" else 1 if variable in {"pr", "zos"} else 2
+        digits = 1 if variable in {"pr", "zos"} else 2
         save(target / f"{key}.json", {
             "blocks": blocks,
             "runs": {scenario: to_json(values, digits) for scenario, values in runs.items()},
@@ -302,17 +364,16 @@ def main(cache):
 
     ranges = {key: np.nanpercentile(np.concatenate(values), [1, 99]).round(1).tolist()
               for key, values in displayed.items()}
-    catalog = {"years": years, "ranges": ranges,
+    ranges.update(forest_ranges)
+    save(target / "index.json", {"years": years, "ranges": ranges,
          "smallRegions": {place: mapping(orient_polygons(regions[place].simplify(.035), exterior_cw=True))
-                          for place in ("manila", "southernAfrica")}}
-    # Publish the catalog after India's extensive burned-area blocks validate.
-    from build_india_fire import build as build_india_fire
-    build_india_fire(cache, catalog=catalog)
+                          for place in ("manila", "southernAfrica")}})
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "part4-climate")
+    parser.add_argument("--forest-only", action="store_true", help="Update only forest projections in an existing export.")
     options = parser.parse_args()
     options.cache.mkdir(parents=True, exist_ok=True)
-    main(options.cache)
+    main(options.cache, options.forest_only)

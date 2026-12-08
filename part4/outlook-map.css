@@ -74,7 +74,6 @@
 #cell-select { max-width: min(100%, 220px); }
 [data-outlook] #regional-chart { min-width: 0; height: clamp(184px, 28svh, 255px); }
 #regional-chart .trend-grid .domain { display: none; }
-#regional-chart .trend-zero { stroke: #666a62; stroke-width: .9; }
 .trend-key {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: .2rem 0; padding: 0; list-style: none; gap: .25rem .55rem; font-size: .73rem;

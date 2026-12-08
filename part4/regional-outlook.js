@@ -4,13 +4,7 @@ import { setupCityClimate } from './city-climate.js';
 const d3 = window.d3;
 const root = d3.select('[data-outlook]');
 const get = selector => root.select(selector);
-const load = name => {
-  const url = new URL(name, import.meta.url);
-  if (name === './outlook-cells/index.json' || name === './outlook-cells/indiaBurnedArea.json') {
-    url.searchParams.set('v', 'india-fire-1');
-  }
-  return d3.json(url);
-};
+const load = name => d3.json(new URL(name, import.meta.url));
 const pathways = [
   {id: 'ssp585', code: 'SSP5-8.5', color: '#9d3838', dash: null},
   {id: 'ssp370', code: 'SSP3-7.0', color: '#a45829', dash: '9 4'},
@@ -21,9 +15,6 @@ const heat = {title: 'Air temperature', unit: '°C', range: 'tas', colors: ['#ff
   description: 'Projected annual mean near-surface air temperature.'};
 const soil = {title: 'Surface soil moisture', unit: 'kg/m²', range: 'mrsos', colors: ['#ad713e', '#efe6cb', '#24786d'],
   description: 'Projected water in the top 10 cm of soil.'};
-const carbon = {title: 'Net land carbon exchange', unit: 'g C/m²/yr', range: 'nbp', colors: ['#a55235', '#f8f2e4', '#266949'],
-  signed: true, digits: 0, zero: true, description: 'Annual net biome productivity. Positive values mean net uptake. Negative values mean net release.'};
-const tropicalForestCarbon = {...carbon, colors: ['#a02d39', '#f8f2e4', '#26262b']};
 const metrics = {
   globalCO2: {title: 'Global atmospheric CO₂', unit: 'ppm', digits: 0, description: 'Annual global mean concentration.'},
   californiaHeat: heat, koreaHeat: heat, australiaHeat: heat, southernAfricaHeat: heat,
@@ -33,12 +24,15 @@ const metrics = {
     colors: ['#eaf4ef', '#6eaeac', '#175867'], description: 'The largest monthly precipitation total in each year.'},
   manilaSea: {title: 'Sea surface height change', unit: 'cm', signed: true, range: 'zos',
     colors: ['#e9f5ff', '#72aada', '#164f91'], description: 'Modeled sea surface height relative to the same ocean cell’s 2015–2034 reference.'},
-  indiaBurnedArea: {
-    title: 'Modelled burned vegetation area', unit: 'km²/year', digits: 1,
-    range: 'burnedArea', nonnegative: true, colors: ['#fff1c8', '#e58a38', '#9d3027'],
-    description: 'Ten-year mean annual burned area within this display block. All vegetation classes, not forest only; one CESM2 scenario simulation.',
-  },
-  amazonCarbon: tropicalForestCarbon, congoCarbon: carbon, borneoCarbon: tropicalForestCarbon,
+  amazonWetlands: {title: 'Wetland cover', unit: '%', range: 'amazonWetlands', digits: 2,
+    colors: ['#e5f0f0', '#76aaa8', '#1d606d'],
+    description: 'Annual mean share of the block the model reports as wetland.'},
+  congoTreeCover: {title: 'Tree cover', unit: '%', range: 'congoTreeCover',
+    colors: ['#f2ebcf', '#95af7a', '#2b5d46'],
+    description: 'Annual mean share of the block covered by trees.'},
+  borneoBurnedArea: {title: 'Peak monthly burned area', unit: '%', range: 'borneoBurnedArea', digits: 2,
+    colors: ['#fcf0df', '#cf7664', '#882b3b'],
+    description: 'The largest monthly share of the block burned each year, averaged over ten years.'},
 };
 const regions = [
   {id: 'california', name: 'California', point: [-120, 37], offset: [-12, -12], keys: ['californiaHeat', 'californiaSoil'],
@@ -46,11 +40,11 @@ const regions = [
     link: ['Explore California’s historical record', '../part3/california.html']},
   {id: 'easternUS', name: 'Eastern U.S.', point: [-82, 36], offset: [11, 18], keys: ['usWetMonths'],
     story: 'A wettest-month total captures how much rain can fall in the wettest part of the year. Explore inland and coastal cells to see whether their projections move together.'},
-  {id: 'amazon', name: 'Brazilian Amazon', point: [-60, -7], offset: [-10, 19], keys: ['amazonCarbon'],
-    story: 'Trees take up carbon as they grow, while respiration and disturbance return it to the air. Neighboring cells can have different net balances even within the same rainforest.',
+  {id: 'amazon', name: 'Brazilian Amazon', point: [-60, -7], offset: [-10, 19], keys: ['amazonWetlands'],
+    story: 'Wetlands are part of the Amazon forest landscape. Deeper blue shows a larger wetland share. Compare blocks along the basin to see where the modeled wetland cover changes across the four futures.',
     link: ['Explore the Brazil analysis', '../part3/brazil.html']},
-  {id: 'congo', name: 'Congo Basin', point: [22, -1], offset: [-8, 22], keys: ['congoCarbon'],
-    story: 'The map shows where the modeled land takes up or releases carbon. Choose two cells to compare how those balances differ across the forest.'},
+  {id: 'congo', name: 'Congo Basin', point: [22, -1], offset: [-8, 22], keys: ['congoTreeCover'],
+    story: 'The four pathways make different assumptions about how people use land. Compare how much of each Congo Basin block stays covered by trees under those different futures.'},
   {id: 'southernAfrica', name: 'Southern Africa', point: [25, -26], offset: [12, 17], keys: ['southernAfricaHeat'],
     story: 'Compare annual air temperatures in the interior and along the coast. At the same block, the distance between the four curves shows how much projected heat depends on the emissions pathway.'},
   {id: 'europe', name: 'Europe', point: [17, 49], offset: [9, 21], keys: ['europeSoil'],
@@ -60,16 +54,13 @@ const regions = [
   {id: 'yangtze', name: 'Yangtze Basin', point: [108, 30], offset: [-13, 15], keys: ['yangtzeSoil'],
     story: 'Surface soil water shapes the conditions plants grow in. Follow the basin from upstream to downstream and see how the projected trajectories differ.',
     link: ['Explore the basin’s historical record', '../part3/china/index.html']},
-  {id: 'india', name: 'India', point: [79, 22], offset: [10, -9], keys: ['indiaBurnedArea'],
-    story: 'Fire can damage vegetation, livelihoods and air quality in places we care about. Select an Indian grid block to compare modelled burned vegetation area under all four pathways. Each line follows that block, not the country total. Block values add the burned areas of their native cells. The estimate includes all vegetation and fire classes; absolute area is not a fire-risk score.',
-    link: ['Explore India’s historical forest-only fire record', '../part3/india.html']},
   {id: 'korea', name: 'South Korea', point: [127.8, 36.3], offset: [13, -8], keys: ['koreaHeat'],
     story: 'Coastal and inland parts of South Korea sit across the climate grid. Compare their temperatures here, or click Seoul’s city dot to place its projected warming alongside other cities.'},
   {id: 'manila', name: 'Manila Bay waters', point: [119.7, 14.5], offset: [15, 12], keys: ['manilaSea'],
     story: 'Darker blues indicate higher modeled sea surface height changes in the waters around Manila Bay. The ocean grid shows offshore change in blocks of up to nine ocean cells.',
     link: ['Explore IPCC projections for coastal relative sea level', 'https://sealevel.nasa.gov/data_tools/17/']},
-  {id: 'borneo', name: 'Borneo', point: [114, .5], offset: [-11, 19], keys: ['borneoCarbon'],
-    story: 'Forest and peatland carbon exchange varies across Borneo. Use the four pathways to follow whether an individual cell gains or loses land carbon over time.'},
+  {id: 'borneo', name: 'Borneo', point: [114, .5], offset: [-11, 19], keys: ['borneoBurnedArea'],
+    story: 'Darker red marks a larger burned share in the peak fire month. The curves show how that share changes as each pathway combines different climate and land-use conditions.'},
   {id: 'australia', name: 'Australia', point: [135, -27], offset: [8, 18], keys: ['australiaHeat'],
     story: 'Select interior and coastal cells to see how a shared emissions pathway plays out across different parts of Australia.'},
 ];
@@ -95,8 +86,7 @@ const globalRuns = pathways.map(pathway => ({
 const gridCache = new Map();
 const makeScale = metric => {
   const [low, high] = index.ranges[metric.range];
-  const middle = metric.zero ? 0 : (low + high) / 2;
-  return d3.scaleLinear([Math.min(low, middle), middle, Math.max(high, middle)], metric.colors)
+  return d3.scaleLinear([low, (low + high) / 2, high], metric.colors)
     .interpolate(d3.interpolateLab).clamp(true);
 };
 const scales = new Map([...new Set(Object.values(metrics))]
@@ -295,15 +285,6 @@ function requestGrid(key) {
   const entry = {status: 'loading'};
   gridCache.set(key, entry);
   load(`./outlook-cells/${key}.json`).then(grid => {
-    if (key === 'indiaBurnedArea') {
-      const n = grid.blocks?.length;
-      if (!n || grid.blocks.some(block => !block.center || !block.geometry) || grid.metadata?.unit !== 'km²/year' ||
-          grid.years?.join(',') !== index.years.join(',') ||
-          pathways.some(p => grid.runs?.[p.id]?.length !== n || grid.runs[p.id].some(row =>
-            row.length !== index.years.length || row.some(v => !Number.isFinite(v) || v < 0)))) {
-        throw new Error('The India burned-vegetation dataset is incomplete or incompatible.');
-      }
-    }
     Object.assign(entry, grid, {status: 'ready'});
   }).catch(error => {
     entry.status = 'error';
@@ -368,9 +349,7 @@ function drawLegend(metric, city) {
     ramp.property('hidden', false).style('background', `linear-gradient(to right, ${metric.colors.join(', ')})`);
     const low = reading(domain[0], metric);
     const high = reading(domain[2], metric);
-    label.text(metric.zero
-      ? `Net release ≤ ${low} · 0 · Net uptake ≥ ${high}`
-      : `≤ ${low} to ≥ ${high}`);
+    label.text(`≤ ${low} to ≥ ${high}`);
   } else {
     ramp.property('hidden', false).style('background', 'linear-gradient(to right, #f9f7f3, #e9e7e5, #cccbc9)');
     label.text('CO₂ vs. global mean (−10 to +10 ppm) · Color previews regional indicators');
@@ -384,8 +363,7 @@ function drawChart(metric, runs) {
   const values = runs.flatMap(run => run.points.map(point => point.value)).filter(Number.isFinite);
   const [min, max] = values.length ? d3.extent(values) : [0, 1];
   const padding = Math.max((max - min) * .09, .01);
-  const y = d3.scaleLinear([metric.zero ? Math.min(0, min - padding) : metric.nonnegative ? 0 : min - padding,
-    metric.zero ? Math.max(0, max + padding) : max + padding], [bottom, top]).nice(5);
+  const y = d3.scaleLinear([min - padding, max + padding], [bottom, top]).nice(5);
   const x = d3.scaleLinear([FIRST_YEAR, LAST_YEAR], [left, right]);
   chart.attr('viewBox', `0 0 ${width} ${height}`)
     .attr('aria-label', `${metric.title} over time, highlighting ${current.code}`);
@@ -395,13 +373,6 @@ function drawChart(metric, runs) {
   chart.append('g').attr('class', 'axis').attr('transform', `translate(0,${bottom})`)
     .call(d3.axisBottom(x).tickValues(width < 400 ? [FIRST_YEAR, 2050, 2075, LAST_YEAR] :
       [FIRST_YEAR, 2040, 2060, 2080, LAST_YEAR]).tickFormat(d3.format('d')).tickSizeOuter(0));
-  if (metric.range === 'burnedArea') {
-    chart.append('text').attr('class', 'india-fire-axis-unit').attr('x', left).attr('y', 10)
-      .attr('font-size', 10).attr('fill', '#555d51').text('km²/year');
-  }
-  if (metric.zero) {
-    chart.append('line').attr('class', 'trend-zero').attr('x1', left).attr('x2', right).attr('y1', y(0)).attr('y2', y(0));
-  }
   chart.append('line').attr('class', 'impact-guide-line').attr('x1', x(year)).attr('x2', x(year)).attr('y1', top).attr('y2', bottom);
   const line = d3.line().defined(point => Number.isFinite(point.value)).x(point => x(point.year)).y(point => y(point.value));
   const active = runs.find(run => run.id === current.id);
@@ -524,9 +495,20 @@ function render() {
           .text(`In ${year} under ${current.code}, latitude bands range from ${reading(minimum, metric)} to ${reading(maximum, metric)}.`);
       } else if (Number.isFinite(value)) {
         const summary = `This block is projected at ${reading(value, metric)} in ${year} under ${current.code}.`;
-        const difference = Number.isFinite(low) && Number.isFinite(high) ? high - low : 0;
-        const comparison = Math.abs(difference) >= .5 * 10 ** -(metric.digits ?? 1)
-          ? ` SSP5-8.5 is ${reading(Math.abs(difference), {...metric, signed: false})} ${difference > 0 ? 'higher' : 'lower'} than SSP1-2.6.` : '';
+        let comparison = '';
+        if (metric.unit === '%') {
+          const finite = runs.filter(run => Number.isFinite(currentValue(run)));
+          const least = d3.least(finite, currentValue);
+          const most = d3.greatest(finite, currentValue);
+          if (least && most && reading(currentValue(least), metric) !== reading(currentValue(most), metric)) {
+            comparison = ` The four pathways range from ${reading(currentValue(least), metric)} under ${least.code} to ${reading(currentValue(most), metric)} under ${most.code}.`;
+          }
+        } else {
+          const difference = Number.isFinite(low) && Number.isFinite(high) ? high - low : 0;
+          if (Math.abs(difference) >= .5 * 10 ** -(metric.digits ?? 1)) {
+            comparison = ` SSP5-8.5 is ${reading(Math.abs(difference), {...metric, signed: false})} ${difference > 0 ? 'higher' : 'lower'} than SSP1-2.6.`;
+          }
+        }
         get('#story-reading').property('hidden', false).text(summary + comparison);
       }
     }
